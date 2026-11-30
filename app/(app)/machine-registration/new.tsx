@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   View,
   Pressable,
@@ -66,6 +66,20 @@ export default function AddMachineScreen() {
     defaultValues: { ssid: '', password: '', machineName: '' },
     mode: 'onChange'
   });
+
+  // Return to Connect step if BLE drops or Bluetooth is turned off while on Wi-Fi step
+  useEffect(() => {
+    if (step === 4 && status !== 'connected') {
+      setIsWriting(false);
+      clearProvisioningError();
+      toast({
+        title: 'Bluetooth Disconnected',
+        message: errorMessage ?? 'Please reconnect to your machine via Bluetooth.',
+        preset: 'error',
+      });
+      setStep(2);
+    }
+  }, [step, status, errorMessage, clearProvisioningError]);
 
   const showRegistrationError = (error: unknown, fallbackTitle: string, fallbackMessage: string) => {
     if (error instanceof ApiError) {
