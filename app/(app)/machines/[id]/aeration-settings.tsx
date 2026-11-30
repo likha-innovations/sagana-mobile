@@ -317,7 +317,7 @@ export default function AerationSettingsScreen() {
           >
             <ChevronLeft size={24} color={colors.semantic.foreground} />
           </Pressable>
-          <Text className="text-xl font-bold text-foreground ml-1">
+          <Text className="text-base font-bold text-foreground ml-1">
             Aeration Settings
           </Text>
         </View>
@@ -369,7 +369,7 @@ export default function AerationSettingsScreen() {
 
         {/* Section: Aeration Mode */}
         <View className="mb-4">
-          <Text className="text-base font-bold text-foreground mb-3">
+          <Text className="text-sm font-bold text-foreground mb-3">
             Aeration Mode
           </Text>
 
