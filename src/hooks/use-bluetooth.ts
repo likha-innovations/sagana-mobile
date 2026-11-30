@@ -1,5 +1,5 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
-import { type Device, type Subscription } from 'react-native-ble-plx';
+import { State, type Device, type Subscription } from 'react-native-ble-plx';
 import {
   bleManager,
   BLE_SERVICE_UUID,
@@ -59,6 +59,7 @@ export function useBluetooth(): BluetoothState {
 
   const deviceRef = useRef<Device | null>(null);
   const notifySubscriptionRef = useRef<Subscription | null>(null);
+  const disconnectSubscriptionRef = useRef<Subscription | null>(null);
   const timeoutTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pendingProvisionRef = useRef<{
     resolve: (macAddress?: string) => void;
@@ -80,6 +81,13 @@ export function useBluetooth(): BluetoothState {
     if (notifySubscriptionRef.current) {
       notifySubscriptionRef.current.remove();
       notifySubscriptionRef.current = null;
+    }
+  }, []);
+
+  const cleanupDisconnectSubscription = useCallback(() => {
+    if (disconnectSubscriptionRef.current) {
+      disconnectSubscriptionRef.current.remove();
+      disconnectSubscriptionRef.current = null;
     }
   }, []);
 
@@ -215,6 +223,21 @@ export function useBluetooth(): BluetoothState {
       logger.info('Successfully connected to AIVSP device', { id: connected.id });
 
       cleanupNotificationSubscription();
+      cleanupDisconnectSubscription();
+      disconnectSubscriptionRef.current = connected.onDisconnected((disconnectErr) => {
+        if (isRegistrationCompleteRef.current) return;
+        logger.warn('BLE device disconnected unexpectedly', { message: disconnectErr?.message });
+        cleanupNotificationSubscription();
+        deviceRef.current = null;
+        setConnectedDevice(null);
+        setConnectingDeviceId(null);
+        setStatus('error');
+        setErrorMessage('Machine disconnected. Please reconnect via Bluetooth.');
+        if (pendingProvisionRef.current) {
+          pendingProvisionRef.current.reject(new Error('Machine disconnected during provisioning.'));
+          pendingProvisionRef.current = null;
+        }
+      });
       notifySubscriptionRef.current = connected.monitorCharacteristicForService(
         BLE_SERVICE_UUID,
         BLE_NOTIFY_CHARACTERISTIC_UUID,
@@ -253,7 +276,7 @@ export function useBluetooth(): BluetoothState {
       setStatus('error');
       return false;
     }
-  }, [cleanupNotificationSubscription, handleNotificationPayload]);
+  }, [cleanupDisconnectSubscription, cleanupNotificationSubscription, handleNotificationPayload]);
 
   const provisionWifi = useCallback(async (ssid: string, password: string): Promise<string | undefined> => {
     const connected = deviceRef.current;
@@ -392,14 +415,39 @@ export function useBluetooth(): BluetoothState {
   }, [clearProvisioningTimeout, cleanupNotificationSubscription, stopScanPruneInterval]);
 
   useEffect(() => {
+    const stateSubscription = bleManager.onStateChange((bleState) => {
+      if (bleState === State.PoweredOff || bleState === State.Unauthorized || bleState === State.Unsupported) {
+        clearProvisioningTimeout();
+        cleanupNotificationSubscription();
+        cleanupDisconnectSubscription();
+        stopScanPruneInterval();
+        bleManager.stopDeviceScan();
+        deviceRef.current = null;
+        setConnectedDevice(null);
+        setConnectingDeviceId(null);
+        setDevices([]);
+        setStatus((prev) => {
+          if (prev === 'idle') return prev;
+          setErrorMessage('Bluetooth is turned off. Please enable Bluetooth to continue.');
+          return 'error';
+        });
+        if (pendingProvisionRef.current) {
+          pendingProvisionRef.current.reject(new Error('Bluetooth was turned off.'));
+          pendingProvisionRef.current = null;
+        }
+      }
+    });
+
     return () => {
+      stateSubscription.remove();
       clearProvisioningTimeout();
       cleanupNotificationSubscription();
+      cleanupDisconnectSubscription();
       stopScanPruneInterval();
       bleManager.stopDeviceScan();
       deviceRef.current?.cancelConnection().catch(() => {});
     };
-  }, [clearProvisioningTimeout, cleanupNotificationSubscription, stopScanPruneInterval]);
+  }, [clearProvisioningTimeout, cleanupDisconnectSubscription, cleanupNotificationSubscription, stopScanPruneInterval]);
 
   return {
     status,
