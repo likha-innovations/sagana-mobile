@@ -66,6 +66,7 @@ export function useBluetooth(): BluetoothState {
     reject: (err: Error) => void;
   } | null>(null);
   const isRegistrationCompleteRef = useRef(false);
+  const autoScanOnBtOnRef = useRef(false);
   // Tracks the last time (ms) each scanned device sent an advertisement packet
   const devicesSeenAtRef = useRef<Map<string, number>>(new Map());
   const scanPruneIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -129,10 +130,12 @@ export function useBluetooth(): BluetoothState {
 
     const bleOn = await waitForBluetoothReady();
     if (!bleOn) {
+      autoScanOnBtOnRef.current = true;
       setErrorMessage('Bluetooth is off. Please enable it and try again.');
       setStatus('error');
       return;
     }
+    autoScanOnBtOnRef.current = false;
 
     logger.info('Starting BLE scan for AIVSP machines');
     setStatus('scanning');
@@ -417,6 +420,14 @@ export function useBluetooth(): BluetoothState {
 
   useEffect(() => {
     const stateSubscription = bleManager.onStateChange((bleState) => {
+      if (bleState === State.PoweredOn) {
+        if (autoScanOnBtOnRef.current) {
+          autoScanOnBtOnRef.current = false;
+          void startScan();
+        }
+        return;
+      }
+
       if (bleState === State.PoweredOff || bleState === State.Unauthorized || bleState === State.Unsupported) {
         clearProvisioningTimeout();
         cleanupNotificationSubscription();
@@ -429,6 +440,7 @@ export function useBluetooth(): BluetoothState {
         setDevices([]);
         setStatus((prev) => {
           if (prev === 'idle') return prev;
+          autoScanOnBtOnRef.current = true;
           setErrorMessage('Bluetooth is turned off. Please enable Bluetooth to continue.');
           return 'error';
         });
@@ -448,7 +460,7 @@ export function useBluetooth(): BluetoothState {
       bleManager.stopDeviceScan();
       deviceRef.current?.cancelConnection().catch(() => {});
     };
-  }, [clearProvisioningTimeout, cleanupDisconnectSubscription, cleanupNotificationSubscription, stopScanPruneInterval]);
+  }, [clearProvisioningTimeout, cleanupDisconnectSubscription, cleanupNotificationSubscription, startScan, stopScanPruneInterval]);
 
   return {
     status,

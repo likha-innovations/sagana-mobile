@@ -166,18 +166,22 @@ export function ConnectStep({
 
       {(isScanning || isConnectError || status === 'connected') && (
         <View className="mt-6">
-          <View className="flex-row items-center justify-between mb-4">
-            {isScanning ? (
-              <Text className="text-sm text-muted-foreground">
-                {status === 'connecting' ? 'Connecting...' : 'Finding devices..'}
-              </Text>
-            ) : (
-              <View />
-            )}
-            <Pressable onPress={onRetry}>
-              <Text className="text-sm font-bold text-primary">Refresh</Text>
-            </Pressable>
-          </View>
+          {(isScanning || isConnectError) && (
+            <View className="flex-row items-center justify-between mb-4">
+              {isScanning ? (
+                <Text className="text-sm text-muted-foreground">
+                  {status === 'connecting' ? 'Connecting...' : 'Finding devices..'}
+                </Text>
+              ) : (
+                <View />
+              )}
+              {isConnectError && (
+                <Pressable onPress={onRetry}>
+                  <Text className="text-sm font-bold text-primary">Refresh</Text>
+                </Pressable>
+              )}
+            </View>
+          )}
 
           {status === 'connected' && connectedDevice ? (
             <View>
