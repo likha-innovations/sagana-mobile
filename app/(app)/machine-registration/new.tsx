@@ -14,7 +14,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'burnt';
 import * as Haptics from 'expo-haptics';
-import { useDynamicLayout, useRegisterMachine } from '@/hooks';
+import { useDynamicLayout, useRegisterMachine, useUpdateMachineName } from '@/hooks';
 import { createLogger } from '@/lib/logger';
 import { useAuthContext } from '@/context/auth-context';
 import { Button } from '@/components/ui/button';
@@ -38,7 +38,9 @@ export default function AddMachineScreen() {
   const [step, setStep] = useState(1);
   const [isWriting, setIsWriting] = useState(false);
   const [confirmedMac, setConfirmedMac] = useState<string | null>(null);
+  const [registeredMachineId, setRegisteredMachineId] = useState<string | null>(null);
   const registerMachineMutation = useRegisterMachine();
+  const updateMachineNameMutation = useUpdateMachineName();
 
   const {
     status,
@@ -65,6 +67,29 @@ export default function AddMachineScreen() {
     mode: 'onChange'
   });
 
+  const showRegistrationError = (error: unknown, fallbackTitle: string, fallbackMessage: string) => {
+    if (error instanceof ApiError) {
+      if (error.statusCode === 409) {
+        toast({
+          title: 'Device Already Registered',
+          message: 'This machine is already registered in the system.',
+          preset: 'error',
+        });
+        return;
+      }
+      if (error.statusCode === 404) {
+        toast({
+          title: 'Barangay Not Assigned',
+          message: 'Your account is not assigned to a barangay. Contact your administrator.',
+          preset: 'error',
+        });
+        return;
+      }
+    }
+    const errorMsg = error instanceof Error ? error.message : fallbackMessage;
+    toast({ title: fallbackTitle, message: errorMsg, preset: 'error' });
+  };
+
   const handleNext = async () => {
     // Step 1: Start scanning
     if (step === 1) {
@@ -83,7 +108,7 @@ export default function AddMachineScreen() {
       return;
     }
 
-    // Step 4: Wi-Fi credentials phase
+    // Step 4: Wi-Fi credentials phase -> register machine immediately so disconnect during naming never loses registration
     if (step === 4) {
       const isWifiValid = await trigger(['ssid', 'password']);
       if (!isWifiValid) {
@@ -93,27 +118,42 @@ export default function AddMachineScreen() {
 
       try {
         setIsWriting(true);
-        const { ssid, password } = getValues();
+        const { ssid, password, machineName } = getValues();
         const mac = await provisionWifi(ssid, password);
+        const macAddress = mac || hardwareMac || connectedDevice?.id;
         if (mac) {
           setConfirmedMac(mac);
         }
+        if (!macAddress) {
+          throw new Error('Could not determine device MAC address.');
+        }
+
+        const registered = await registerMachineMutation.mutateAsync({
+          macAddress,
+          wifiSsid: ssid,
+        });
+        setRegisteredMachineId(registered.id);
+        if (!machineName && registered.name) {
+          setValue('machineName', registered.name);
+        }
+
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
         toast({ title: 'Wi-Fi Connected!', preset: 'done' });
         setIsWriting(false);
         setStep(5);
       } catch (error) {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-        const errorMsg = error instanceof Error
-          ? error.message
-          : 'Failed to connect to WiFi. Please check your credentials and try again.';
-        toast({ title: 'Connection Failed', message: errorMsg, preset: 'error' });
         setIsWriting(false);
+        showRegistrationError(
+          error,
+          'Connection Failed',
+          'Failed to connect to WiFi. Please check your credentials and try again.',
+        );
       }
       return;
     }
 
-    // Step 5: Machine naming & backend registration phase
+    // Step 5: Rename already-registered machine (and sync name over BLE if still connected)
     if (step === 5) {
       const isNameValid = await trigger(['machineName']);
       if (!isNameValid) {
@@ -124,7 +164,7 @@ export default function AddMachineScreen() {
       const { machineName, ssid } = getValues();
       const macAddress = confirmedMac || hardwareMac || connectedDevice?.id;
 
-      if (!macAddress) {
+      if (!registeredMachineId && !macAddress) {
         toast({ title: 'Device Missing', message: 'Machine connection was lost. Please reconnect.', preset: 'error' });
         return;
       }
@@ -132,19 +172,26 @@ export default function AddMachineScreen() {
       try {
         setIsWriting(true);
 
-        // 1. Send machine name and userId to ESP32 firmware over BLE
+        // 1. Send machine name and userId to ESP32 firmware over BLE (best-effort)
         try {
           await writeMachineName(machineName, user?.id);
         } catch (bleError) {
-          logger.warn('Could not write machine name over BLE, proceeding with backend registration', bleError);
+          logger.warn('Could not write machine name over BLE, proceeding with backend rename', bleError);
         }
 
-        // 2. Register machine in backend database using physical hardware MAC
-        await registerMachineMutation.mutateAsync({
-          name: machineName.trim(),
-          macAddress: macAddress,
-          wifiSsid: ssid,
-        });
+        // 2. Rename the registered machine (or register if ID wasn't captured)
+        if (registeredMachineId) {
+          await updateMachineNameMutation.mutateAsync({
+            id: registeredMachineId,
+            name: machineName.trim(),
+          });
+        } else if (macAddress) {
+          await registerMachineMutation.mutateAsync({
+            name: machineName.trim(),
+            macAddress,
+            wifiSsid: ssid,
+          });
+        }
 
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
         toast({ title: 'Machine Registered!', preset: 'done' });
@@ -153,30 +200,11 @@ export default function AddMachineScreen() {
       } catch (error) {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
         setIsWriting(false);
-
-        if (error instanceof ApiError) {
-          if (error.statusCode === 409) {
-            toast({
-              title: 'Device Already Registered',
-              message: 'This machine is already registered in the system.',
-              preset: 'error',
-            });
-            return;
-          }
-          if (error.statusCode === 404) {
-            toast({
-              title: 'Barangay Not Assigned',
-              message: 'Your account is not assigned to a barangay. Contact your administrator.',
-              preset: 'error',
-            });
-            return;
-          }
-        }
-
-        const errorMsg = error instanceof Error
-          ? error.message
-          : 'Failed to complete machine registration.';
-        toast({ title: 'Registration Failed', message: errorMsg, preset: 'error' });
+        showRegistrationError(
+          error,
+          'Registration Failed',
+          'Failed to complete machine registration.',
+        );
       }
       return;
     }

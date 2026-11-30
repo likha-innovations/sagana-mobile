@@ -37,7 +37,7 @@ export const machineRegistrationSchema = z.object({
 export type MachineRegistrationInput = z.infer<typeof machineRegistrationSchema>;
 
 export const registerMachinePayloadSchema = z.object({
-  name: z.string().min(1, 'Name is required').max(30, 'Name must be 30 characters or fewer'),
+  name: z.string().trim().min(1, 'Name is required').max(30, 'Name must be 30 characters or fewer').optional(),
   macAddress: z.string().min(1, 'Device identifier is required'),
   wifiSsid: z.string().min(1, 'WiFi SSID is required'),
 });
