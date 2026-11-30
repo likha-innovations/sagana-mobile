@@ -3,7 +3,7 @@ import { View, Text, Pressable, Platform, Linking, ActivityIndicator, useWindowD
 import LottieView from 'lottie-react-native';
 import { Info, AlertCircle, Bluetooth, QrCode } from 'lucide-react-native';
 import * as IntentLauncher from 'expo-intent-launcher';
-import { Input } from '@/components/ui/input';
+import { FloatingInput } from '@/components/ui/floating-input';
 import { WifiQrScannerModal } from '@/components/devices/wifi-qr-scanner-modal';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Controller, type Control, UseFormSetValue } from 'react-hook-form';
@@ -273,14 +273,15 @@ export function WifiCredentialsStep({
         control={control}
         name="ssid"
         render={({ field: { onChange, onBlur, value }, fieldState: { error } }) => (
-          <Input
-            placeholder="SSID"
+          <FloatingInput
+            label="SSID"
             value={value}
             editable={!isConnecting}
+            clearable
             onChangeText={onChange}
             onBlur={onBlur}
             error={error?.message}
-            trailingIcon={error ? <AlertCircle size={18} color="#E84C4C" /> : undefined}
+            containerClassName="mb-3.5"
           />
         )}
       />
@@ -289,15 +290,15 @@ export function WifiCredentialsStep({
         control={control}
         name="password"
         render={({ field: { onChange, onBlur, value }, fieldState: { error } }) => (
-          <Input
-            placeholder="Wi-Fi password"
+          <FloatingInput
+            label="Wi-Fi password"
             isPassword
             value={value}
             editable={!isConnecting}
             onChangeText={onChange}
             onBlur={onBlur}
             error={error?.message}
-            trailingIcon={error ? <AlertCircle size={18} color="#E84C4C" /> : undefined}
+            containerClassName="mb-3.5"
           />
         )}
       />
@@ -355,14 +356,16 @@ export function NameMachineStep({ control }: { control: Control<MachineRegistrat
         control={control}
         name="machineName"
         render={({ field: { onChange, onBlur, value }, fieldState: { error } }) => (
-          <Input
-            placeholder="Machine name"
+          <FloatingInput
+            label="Machine name"
             value={value}
             maxLength={30}
+            clearable
+            autoCapitalize="words"
             onChangeText={onChange}
             onBlur={onBlur}
             error={error?.message}
-            trailingIcon={error ? <AlertCircle size={18} color="#E84C4C" /> : undefined}
+            containerClassName="mb-3.5"
           />
         )}
       />
