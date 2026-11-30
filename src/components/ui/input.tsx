@@ -34,6 +34,8 @@ export const Input = forwardRef<TextInput, InputProps>(
       controlClassName,
       secureTextEntry,
       className,
+      onFocus,
+      onBlur,
       ...props
     },
     ref,
@@ -68,8 +70,14 @@ export const Input = forwardRef<TextInput, InputProps>(
               ref={ref}
               placeholderTextColor={colors.gray.textIcon}
               secureTextEntry={isSecure}
-              onFocus={() => setIsFocused(true)}
-              onBlur={() => setIsFocused(false)}
+              onFocus={(e) => {
+                setIsFocused(true);
+                onFocus?.(e);
+              }}
+              onBlur={(e) => {
+                setIsFocused(false);
+                onBlur?.(e);
+              }}
               className={cn(
                 "text-sm font-medium text-foreground p-0 mt-0.5",
                 className,
