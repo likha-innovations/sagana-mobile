@@ -406,6 +406,7 @@ export default function AddMachineScreen() {
                 setValue={setValue}
                 isConnecting={isConnectingWifi}
                 errorMessage={provisioningError}
+                onDismissError={clearProvisioningError}
                 onQrAutoSubmit={() => void handleNext()}
               />
             )}

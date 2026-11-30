@@ -4,6 +4,7 @@ import LottieView from 'lottie-react-native';
 import { Info, AlertCircle, Bluetooth, QrCode } from 'lucide-react-native';
 import * as IntentLauncher from 'expo-intent-launcher';
 import { FloatingInput } from '@/components/ui/floating-input';
+import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { WifiQrScannerModal } from '@/components/devices/wifi-qr-scanner-modal';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Controller, type Control, UseFormSetValue } from 'react-hook-form';
@@ -218,16 +219,19 @@ export function WifiCredentialsStep({
   setValue,
   isConnecting = false,
   errorMessage = null,
+  onDismissError,
   onQrAutoSubmit,
 }: {
   control: Control<MachineRegistrationInput>;
   setValue: UseFormSetValue<MachineRegistrationInput>;
   isConnecting?: boolean;
   errorMessage?: string | null;
+  onDismissError?: () => void;
   onQrAutoSubmit?: () => void;
 }) {
   const { fetchWifi, isFetching } = useCurrentWifi();
   const [qrScannerVisible, setQrScannerVisible] = useState(false);
+  const showConnectionFailedModal = Boolean(errorMessage && !isConnecting);
 
   const handleAutoFill = async () => {
     const currentSsid = await fetchWifi();
@@ -257,17 +261,18 @@ export function WifiCredentialsStep({
         </View>
       )}
 
-      {errorMessage && !isConnecting && (
-        <View className="p-4 mb-4 bg-red-50 border border-destructive/20 rounded-2xl flex-row items-center gap-3">
-          <AlertCircle size={20} color="#E84C4C" style={{ flexShrink: 0 }} />
-          <View className="flex-1">
-            <Text className="text-sm font-semibold text-destructive">Connection Failed</Text>
-            <Text className="text-xs text-destructive mt-0.5 leading-relaxed">
-              {errorMessage}
-            </Text>
-          </View>
-        </View>
-      )}
+      <ConfirmModal
+        visible={showConnectionFailedModal}
+        singleButton
+        title="Connection Failed"
+        description={
+          errorMessage ||
+          'Failed to connect to your Wi-Fi, please check your credentials and try again.'
+        }
+        confirmText="Okay"
+        onCancel={() => onDismissError?.()}
+        onConfirm={() => onDismissError?.()}
+      />
 
       <Controller
         control={control}
@@ -278,7 +283,11 @@ export function WifiCredentialsStep({
             value={value}
             editable={!isConnecting}
             clearable
-            onChangeText={onChange}
+            hasError={showConnectionFailedModal}
+            onChangeText={(text) => {
+              if (showConnectionFailedModal) onDismissError?.();
+              onChange(text);
+            }}
             onBlur={onBlur}
             error={error?.message}
             containerClassName="mb-3.5"
@@ -295,7 +304,11 @@ export function WifiCredentialsStep({
             isPassword
             value={value}
             editable={!isConnecting}
-            onChangeText={onChange}
+            hasError={showConnectionFailedModal}
+            onChangeText={(text) => {
+              if (showConnectionFailedModal) onDismissError?.();
+              onChange(text);
+            }}
             onBlur={onBlur}
             error={error?.message}
             containerClassName="mb-3.5"
@@ -303,24 +316,30 @@ export function WifiCredentialsStep({
         )}
       />
 
-      <View className="mt-1 mb-4 flex-row items-center justify-between">
-        <Pressable
-          onPress={handleAutoFill}
-          disabled={isConnecting || isFetching}
-          className="active:opacity-70 disabled:opacity-40"
-        >
-          <Text className="text-sm font-bold text-primary">Use my current Wi-Fi name</Text>
-        </Pressable>
+      <Pressable
+        onPress={handleAutoFill}
+        disabled={isConnecting || isFetching}
+        className="self-start mb-4 active:opacity-70 disabled:opacity-40"
+      >
+        <Text className="text-sm font-bold text-primary">Use my current Wi-Fi name</Text>
+      </Pressable>
 
-        <Pressable
-          onPress={() => setQrScannerVisible(true)}
-          disabled={isConnecting}
-          className="flex-row items-center gap-1.5 active:opacity-70 disabled:opacity-40"
-        >
-          <QrCode size={16} color="#718619" />
-          <Text className="text-sm font-bold text-primary">Scan Wi-Fi QR</Text>
-        </Pressable>
+      <View className="flex-row items-center gap-3 mb-4">
+        <View className="flex-1 h-[1px] bg-border" />
+        <Text className="text-xs text-muted-foreground">or</Text>
+        <View className="flex-1 h-[1px] bg-border" />
       </View>
+
+      <Pressable
+        onPress={() => setQrScannerVisible(true)}
+        disabled={isConnecting}
+        accessibilityRole="button"
+        accessibilityLabel="Scan your Wi-Fi's QR Code"
+        className="w-full min-h-12 rounded-full border border-primary flex-row items-center justify-center gap-2 mb-5 active:opacity-75 disabled:opacity-40"
+      >
+        <QrCode size={18} color="#718619" />
+        <Text className="text-sm font-bold text-primary">Scan your Wi-Fi&apos;s QR Code</Text>
+      </Pressable>
 
       <WifiQrScannerModal
         visible={qrScannerVisible}

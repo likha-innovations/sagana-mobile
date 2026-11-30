@@ -587,22 +587,25 @@ export default function MachineSettingsScreen() {
 
       <ConfirmModal
         visible={removeVisible}
-        title="Remove machine?"
-        description="Are you sure you want to remove this machine from your barangay? You will no longer see it in your machines list."
-        confirmText="Yes, remove it"
-        isDestructive
-        pending={remove.isPending}
-        confirmDisabled={Boolean(activeBatch)}
-        warningText={
+        singleButton={Boolean(activeBatch)}
+        title={activeBatch ? "Machine cannot be removed" : "Remove machine?"}
+        description={
           activeBatch
-            ? "This machine has an active compost batch. Collect or reject it first before removing this machine."
-            : undefined
+            ? "This machine currently has an active batch. Remove or collect it first to remove the machine from your barangay."
+            : "Are you sure you want to remove this machine from your barangay? You will no longer see it in your machines list."
         }
+        confirmText={activeBatch ? "Okay" : "Yes, remove it"}
+        isDestructive={!activeBatch}
+        pending={remove.isPending}
         onCancel={() => {
           if (!remove.isPending) setRemoveVisible(false);
         }}
         onConfirm={() => {
-          if (remove.isPending || activeBatch) return;
+          if (activeBatch) {
+            setRemoveVisible(false);
+            return;
+          }
+          if (remove.isPending) return;
           remove.mutate(id, {
             onSuccess: () => {
               setRemoveVisible(false);

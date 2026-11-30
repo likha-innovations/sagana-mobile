@@ -8,6 +8,7 @@ export interface ConfirmModalProps {
   pending?: boolean;
   pendingText?: string;
   confirmDisabled?: boolean;
+  singleButton?: boolean;
   warningText?: string;
   title: string;
   description: string;
@@ -23,6 +24,7 @@ export function ConfirmModal({
   pending = false,
   pendingText = "Please wait…",
   confirmDisabled = false,
+  singleButton = false,
   warningText,
   title,
   description,
@@ -68,19 +70,21 @@ export function ConfirmModal({
           ) : null}
 
           <View className="flex-row items-center w-full gap-3">
+            {!singleButton && (
+              <Button
+                variant="secondary"
+                onPress={onCancel}
+                disabled={pending}
+                accessibilityRole="button"
+                accessibilityState={{ disabled: pending }}
+                className="flex-1 w-auto h-auto min-h-12"
+                textClassName="text-sm font-bold"
+              >
+                {cancelText}
+              </Button>
+            )}
             <Button
-              variant="secondary"
-              onPress={onCancel}
-              disabled={pending}
-              accessibilityRole="button"
-              accessibilityState={{ disabled: pending }}
-              className="flex-1 w-auto h-auto min-h-12"
-              textClassName="text-sm font-bold"
-            >
-              {cancelText}
-            </Button>
-            <Button
-              variant={isDestructive ? "destructive" : "default"}
+              variant={singleButton ? "secondary" : isDestructive ? "destructive" : "default"}
               onPress={onConfirm}
               disabled={pending || confirmDisabled}
               accessibilityRole="button"
