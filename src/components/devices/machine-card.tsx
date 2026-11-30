@@ -8,7 +8,7 @@ import {
   Droplets,
   Wind,
   Cloud,
-  Clock,
+  History,
 } from "lucide-react-native";
 import { CompostIcon } from "@/components/icons";
 import { colors } from "@/constants";
@@ -100,12 +100,6 @@ export function MachineCard({
         />
       </View>
 
-      {isOffline && (
-        <Text className="mb-3 text-xs font-sans text-foreground">
-          Offline · readings may be outdated
-        </Text>
-      )}
-
       {/* Sensor Grid */}
       <View className="flex-row flex-wrap justify-between mb-4 gap-2">
         {/* Temp */}
@@ -194,6 +188,12 @@ export function MachineCard({
         </View>
       </View>
 
+      {isOffline && (
+        <Text className="mb-3 text-xs font-medium text-destructive text-center">
+          Offline, readings may be outdated!
+        </Text>
+      )}
+
       {/* Footer */}
       <View className="flex-row flex-wrap items-center justify-between gap-3 pt-1">
         <View className="flex-row items-center gap-2">
@@ -204,8 +204,13 @@ export function MachineCard({
         </View>
 
         <View className="flex-row items-center gap-1.5">
-          <Clock size={14} color={colors.gray.textIcon} />
-          <Text className="text-xs font-medium text-muted-foreground">
+          <History
+            size={14}
+            color={isOffline ? colors.red[500] : colors.gray.textIcon}
+          />
+          <Text
+            className={`text-xs font-medium ${isOffline ? "text-destructive" : "text-muted-foreground"}`}
+          >
             {timeAgo}
           </Text>
         </View>
