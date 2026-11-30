@@ -488,7 +488,7 @@ export default function AerationSettingsScreen() {
         onRequestClose={() => setModalVisible(false)}
       >
         <KeyboardAvoidingView
-          behavior={Platform.OS === "ios" ? "padding" : undefined}
+          behavior="padding"
           className="flex-1"
         >
           <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
