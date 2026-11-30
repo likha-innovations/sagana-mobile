@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import {
   View,
   Text,
+  ScrollView,
   Pressable,
   TouchableWithoutFeedback,
   Keyboard,
@@ -135,7 +136,17 @@ export default function CurrentPasswordScreen() {
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
           className="flex-1"
         >
-          <View className="flex-1 px-4 items-center justify-between pb-10">
+          <ScrollView
+            contentContainerStyle={{
+              flexGrow: 1,
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              paddingHorizontal: 16,
+              paddingBottom: 40,
+            }}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
             <View className="w-full max-w-95 items-center pt-4">
               {/* Header with back button and progress bar */}
               <View className="w-full h-11 flex-row items-center justify-between relative mb-6">
@@ -202,7 +213,7 @@ export default function CurrentPasswordScreen() {
             </View>
 
             {/* Bottom Next Button */}
-            <View className="w-full max-w-95">
+            <View className="w-full max-w-95 pt-6">
               <Pressable
                 onPress={handleNext}
                 disabled={loading || !currentPassword.trim()}
@@ -218,7 +229,7 @@ export default function CurrentPasswordScreen() {
                 )}
               </Pressable>
             </View>
-          </View>
+          </ScrollView>
         </KeyboardAvoidingView>
       </TouchableWithoutFeedback>
 
