@@ -102,6 +102,23 @@ export default function NewBatchScreen() {
     [machines, selectedMachineId]
   );
 
+  // Order available/online machines at the top of the compost machine selector
+  const sortedMachines = useMemo(() => {
+    const getRank = (m: (typeof machines)[number]) => {
+      const hasActiveBatch = batches.data?.some(
+        (batch) => batch.machineId === m.id && batch.status === 'active'
+      );
+      if (m.status !== 'offline' && !hasActiveBatch && !batches.isError) return 0;
+      if (m.status !== 'offline') return 1;
+      return 2;
+    };
+    return [...machines].sort((a, b) => {
+      const rankDiff = getRank(a) - getRank(b);
+      if (rankDiff !== 0) return rankDiff;
+      return Date.parse(b.createdAt) - Date.parse(a.createdAt);
+    });
+  }, [machines, batches.data, batches.isError]);
+
   const isStep3Valid = useMemo(() => {
     const weights = Object.values(selectedFeedstocks).filter((value) => value !== '');
     return weights.some((value) => Number(value) > 0) &&
@@ -471,12 +488,12 @@ export default function NewBatchScreen() {
             >
               {isMachinesLoading || batches.isPending ? (
                 <ActivityIndicator color="#718619" className="my-6" />
-              ) : machines.length === 0 ? (
+              ) : sortedMachines.length === 0 ? (
                 <Text className="text-sm font-sans text-foreground py-4">
                   No machines available yet.
                 </Text>
               ) : (
-                machines.map((m) => {
+                sortedMachines.map((m) => {
                   const isAvailable = !batches.isError && m.status !== 'offline' && !batches.data?.some((batch) => batch.machineId === m.id && batch.status === 'active');
 
                   return (

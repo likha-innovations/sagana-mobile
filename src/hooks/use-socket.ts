@@ -299,7 +299,7 @@ export function useSocket() {
       queryClient.setQueriesData<Machine[]>({ queryKey: ['machines'] }, (old) => {
         if (!old || !Array.isArray(old)) return old;
         if (old.some((m) => m.id === payload.machineId)) return old;
-        return [...old, newMachine];
+        return [newMachine, ...old];
       });
 
       // Invalidate to synchronize full server state and related queries

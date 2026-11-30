@@ -92,7 +92,9 @@ export default function MachinesListScreen() {
             </View>
           ) : (
             <View className="gap-3">
-              {machines.data.map((machine) => (
+              {[...machines.data]
+                .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
+                .map((machine) => (
                 <MachineCard
                   key={machine.id}
                   machine={machine}
