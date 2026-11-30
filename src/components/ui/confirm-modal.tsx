@@ -1,11 +1,14 @@
 import { Button } from "@/components/ui/button";
 import { Modal, View, Pressable } from "react-native";
+import { AlertCircle } from "lucide-react-native";
 import { Text } from "@/components/ui/text";
 
 export interface ConfirmModalProps {
   visible: boolean;
   pending?: boolean;
   pendingText?: string;
+  confirmDisabled?: boolean;
+  warningText?: string;
   title: string;
   description: string;
   cancelText?: string;
@@ -19,6 +22,8 @@ export function ConfirmModal({
   visible,
   pending = false,
   pendingText = "Please wait…",
+  confirmDisabled = false,
+  warningText,
   title,
   description,
   cancelText = "Cancel",
@@ -53,6 +58,15 @@ export function ConfirmModal({
             {description}
           </Text>
 
+          {warningText ? (
+            <View className="w-full flex-row items-start gap-2.5 rounded-xl border border-destructive/25 bg-destructive/10 px-3.5 py-2.5 mb-5">
+              <AlertCircle size={16} color="#E84C4C" style={{ marginTop: 2, flexShrink: 0 }} />
+              <Text className="flex-1 text-xs font-medium text-destructive leading-relaxed">
+                {warningText}
+              </Text>
+            </View>
+          ) : null}
+
           <View className="flex-row items-center w-full gap-3">
             <Button
               variant="secondary"
@@ -68,9 +82,9 @@ export function ConfirmModal({
             <Button
               variant={isDestructive ? "destructive" : "default"}
               onPress={onConfirm}
-              disabled={pending}
+              disabled={pending || confirmDisabled}
               accessibilityRole="button"
-              accessibilityState={{ disabled: pending, busy: pending }}
+              accessibilityState={{ disabled: pending || confirmDisabled, busy: pending }}
               className="flex-1 w-auto h-auto min-h-12"
               textClassName="text-sm font-bold"
             >

@@ -592,19 +592,30 @@ export default function MachineSettingsScreen() {
         confirmText="Yes, remove it"
         isDestructive
         pending={remove.isPending}
+        confirmDisabled={Boolean(activeBatch)}
+        warningText={
+          activeBatch
+            ? "This machine has an active compost batch. Collect or reject it first before removing this machine."
+            : undefined
+        }
         onCancel={() => {
           if (!remove.isPending) setRemoveVisible(false);
         }}
         onConfirm={() => {
-          if (remove.isPending) return;
+          if (remove.isPending || activeBatch) return;
           remove.mutate(id, {
             onSuccess: () => {
               setRemoveVisible(false);
               router.dismissAll();
               router.replace("/(app)/(tabs)/machines");
             },
-            onError: () =>
-              showToast("Failed to remove machine. Please try again.", "error"),
+            onError: (err) =>
+              showToast(
+                err instanceof Error && err.message
+                  ? err.message
+                  : "Failed to remove machine. Please try again.",
+                "error",
+              ),
           });
         }}
       />
