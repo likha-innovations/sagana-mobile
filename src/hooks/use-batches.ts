@@ -132,7 +132,25 @@ export function useFinishCompostBatch() {
   return useMutation({
     mutationFn: ({ id, finalWeight }: FinishBatchInput) =>
       batchApi.finish(id, finalWeight),
-    onSuccess: () => {
+    onSuccess: (finishedBatch) => {
+      if (finishedBatch?.machineId) {
+        queryClient.setQueriesData<unknown>(
+          { queryKey: machineKeys.all },
+          (old: unknown) => {
+            if (Array.isArray(old)) {
+              return old.map((m) =>
+                typeof m === "object" && m !== null && "id" in m && m.id === finishedBatch.machineId
+                  ? { ...m, latestReadings: undefined }
+                  : m,
+              );
+            }
+            if (typeof old === "object" && old !== null && "id" in old && old.id === finishedBatch.machineId) {
+              return { ...old, latestReadings: undefined };
+            }
+            return old;
+          },
+        );
+      }
       queryClient.invalidateQueries({ queryKey: batchKeys.all });
       queryClient.invalidateQueries({ queryKey: machineKeys.all });
     },
