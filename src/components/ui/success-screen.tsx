@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   View,
   Text,
@@ -22,6 +22,7 @@ export interface SuccessScreenProps {
   onButtonPress: () => void;
   loading?: boolean;
   alignText?: 'center' | 'left';
+  footerSlot?: ReactNode;
   lottieSource?: string | AnimationObject | { uri: string };
   fallbackImageSource?: ImageSourcePropType;
   style?: StyleProp<ViewStyle>;
@@ -36,6 +37,7 @@ export function SuccessScreen({
   onButtonPress,
   loading = false,
   alignText = 'center',
+  footerSlot,
   lottieSource = require('@/assets/icons/mascot/onboarding/sagana_celebration.lottie'),
   fallbackImageSource = require('@/assets/icons/mascot/sagana_welcome.png'),
   style,
@@ -52,6 +54,24 @@ export function SuccessScreen({
     }
     onButtonPress();
   };
+
+  const primaryButton = (
+    <Pressable
+      testID={`${testID}-button`}
+      onPress={handlePress}
+      disabled={loading}
+      className="w-full h-11.25 rounded-full bg-primary items-center justify-center active:opacity-90 disabled:opacity-60"
+      accessibilityRole="button"
+    >
+      {loading ? (
+        <ActivityIndicator color="#FAF9EE" size="small" />
+      ) : (
+        <Text className="text-sm font-bold text-primary-foreground">
+          {buttonText}
+        </Text>
+      )}
+    </Pressable>
+  );
 
   return (
     <View
@@ -118,23 +138,16 @@ export function SuccessScreen({
           </View>
         </View>
 
-        {/* Bottom Action: Primary CTA Button */}
+        {/* Bottom Action: Primary CTA Button (with optional footer above when provided) */}
         <View className="w-full max-w-95 pt-4">
-          <Pressable
-            testID={`${testID}-button`}
-            onPress={handlePress}
-            disabled={loading}
-            className="w-full h-11.25 rounded-full bg-primary items-center justify-center active:opacity-90 disabled:opacity-60"
-            accessibilityRole="button"
-          >
-            {loading ? (
-              <ActivityIndicator color="#FAF9EE" size="small" />
-            ) : (
-              <Text className="text-sm font-bold text-primary-foreground">
-                {buttonText}
-              </Text>
-            )}
-          </Pressable>
+          {footerSlot ? (
+            <>
+              {footerSlot}
+              {primaryButton}
+            </>
+          ) : (
+            primaryButton
+          )}
         </View>
       </View>
     </View>

@@ -6,10 +6,13 @@ import {
   KeyboardAvoidingView,
   Platform,
   Keyboard,
+  Linking,
   TouchableWithoutFeedback
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { ChevronLeft } from 'lucide-react-native';
+import * as IntentLauncher from 'expo-intent-launcher';
+import { State } from 'react-native-ble-plx';
+import { ChevronLeft, Info } from 'lucide-react-native';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'burnt';
@@ -19,6 +22,8 @@ import { createLogger } from '@/lib/logger';
 import { useAuthContext } from '@/context/auth-context';
 import { Button } from '@/components/ui/button';
 import { SuccessScreen } from '@/components/ui/success-screen';
+import { Text } from '@/components/ui/text';
+import { bleManager } from '@/lib/bluetooth';
 import { ApiError, machineRegistrationSchema, type MachineRegistrationInput } from '@/types';
 import { useBluetooth } from '@/hooks/use-bluetooth';
 import {
@@ -39,6 +44,7 @@ export default function AddMachineScreen() {
   const [isWriting, setIsWriting] = useState(false);
   const [confirmedMac, setConfirmedMac] = useState<string | null>(null);
   const [registeredMachineId, setRegisteredMachineId] = useState<string | null>(null);
+  const [isBluetoothOn, setIsBluetoothOn] = useState(false);
   const registerMachineMutation = useRegisterMachine();
   const updateMachineNameMutation = useUpdateMachineName();
 
@@ -293,6 +299,34 @@ export default function AddMachineScreen() {
     }
   };
 
+  // Track Bluetooth adapter state on Success step so "Turn off my Bluetooth" hides once disabled
+  useEffect(() => {
+    if (step !== 6) return;
+    let active = true;
+    void bleManager.state().then((s) => {
+      if (active) setIsBluetoothOn(s === State.PoweredOn);
+    });
+    const sub = bleManager.onStateChange((s) => {
+      setIsBluetoothOn(s === State.PoweredOn);
+    }, true);
+    return () => {
+      active = false;
+      sub.remove();
+    };
+  }, [step]);
+
+  const handleDisableBluetooth = async () => {
+    try {
+      if (Platform.OS === 'android') {
+        await IntentLauncher.startActivityAsync('android.settings.BLUETOOTH_SETTINGS');
+      } else {
+        await Linking.openURL('App-Prefs:root=Bluetooth').catch(() => Linking.openSettings());
+      }
+    } catch {
+      // settings unavailable
+    }
+  };
+
   if (step === 6) {
     return (
       <SuccessScreen
@@ -300,6 +334,28 @@ export default function AddMachineScreen() {
         description="You can now start a compost batch using your newly registered device."
         buttonText="Done"
         onButtonPress={handleFinishFlow}
+        footerSlot={
+          isBluetoothOn ? (
+            <View className="mb-4 items-center">
+              <View className="flex-row items-start gap-2 mb-2.5 px-2">
+                <Info size={16} color="#AFAEA7" style={{ marginTop: 1, flexShrink: 0 }} />
+                <Text className="text-xs text-muted-foreground flex-1 leading-relaxed">
+                  Bluetooth is no longer needed since your machine is now registered.
+                </Text>
+              </View>
+              <Pressable
+                onPress={handleDisableBluetooth}
+                accessibilityRole="button"
+                accessibilityLabel="Turn off my Bluetooth"
+                className="py-1.5 active:opacity-70"
+              >
+                <Text className="text-sm font-bold text-primary">
+                  Turn off my Bluetooth
+                </Text>
+              </Pressable>
+            </View>
+          ) : undefined
+        }
       />
     );
   }
