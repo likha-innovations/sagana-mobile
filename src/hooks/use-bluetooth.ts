@@ -212,7 +212,7 @@ export function useBluetooth(): BluetoothState {
     isRegistrationCompleteRef.current = false;
 
     try {
-      const connected = await device.connect();
+      const connected = await device.connect({ timeout: 10000 });
       // Default BLE ATT payload is 20 bytes; SUCCESS,<MAC> is 26 — request larger MTU first
       await connected.requestMTU(512);
       await connected.discoverAllServicesAndCharacteristics();
@@ -271,6 +271,7 @@ export function useBluetooth(): BluetoothState {
       return true;
     } catch (connectError) {
       logger.error('BLE connection failed', connectError);
+      device.cancelConnection().catch(() => {});
       setConnectingDeviceId(null);
       setErrorMessage('Could not connect to the selected machine.');
       setStatus('error');
