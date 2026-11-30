@@ -241,6 +241,9 @@ export default function MachineDetailsDashboard() {
       </View>
       <ScrollView
         ref={(el) => {
+          if (!el) {
+            lastScrolledSensorKey = "";
+          }
           machineDetailScrollView = el;
         }}
         showsVerticalScrollIndicator={false}
