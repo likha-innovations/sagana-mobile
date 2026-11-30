@@ -112,6 +112,9 @@ export function ConnectStep({
   onConnect: (d: Device) => void;
   onRetry: () => void;
 }) {
+  const isBtOffOrDenied =
+    !!errorMessage &&
+    (errorMessage.includes('Bluetooth is') || errorMessage.includes('permissions'));
   // BT off or permission denied — no device list available
   const isBtError = status === 'error' && devices.length === 0;
   // Connection attempt failed but BT is still on — list remains
@@ -149,9 +152,11 @@ export function ConnectStep({
             </Text>
           </View>
           <View className="flex-row items-center justify-between">
-            <Pressable onPress={handleEnableBluetooth}>
-              <Text className="text-sm font-bold text-primary">Turn on my Bluetooth</Text>
-            </Pressable>
+            {isBtOffOrDenied && (
+              <Pressable onPress={handleEnableBluetooth}>
+                <Text className="text-sm font-bold text-primary">Turn on my Bluetooth</Text>
+              </Pressable>
+            )}
             <Pressable onPress={onRetry}>
               <Text className="text-sm font-bold text-primary">Refresh</Text>
             </Pressable>
