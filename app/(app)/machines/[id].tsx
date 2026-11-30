@@ -126,9 +126,16 @@ function AutomationTimerText({
   );
 }
 
+let machineDetailScrollView: ScrollView | null = null;
+let lastScrolledSensorKey = "";
+
 export default function MachineDetailsDashboard() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, section } = useLocalSearchParams<{ id: string; section?: string }>();
   const router = useRouter();
+  const scrollKey = `${id}:${section ?? ""}`;
+  if (section !== "sensors") {
+    lastScrolledSensorKey = "";
+  }
   const { headerPaddingTop, scrollPaddingBottom } = useDynamicLayout();
   const { width, fontScale } = useWindowDimensions();
   const stacked = width < 360 || fontScale > 1.2;
@@ -233,6 +240,9 @@ export default function MachineDetailsDashboard() {
         )}
       </View>
       <ScrollView
+        ref={(el) => {
+          machineDetailScrollView = el;
+        }}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
           flexGrow: 1,
@@ -438,7 +448,18 @@ export default function MachineDetailsDashboard() {
                     </Text>
                   </Pressable>
                 </View>
-                <View className="gap-3">
+                <View
+                  className="gap-3"
+                  onLayout={(e) => {
+                    if (section === "sensors" && lastScrolledSensorKey !== scrollKey) {
+                      lastScrolledSensorKey = scrollKey;
+                      machineDetailScrollView?.scrollTo({
+                        y: Math.max(0, e.nativeEvent.layout.y - 8),
+                        animated: true,
+                      });
+                    }
+                  }}
+                >
                   <View className="flex-row flex-wrap items-center justify-between gap-2">
                     <Text className="text-base font-bold text-foreground">Live Sensor Readings</Text>
                     <Pressable

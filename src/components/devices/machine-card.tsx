@@ -21,12 +21,14 @@ interface MachineCardProps {
   machine: Machine;
   activeBatch: CompostBatch | null;
   onPress: () => void;
+  onSensorPress?: () => void;
 }
 
 export function MachineCard({
   machine,
   activeBatch,
   onPress,
+  onSensorPress,
 }: MachineCardProps) {
   const { width, fontScale } = useWindowDimensions();
   const wrapSensors = width < 360 || fontScale > 1.2;
@@ -69,6 +71,7 @@ export function MachineCard({
   const phaseColorClass = isVacant ? "text-muted-foreground" : "text-primary";
   const phaseIconColor = isVacant ? colors.gray.textIcon : colors.brand[500];
   const timeAgo = formatTimeAgo(machine.latestReadings?.updatedAt);
+  const SensorTile = onSensorPress ? Pressable : View;
 
   return (
     <Pressable
@@ -105,7 +108,10 @@ export function MachineCard({
         className={`flex-row flex-wrap justify-between mb-4 gap-2 ${isOffline ? "opacity-65" : ""}`}
       >
         {/* Temp */}
-        <View
+        <SensorTile
+          onPress={onSensorPress}
+          accessibilityRole={onSensorPress ? "button" : undefined}
+          accessibilityLabel={onSensorPress ? `${machine.name} temperature readings` : undefined}
           style={{ flexBasis: wrapSensors ? "47%" : 0, flexGrow: 1 }}
           className="min-h-25 items-center justify-center border border-border rounded-lg px-1 py-3"
         >
@@ -123,10 +129,13 @@ export function MachineCard({
           >
             Temp.
           </Text>
-        </View>
+        </SensorTile>
 
         {/* Moisture */}
-        <View
+        <SensorTile
+          onPress={onSensorPress}
+          accessibilityRole={onSensorPress ? "button" : undefined}
+          accessibilityLabel={onSensorPress ? `${machine.name} moisture readings` : undefined}
           style={{ flexBasis: wrapSensors ? "47%" : 0, flexGrow: 1 }}
           className="min-h-25 items-center justify-center border border-border rounded-lg px-1 py-3"
         >
@@ -144,10 +153,13 @@ export function MachineCard({
           >
             Moisture
           </Text>
-        </View>
+        </SensorTile>
 
         {/* O2 */}
-        <View
+        <SensorTile
+          onPress={onSensorPress}
+          accessibilityRole={onSensorPress ? "button" : undefined}
+          accessibilityLabel={onSensorPress ? `${machine.name} oxygen readings` : undefined}
           style={{ flexBasis: wrapSensors ? "47%" : 0, flexGrow: 1 }}
           className="min-h-25 items-center justify-center border border-border rounded-lg px-1 py-3"
         >
@@ -165,10 +177,13 @@ export function MachineCard({
           >
             O2
           </Text>
-        </View>
+        </SensorTile>
 
         {/* CO2 */}
-        <View
+        <SensorTile
+          onPress={onSensorPress}
+          accessibilityRole={onSensorPress ? "button" : undefined}
+          accessibilityLabel={onSensorPress ? `${machine.name} CO2 readings` : undefined}
           style={{ flexBasis: wrapSensors ? "47%" : 0, flexGrow: 1 }}
           className="min-h-25 items-center justify-center border border-border rounded-lg px-1 py-3"
         >
@@ -187,7 +202,7 @@ export function MachineCard({
           >
             CO2
           </Text>
-        </View>
+        </SensorTile>
       </View>
 
       {isOffline && (

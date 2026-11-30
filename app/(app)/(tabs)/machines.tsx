@@ -111,6 +111,12 @@ export default function MachinesListScreen() {
                       params: { id: machine.id },
                     })
                   }
+                  onSensorPress={() =>
+                    router.push({
+                      pathname: "/(app)/machines/[id]",
+                      params: { id: machine.id, section: "sensors" },
+                    })
+                  }
                 />
               ))}
             </View>
