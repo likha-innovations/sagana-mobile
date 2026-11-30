@@ -151,35 +151,21 @@ export function ConnectStep({
               {errorMessage ?? 'Cannot proceed because Bluetooth is turned off.'}
             </Text>
           </View>
-          <View className="flex-row items-center justify-between">
-            {isBtOffOrDenied && (
-              <Pressable onPress={handleEnableBluetooth}>
-                <Text className="text-sm font-bold text-primary">Turn on my Bluetooth</Text>
-              </Pressable>
-            )}
-            <Pressable onPress={onRetry}>
-              <Text className="text-sm font-bold text-primary">Refresh</Text>
+          {isBtOffOrDenied && (
+            <Pressable onPress={handleEnableBluetooth}>
+              <Text className="text-sm font-bold text-primary">Turn on my Bluetooth</Text>
             </Pressable>
-          </View>
+          )}
         </View>
       )}
 
       {(isScanning || isConnectError || status === 'connected') && (
         <View className="mt-6">
-          {(isScanning || isConnectError) && (
+          {(status === 'scanning' || status === 'requesting-permission') && (
             <View className="flex-row items-center justify-between mb-4">
-              {isScanning ? (
-                <Text className="text-sm text-muted-foreground">
-                  {status === 'connecting' ? 'Connecting...' : 'Finding devices..'}
-                </Text>
-              ) : (
-                <View />
-              )}
-              {isConnectError && (
-                <Pressable onPress={onRetry}>
-                  <Text className="text-sm font-bold text-primary">Refresh</Text>
-                </Pressable>
-              )}
+              <Text className="text-sm text-muted-foreground">
+                Finding devices..
+              </Text>
             </View>
           )}
 

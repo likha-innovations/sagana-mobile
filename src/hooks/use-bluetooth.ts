@@ -70,6 +70,7 @@ export function useBluetooth(): BluetoothState {
   // Tracks the last time (ms) each scanned device sent an advertisement packet
   const devicesSeenAtRef = useRef<Map<string, number>>(new Map());
   const scanPruneIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const retryScanTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const clearProvisioningTimeout = useCallback(() => {
     if (timeoutTimerRef.current) {
@@ -99,7 +100,15 @@ export function useBluetooth(): BluetoothState {
     }
   }, []);
 
+  const clearRetryScanTimer = useCallback(() => {
+    if (retryScanTimerRef.current) {
+      clearTimeout(retryScanTimerRef.current);
+      retryScanTimerRef.current = null;
+    }
+  }, []);
+
   const startScan = useCallback(async () => {
+    clearRetryScanTimer();
     bleManager.stopDeviceScan();
     if (deviceRef.current) {
       try {
@@ -240,6 +249,10 @@ export function useBluetooth(): BluetoothState {
           pendingProvisionRef.current.reject(new Error('Machine disconnected during provisioning.'));
           pendingProvisionRef.current = null;
         }
+        clearRetryScanTimer();
+        retryScanTimerRef.current = setTimeout(() => {
+          void startScan();
+        }, 2500);
       });
       notifySubscriptionRef.current = connected.monitorCharacteristicForService(
         BLE_SERVICE_UUID,
@@ -278,9 +291,13 @@ export function useBluetooth(): BluetoothState {
       setConnectingDeviceId(null);
       setErrorMessage('Could not connect to the selected machine.');
       setStatus('error');
+      clearRetryScanTimer();
+      retryScanTimerRef.current = setTimeout(() => {
+        void startScan();
+      }, 2500);
       return false;
     }
-  }, [cleanupDisconnectSubscription, cleanupNotificationSubscription, handleNotificationPayload]);
+  }, [cleanupDisconnectSubscription, cleanupNotificationSubscription, clearRetryScanTimer, handleNotificationPayload, startScan]);
 
   const provisionWifi = useCallback(async (ssid: string, password: string): Promise<string | undefined> => {
     const connected = deviceRef.current;
@@ -429,6 +446,7 @@ export function useBluetooth(): BluetoothState {
       }
 
       if (bleState === State.PoweredOff || bleState === State.Unauthorized || bleState === State.Unsupported) {
+        clearRetryScanTimer();
         clearProvisioningTimeout();
         cleanupNotificationSubscription();
         cleanupDisconnectSubscription();
@@ -453,6 +471,7 @@ export function useBluetooth(): BluetoothState {
 
     return () => {
       stateSubscription.remove();
+      clearRetryScanTimer();
       clearProvisioningTimeout();
       cleanupNotificationSubscription();
       cleanupDisconnectSubscription();
@@ -460,7 +479,7 @@ export function useBluetooth(): BluetoothState {
       bleManager.stopDeviceScan();
       deviceRef.current?.cancelConnection().catch(() => {});
     };
-  }, [clearProvisioningTimeout, cleanupDisconnectSubscription, cleanupNotificationSubscription, startScan, stopScanPruneInterval]);
+  }, [clearProvisioningTimeout, clearRetryScanTimer, cleanupDisconnectSubscription, cleanupNotificationSubscription, startScan, stopScanPruneInterval]);
 
   return {
     status,
