@@ -101,7 +101,9 @@ export function MachineCard({
       </View>
 
       {/* Sensor Grid */}
-      <View className="flex-row flex-wrap justify-between mb-4 gap-2">
+      <View
+        className={`flex-row flex-wrap justify-between mb-4 gap-2 ${isOffline ? "opacity-65" : ""}`}
+      >
         {/* Temp */}
         <View
           style={{ flexBasis: wrapSensors ? "47%" : 0, flexGrow: 1 }}
