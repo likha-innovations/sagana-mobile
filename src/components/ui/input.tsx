@@ -53,8 +53,8 @@ export const Input = forwardRef<TextInput, InputProps>(
             error
               ? "border-destructive bg-destructive/5"
               : isFocused
-                ? "border-primary bg-background ring-2 ring-primary/15"
-                : "border-input bg-card",
+                ? "border-neutral-300 bg-card"
+                : "border-border bg-card",
             controlClassName,
           )}
         >
