@@ -114,7 +114,7 @@ export function FloatingInput({
                 'text-sm select-none',
                 isInvalid
                   ? 'text-destructive font-medium'
-                  : 'text-muted-foreground',
+                  : 'text-muted-foreground font-sans',
               )}
             >
               {label}

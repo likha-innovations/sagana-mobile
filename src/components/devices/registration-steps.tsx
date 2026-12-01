@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { View, Text, Pressable, Platform, Linking, useWindowDimensions, Image } from 'react-native';
+import { View, Pressable, Platform, Linking, useWindowDimensions } from 'react-native';
 import LottieView from 'lottie-react-native';
+import { Text } from '@/components/ui/text';
 import { Info, AlertCircle, Bluetooth, QrCode } from 'lucide-react-native';
 import * as IntentLauncher from 'expo-intent-launcher';
 import { FloatingInput } from '@/components/ui/floating-input';
@@ -21,9 +22,9 @@ export function TurnOnStep() {
     <View className="flex-1 justify-between pt-2 pb-6">
       <View>
         <Text className="text-2xl font-bold text-foreground">Turn on your machine</Text>
-        <Text className="text-sm text-muted-foreground mt-2 leading-relaxed">
+        <Text className="text-sm font-sans text-muted-foreground mt-2 leading-relaxed">
           Once powered on, your{' '}
-          <Text className="font-bold text-foreground">SAGANA AIVSP Machine</Text>
+          <Text className="text-sm font-bold text-foreground">SAGANA AIVSP Machine</Text>
           {' '}should blink 3 times in order to proceed.
         </Text>
       </View>
@@ -95,7 +96,7 @@ function DeviceCard({
         {device.name || 'Unknown Device'}
       </Text>
       {isConnecting && (
-        <Text className="text-sm text-muted-foreground">Connecting...</Text>
+        <Text className="text-sm font-sans text-muted-foreground">Connecting...</Text>
       )}
       {showError && (
         <Text className="text-sm font-semibold text-destructive">Error, try again!</Text>
@@ -150,7 +151,7 @@ export function ConnectStep({
   return (
     <View className="flex-1 mt-4">
       <Text className="text-2xl font-bold text-foreground">Connect to your machine</Text>
-      <Text className="text-sm text-muted-foreground mt-2 leading-relaxed">
+      <Text className="text-sm font-sans text-muted-foreground mt-2 leading-relaxed">
         Turn on your Bluetooth and pair it with the machine.
       </Text>
 
@@ -158,7 +159,7 @@ export function ConnectStep({
         <View className="mt-6">
           <View className="flex-row items-center gap-2 mb-3">
             <AlertCircle size={16} color="#E84C4C" />
-            <Text className="text-sm text-destructive flex-1">
+            <Text className="text-sm font-sans text-destructive flex-1">
               {errorMessage ?? 'Cannot proceed because Bluetooth is turned off.'}
             </Text>
           </View>
@@ -174,7 +175,7 @@ export function ConnectStep({
         <View className="mt-6">
           {(status === 'scanning' || status === 'requesting-permission') && (
             <View className="flex-row items-center justify-between mb-4">
-              <Text className="text-sm text-muted-foreground">
+              <Text className="text-sm font-sans text-muted-foreground">
                 Finding devices..
               </Text>
             </View>
@@ -253,7 +254,7 @@ export function WifiCredentialsStep({
   return (
     <View className="flex-1 mt-4">
       <Text className="text-2xl font-bold text-foreground">Enter your Wi-Fi credentials</Text>
-      <Text className="text-sm text-muted-foreground mt-2 leading-relaxed mb-6">
+      <Text className="text-sm font-sans text-muted-foreground mt-2 leading-relaxed mb-6">
         To connect your AIVSP Machine to your network, you must enter your Wi-Fi credentials.
       </Text>
 
@@ -319,7 +320,7 @@ export function WifiCredentialsStep({
 
       <View className="flex-row items-center gap-3 mb-4">
         <View className="flex-1 h-[1px] bg-border" />
-        <Text className="text-xs text-muted-foreground">or</Text>
+        <Text className="text-xs font-sans text-muted-foreground">or</Text>
         <View className="flex-1 h-[1px] bg-border" />
       </View>
 
@@ -348,7 +349,7 @@ export function WifiCredentialsStep({
 
       <View className="flex-row">
         <Info size={16} color="#AFAEA7" style={{ marginTop: 2, marginRight: 8, flexShrink: 0 }} />
-        <Text className="text-xs text-muted-foreground flex-1 leading-relaxed">
+        <Text className="text-xs font-sans text-muted-foreground flex-1 leading-relaxed">
           If you ever change your Wi-Fi credentials, you must reconnect this machine through the app.
         </Text>
       </View>
@@ -360,7 +361,7 @@ export function NameMachineStep({ control }: { control: Control<MachineRegistrat
   return (
     <View className="flex-1 mt-4">
       <Text className="text-2xl font-bold text-foreground">Name your machine</Text>
-      <Text className="text-sm text-muted-foreground mt-2 leading-relaxed mb-8">
+      <Text className="text-sm font-sans text-muted-foreground mt-2 leading-relaxed mb-8">
         Give a name to your new SAGANA AIVSP Machine.
       </Text>
 
@@ -381,43 +382,6 @@ export function NameMachineStep({ control }: { control: Control<MachineRegistrat
           />
         )}
       />
-    </View>
-  );
-}
-
-export function SuccessStep() {
-  const [lottieError, setLottieError] = useState(false);
-  return (
-    <View className="flex-1 items-center justify-center">
-      <View className="w-66 h-66 items-center justify-center mb-6">
-        {!lottieError ? (
-          <LottieView
-            source={require('@/assets/icons/mascot/onboarding/sagana_celebration.lottie')}
-            autoPlay
-            loop
-            cacheComposition
-            renderMode="HARDWARE"
-            hardwareAccelerationAndroid
-            style={{ width: 264, height: 264 }}
-            onAnimationFailure={() => setLottieError(true)}
-          />
-        ) : (
-          <Image
-            source={require('@/assets/icons/mascot/sagana_celebrate.png')}
-            style={{ width: 264, height: 264 }}
-            resizeMode="contain"
-            accessibilityLabel="Sagana Mascot"
-          />
-        )}
-      </View>
-      <View className="w-full max-w-95 gap-2.5">
-        <Text className="text-xl font-bold text-foreground text-left">
-          Your machine has been registered!
-        </Text>
-        <Text className="text-sm font-sans text-foreground text-left leading-5">
-          You can now start a compost batch using your newly registered device.
-        </Text>
-      </View>
     </View>
   );
 }
