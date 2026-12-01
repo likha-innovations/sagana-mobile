@@ -409,7 +409,7 @@ export default function MachineDetailsDashboard() {
                   </View>
                   <View className="rounded-2xl border border-border p-6 gap-3">
                     {[
-                      ["Batch ID", batch.batchCode],
+                      ["Batch ID", batch.id],
                       ["Machine used", machine.name],
                       ["Initial feedstock weight", `${batch.totalWeight} kg`],
                       [
@@ -483,6 +483,66 @@ export default function MachineDetailsDashboard() {
                       <SensorStatCard key={sensor.label} icon={sensor.icon} iconColor={sensor.value == null ? colors.gray.textIcon : sensor.color} value={sensor.value == null ? "--" : `${sensor.value}${sensor.unit}`} label={sensor.label} />
                     ))}
                   </View>
+
+                  {machine.latestReadings?.details && (
+                    <View className="gap-3" style={{ opacity: state.disconnected ? 0.55 : 1 }}>
+                      <View className="bg-card rounded-2xl border border-border p-4 gap-3">
+                        <View className="flex-row items-center gap-2">
+                          <Thermometer size={18} color={colors.sensors.temperature} strokeWidth={1.75} />
+                          <Text className="text-sm font-bold text-foreground">Temperature Placement</Text>
+                        </View>
+                        <View className="flex-row flex-wrap gap-3">
+                          {[
+                            { label: "Left", value: machine.latestReadings.details.temperature.left, unit: "°C" },
+                            { label: "Middle", value: machine.latestReadings.details.temperature.middle, unit: "°C" },
+                            { label: "Right", value: machine.latestReadings.details.temperature.right, unit: "°C" },
+                            {
+                              label:
+                                machine.latestReadings.details.ambient.humidity != null
+                                  ? `Ambient (${machine.latestReadings.details.ambient.humidity}% RH)`
+                                  : "Ambient",
+                              value: machine.latestReadings.details.ambient.temperature,
+                              unit: "°C",
+                            },
+                          ].map((item) => (
+                            <View key={item.label} className="w-[47%] flex-grow bg-background rounded-xl border border-border px-3 py-2.5 gap-0.5">
+                              <Text className="text-xs font-sans text-muted-foreground">{item.label}</Text>
+                              <Text
+                                className="text-base font-bold"
+                                style={{ color: item.value == null ? colors.gray.textIcon : colors.sensors.temperature }}
+                              >
+                                {item.value == null ? "--" : `${item.value}${item.unit}`}
+                              </Text>
+                            </View>
+                          ))}
+                        </View>
+                      </View>
+
+                      <View className="bg-card rounded-2xl border border-border p-4 gap-3">
+                        <View className="flex-row items-center gap-2">
+                          <Droplets size={18} color={colors.sensors.moisture} strokeWidth={1.75} />
+                          <Text className="text-sm font-bold text-foreground">Moisture Placement</Text>
+                        </View>
+                        <View className="flex-row gap-3">
+                          {[
+                            { label: "Left", value: machine.latestReadings.details.moisture.left },
+                            { label: "Right", value: machine.latestReadings.details.moisture.right },
+                          ].map((item) => (
+                            <View key={item.label} className="flex-1 bg-background rounded-xl border border-border px-3 py-2.5 gap-0.5">
+                              <Text className="text-xs font-sans text-muted-foreground">{item.label}</Text>
+                              <Text
+                                className="text-base font-bold"
+                                style={{ color: item.value == null ? colors.gray.textIcon : colors.sensors.moisture }}
+                              >
+                                {item.value == null ? "--" : `${item.value}%`}
+                              </Text>
+                            </View>
+                          ))}
+                        </View>
+                      </View>
+                    </View>
+                  )}
+
                   <UpdatedAt timestamp={machine.latestReadings?.updatedAt} disconnected={state.disconnected} />
                 </View>
                 <View className="gap-3">

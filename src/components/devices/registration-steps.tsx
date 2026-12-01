@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { View, Text, Pressable, Platform, Linking, ActivityIndicator, useWindowDimensions, Image } from 'react-native';
+import { View, Text, Pressable, Platform, Linking, useWindowDimensions, Image } from 'react-native';
 import LottieView from 'lottie-react-native';
 import { Info, AlertCircle, Bluetooth, QrCode } from 'lucide-react-native';
 import * as IntentLauncher from 'expo-intent-launcher';
 import { FloatingInput } from '@/components/ui/floating-input';
-import { ConfirmModal } from '@/components/ui/confirm-modal';
+import { WifiConnectingModal } from '@/components/devices/wifi-connecting-modal';
 import { WifiQrScannerModal } from '@/components/devices/wifi-qr-scanner-modal';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Controller, type Control, UseFormSetValue } from 'react-hook-form';
@@ -74,23 +74,31 @@ function DeviceCard({
   hasError: boolean;
   onConnect: () => void;
 }) {
+  const showError = hasError && !isConnecting;
+
   return (
     <Pressable
       onPress={onConnect}
       disabled={isConnecting}
-      className="flex-row items-center px-4 py-4 mb-3 bg-card border border-border rounded-2xl active:bg-neutral-100"
+      className={`flex-row items-center px-4 py-4 mb-3 bg-card border rounded-2xl active:bg-neutral-100 ${
+        showError ? 'border-destructive' : 'border-border'
+      }`}
     >
       <View className="mr-4">
-        <Bluetooth size={20} color={hasError ? '#E84C4C' : '#718619'} />
+        <Bluetooth size={20} color={showError ? '#E84C4C' : '#718619'} />
       </View>
-      <Text className="flex-1 text-base font-semibold text-foreground">
+      <Text
+        className={`flex-1 text-base font-semibold ${
+          showError ? 'text-destructive' : 'text-foreground'
+        }`}
+      >
         {device.name || 'Unknown Device'}
       </Text>
       {isConnecting && (
         <Text className="text-sm text-muted-foreground">Connecting...</Text>
       )}
-      {hasError && !isConnecting && (
-        <Text className="text-sm text-destructive">Error, try again!</Text>
+      {showError && (
+        <Text className="text-sm font-semibold text-destructive">Error, try again!</Text>
       )}
     </Pressable>
   );
@@ -101,6 +109,7 @@ export function ConnectStep({
   devices,
   connectedDevice,
   connectingDeviceId,
+  failedDeviceId,
   errorMessage,
   onConnect,
   onRetry,
@@ -109,6 +118,7 @@ export function ConnectStep({
   devices: Device[];
   connectedDevice: Device | null;
   connectingDeviceId?: string | null;
+  failedDeviceId?: string | null;
   errorMessage: string | null;
   onConnect: (d: Device) => void;
   onRetry: () => void;
@@ -203,7 +213,7 @@ export function ConnectStep({
                 device={d}
                 isConnecting={status === 'connecting' && connectingDeviceId === d.id}
                 // Mark the card whose connection attempt failed
-                hasError={isConnectError && connectingDeviceId === d.id}
+                hasError={failedDeviceId === d.id}
                 onConnect={() => onConnect(d)}
               />
             ))
@@ -247,31 +257,14 @@ export function WifiCredentialsStep({
         To connect your AIVSP Machine to your network, you must enter your Wi-Fi credentials.
       </Text>
 
-      {isConnecting && (
-        <View className="p-4 mb-4 bg-brand-50 border border-brand-200 rounded-2xl flex-row items-center gap-3">
-          <ActivityIndicator size="small" color="#718619" />
-          <View className="flex-1">
-            <Text className="text-sm font-semibold text-foreground">
-              Connecting device to WiFi...
-            </Text>
-            <Text className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
-              Testing Wi-Fi connection with your machine. This may take 10-20 seconds.
-            </Text>
-          </View>
-        </View>
-      )}
-
-      <ConfirmModal
-        visible={showConnectionFailedModal}
-        singleButton
-        title="Connection Failed"
-        description={
+      <WifiConnectingModal
+        visible={isConnecting || showConnectionFailedModal}
+        isConnecting={isConnecting}
+        errorMessage={
           errorMessage ||
           'Failed to connect to your Wi-Fi, please check your credentials and try again.'
         }
-        confirmText="Okay"
-        onCancel={() => onDismissError?.()}
-        onConfirm={() => onDismissError?.()}
+        onDismissError={() => onDismissError?.()}
       />
 
       <Controller

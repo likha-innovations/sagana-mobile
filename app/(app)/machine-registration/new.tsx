@@ -7,7 +7,8 @@ import {
   Platform,
   Keyboard,
   Linking,
-  TouchableWithoutFeedback
+  TouchableWithoutFeedback,
+  BackHandler
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import * as IntentLauncher from 'expo-intent-launcher';
@@ -21,6 +22,7 @@ import { useDynamicLayout, useRegisterMachine, useUpdateMachineName } from '@/ho
 import { createLogger } from '@/lib/logger';
 import { useAuthContext } from '@/context/auth-context';
 import { Button } from '@/components/ui/button';
+import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { SuccessScreen } from '@/components/ui/success-screen';
 import { Text } from '@/components/ui/text';
 import { bleManager } from '@/lib/bluetooth';
@@ -53,6 +55,8 @@ export default function AddMachineScreen() {
     devices,
     connectedDevice,
     connectingDeviceId,
+    failedDeviceId,
+    connectionLost,
     hardwareMac,
     errorMessage,
     provisioningStatus,
@@ -62,6 +66,7 @@ export default function AddMachineScreen() {
     provisionWifi,
     writeMachineName,
     clearProvisioningError,
+    clearConnectionLost,
     reset
   } = useBluetooth();
 
@@ -78,6 +83,7 @@ export default function AddMachineScreen() {
     if (step === 4 && status !== 'connected') {
       setIsWriting(false);
       clearProvisioningError();
+      if (connectionLost) return;
       toast({
         title: 'Bluetooth Disconnected',
         message: errorMessage ?? 'Please reconnect to your machine via Bluetooth.',
@@ -85,7 +91,15 @@ export default function AddMachineScreen() {
       });
       setStep(2);
     }
-  }, [step, status, errorMessage, clearProvisioningError]);
+  }, [step, status, errorMessage, clearProvisioningError, connectionLost]);
+
+  const handleConnectionLostConfirm = () => {
+    clearConnectionLost();
+    setIsWriting(false);
+    clearProvisioningError();
+    reset();
+    setStep(1);
+  };
 
   const showRegistrationError = (error: unknown, fallbackTitle: string, fallbackMessage: string) => {
     if (error instanceof ApiError) {
@@ -164,6 +178,12 @@ export default function AddMachineScreen() {
       } catch (error) {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
         setIsWriting(false);
+        if (
+          error instanceof Error &&
+          (error.message.includes('disconnected') || error.message.includes('Bluetooth was turned off'))
+        ) {
+          return;
+        }
         showRegistrationError(
           error,
           'Connection Failed',
@@ -233,7 +253,7 @@ export default function AddMachineScreen() {
   };
 
   const handleBack = () => {
-    if (isConnectingWifi || isWriting) return;
+    if (isConnectingWifi || isWriting || step === 5) return;
 
     if (step === 6) {
       handleFinishFlow();
@@ -264,6 +284,13 @@ export default function AddMachineScreen() {
     router.replace('/(app)/(tabs)');
   };
 
+  // Block Android hardware back on Step 5 since machine is already registered
+  useEffect(() => {
+    if (step !== 5) return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => true);
+    return () => sub.remove();
+  }, [step]);
+
   const getProgressDots = () => {
     if (step === 6) return null;
     let activeDot = 0;
@@ -272,7 +299,7 @@ export default function AddMachineScreen() {
     if (step === 5) activeDot = 3;
 
     return (
-      <View className="flex-row items-center justify-center flex-1 space-x-2 mr-8">
+      <View className={`flex-row items-center justify-center flex-1 space-x-2 ${step === 5 ? '' : 'mr-8'}`}>
         {[0, 1, 2, 3].map((i) => (
           <View
             key={i}
@@ -369,13 +396,15 @@ export default function AddMachineScreen() {
         <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
           {step < 6 && (
             <View className="flex-row items-center px-4 py-4 border-b border-transparent">
-              <Pressable
-                onPress={handleBack}
-                disabled={isConnectingWifi || isWriting}
-                className="p-2 -ml-2 rounded-full active:bg-muted disabled:opacity-30"
-              >
-                <ChevronLeft size={24} color="#414141" />
-              </Pressable>
+              {step !== 5 && (
+                <Pressable
+                  onPress={handleBack}
+                  disabled={isConnectingWifi || isWriting}
+                  className="p-2 -ml-2 rounded-full active:bg-muted disabled:opacity-30"
+                >
+                  <ChevronLeft size={24} color="#414141" />
+                </Pressable>
+              )}
               {getProgressDots()}
             </View>
           )}
@@ -394,6 +423,7 @@ export default function AddMachineScreen() {
                 devices={devices}
                 connectedDevice={connectedDevice}
                 connectingDeviceId={connectingDeviceId}
+                failedDeviceId={failedDeviceId}
                 errorMessage={errorMessage}
                 onConnect={connectToDevice}
                 onRetry={startScan}
@@ -429,6 +459,16 @@ export default function AddMachineScreen() {
               />
             </View>
           </ScrollView>
+
+          <ConfirmModal
+            visible={connectionLost && step >= 2 && step <= 4}
+            singleButton
+            title="Connection with machine failed"
+            description="Your Bluetooth or the machine may have been turned off. Please make sure both are turned on and restart the process."
+            confirmText="Okay"
+            onCancel={handleConnectionLostConfirm}
+            onConfirm={handleConnectionLostConfirm}
+          />
         </View>
       </TouchableWithoutFeedback>
     </KeyboardAvoidingView>
