@@ -31,6 +31,23 @@ export const machineSchema = z.object({
       moisture: z.number().nullable(),
       oxygen: z.number().nullable(),
       co2: z.number().nullable(),
+      details: z
+        .object({
+          temperature: z.object({
+            left: z.number().nullable(),
+            middle: z.number().nullable(),
+            right: z.number().nullable(),
+          }),
+          ambient: z.object({
+            temperature: z.number().nullable(),
+            humidity: z.number().nullable(),
+          }),
+          moisture: z.object({
+            left: z.number().nullable(),
+            right: z.number().nullable(),
+          }),
+        })
+        .optional(),
       updatedAt: z.string(),
     })
     .optional(),

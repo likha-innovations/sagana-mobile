@@ -137,50 +137,113 @@ export function useSocket() {
         const payloadObj = telemetryPayload as Record<string, unknown>;
         const mac = payloadObj.macAddress as string | undefined;
         if (mac) {
-          const ds = payloadObj.ds18b20 as { probe1?: number } | undefined;
-          const scd = payloadObj.scd41 as { co2?: number } | undefined;
-          const moist = payloadObj.moisture as { sensor1?: number } | undefined;
+          const ds = payloadObj.ds18b20 as
+            | { probe1?: number | null; probe2?: number | null; probe3?: number | null }
+            | undefined;
+          const bme = payloadObj.bme280 as { temp?: number | null; humidity?: number | null } | undefined;
+          const ambient = payloadObj.ambient as { temperature?: number | null; humidity?: number | null } | undefined;
+          const tempObj =
+            typeof payloadObj.temperature === 'object' && payloadObj.temperature !== null
+              ? (payloadObj.temperature as { left?: number | null; middle?: number | null; right?: number | null })
+              : undefined;
+          const scd = payloadObj.scd41 as { co2?: number | null; co2_ppm?: number | null } | undefined;
+          const moist = payloadObj.moisture as
+            | { sensor1?: number | null; sensor2?: number | null; left?: number | null; right?: number | null }
+            | number
+            | null
+            | undefined;
 
-          const parseMetric = (
-            nestedVal: unknown,
+          const averageMetrics = (
+            values: unknown[],
             rootVal: unknown,
-            hasNestedKey: boolean,
+            hasObjectKeys: boolean,
             hasRootKey: boolean,
           ): number | null | undefined => {
-            if (typeof nestedVal === 'number' && !Number.isNaN(nestedVal)) return nestedVal;
+            const nums = values.filter(
+              (v): v is number => typeof v === 'number' && !Number.isNaN(v),
+            );
+            if (nums.length > 0) {
+              const sum = nums.reduce((acc, n) => acc + n, 0);
+              return Math.round((sum / nums.length) * 10) / 10;
+            }
             if (typeof rootVal === 'number' && !Number.isNaN(rootVal)) return rootVal;
-            // If the key was explicitly sent as null or invalid, clear the reading
-            if (hasNestedKey || hasRootKey) return null;
+            if (hasObjectKeys || hasRootKey) return null;
             return undefined;
           };
 
-          const tempVal = parseMetric(
-            ds?.probe1,
-            payloadObj.temperature,
-            Boolean(ds && 'probe1' in ds),
-            'temperature' in payloadObj,
+          const tempVal = averageMetrics(
+            [
+              ds?.probe1,
+              ds?.probe2,
+              ds?.probe3,
+              tempObj?.left,
+              tempObj?.middle,
+              tempObj?.right,
+              ambient?.temperature ?? bme?.temp,
+            ],
+            typeof payloadObj.temperature === 'number' ? payloadObj.temperature : undefined,
+            Boolean(ds || tempObj || bme || ambient),
+            'temperature' in payloadObj && typeof payloadObj.temperature !== 'object',
           );
 
-          const moistVal = parseMetric(
-            moist?.sensor1,
-            payloadObj.moisture,
-            Boolean(moist && 'sensor1' in moist),
-            'moisture' in payloadObj,
+          const moistObj =
+            typeof moist === 'object' && moist !== null ? moist : undefined;
+          const moistVal = averageMetrics(
+            [moistObj?.sensor1, moistObj?.sensor2, moistObj?.left, moistObj?.right],
+            typeof moist === 'number' ? moist : undefined,
+            Boolean(moistObj),
+            'moisture' in payloadObj && typeof moist !== 'object',
           );
 
-          const o2Val = parseMetric(
-            undefined,
+          const o2Val = averageMetrics(
+            [],
             payloadObj.o2 ?? payloadObj.oxygen,
             false,
             'o2' in payloadObj || 'oxygen' in payloadObj,
           );
 
-          const co2Val = parseMetric(
-            scd?.co2,
+          const co2Val = averageMetrics(
+            [scd?.co2 ?? scd?.co2_ppm],
             payloadObj.co2,
-            Boolean(scd && 'co2' in scd),
+            Boolean(scd && ('co2' in scd || 'co2_ppm' in scd)),
             'co2' in payloadObj,
           );
+
+          const asNumOrNull = (val: unknown): number | null =>
+            typeof val === 'number' && !Number.isNaN(val) ? val : null;
+
+          const hasTempDetails = Boolean(ds || tempObj);
+          const hasAmbientDetails = Boolean(bme || ambient);
+          const hasMoistDetails = Boolean(moistObj);
+
+          const buildNextReadings = (prev?: Machine['latestReadings']) => ({
+            temperature: tempVal !== undefined ? tempVal : (prev?.temperature ?? null),
+            moisture: moistVal !== undefined ? moistVal : (prev?.moisture ?? null),
+            oxygen: o2Val !== undefined ? o2Val : (prev?.oxygen ?? null),
+            co2: co2Val !== undefined ? co2Val : (prev?.co2 ?? null),
+            details: {
+              temperature: hasTempDetails
+                ? {
+                    left: asNumOrNull(tempObj?.left ?? ds?.probe1),
+                    middle: asNumOrNull(tempObj?.middle ?? ds?.probe2),
+                    right: asNumOrNull(tempObj?.right ?? ds?.probe3),
+                  }
+                : (prev?.details?.temperature ?? { left: null, middle: null, right: null }),
+              ambient: hasAmbientDetails
+                ? {
+                    temperature: asNumOrNull(ambient?.temperature ?? bme?.temp),
+                    humidity: asNumOrNull(ambient?.humidity ?? bme?.humidity),
+                  }
+                : (prev?.details?.ambient ?? { temperature: null, humidity: null }),
+              moisture: hasMoistDetails
+                ? {
+                    left: asNumOrNull(moistObj?.left ?? moistObj?.sensor1),
+                    right: asNumOrNull(moistObj?.right ?? moistObj?.sensor2),
+                  }
+                : (prev?.details?.moisture ?? { left: null, right: null }),
+            },
+            updatedAt: new Date().toISOString(),
+          });
 
           queryClient.setQueriesData<Machine[]>({ queryKey: ['machines'] }, (old) => {
             if (!old || !Array.isArray(old)) return old;
@@ -189,13 +252,7 @@ export function useSocket() {
                 return {
                   ...m,
                   status: 'active',
-                  latestReadings: {
-                    temperature: tempVal !== undefined ? tempVal : (m.latestReadings?.temperature ?? null),
-                    moisture: moistVal !== undefined ? moistVal : (m.latestReadings?.moisture ?? null),
-                    oxygen: o2Val !== undefined ? o2Val : (m.latestReadings?.oxygen ?? null),
-                    co2: co2Val !== undefined ? co2Val : (m.latestReadings?.co2 ?? null),
-                    updatedAt: new Date().toISOString(),
-                  },
+                  latestReadings: buildNextReadings(m.latestReadings),
                 };
               }
               return m;
@@ -208,13 +265,7 @@ export function useSocket() {
               return {
                 ...old,
                 status: 'active',
-                latestReadings: {
-                  temperature: tempVal !== undefined ? tempVal : (old.latestReadings?.temperature ?? null),
-                  moisture: moistVal !== undefined ? moistVal : (old.latestReadings?.moisture ?? null),
-                  oxygen: o2Val !== undefined ? o2Val : (old.latestReadings?.oxygen ?? null),
-                  co2: co2Val !== undefined ? co2Val : (old.latestReadings?.co2 ?? null),
-                  updatedAt: new Date().toISOString(),
-                },
+                latestReadings: buildNextReadings(old.latestReadings),
               };
             }
             return old;
@@ -299,7 +350,7 @@ export function useSocket() {
       queryClient.setQueriesData<Machine[]>({ queryKey: ['machines'] }, (old) => {
         if (!old || !Array.isArray(old)) return old;
         if (old.some((m) => m.id === payload.machineId)) return old;
-        return [...old, newMachine];
+        return [newMachine, ...old];
       });
 
       // Invalidate to synchronize full server state and related queries

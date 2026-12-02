@@ -39,6 +39,7 @@ export function useCurrentWifi() {
         }
       }
 
+      NetInfo.configure({ shouldFetchWiFiSSID: true });
       const state = await NetInfo.fetch();
 
       if (state.type === 'wifi' && state.details && 'ssid' in state.details) {

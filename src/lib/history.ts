@@ -99,7 +99,7 @@ export function filterCompletedBatches(
   return batches
     .filter(
       (batch) =>
-        batch.batchCode.toLowerCase().includes(term) &&
+        batch.id.toLowerCase().includes(term) &&
         isInRange(batch.completionDate, range),
     )
     .sort(

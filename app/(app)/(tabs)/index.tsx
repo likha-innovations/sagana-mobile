@@ -57,7 +57,7 @@ export default function DashboardScreen() {
   const metrics = dashboard.data;
   const dashboardMachines = (machines.data ?? [])
     .filter((machine) => !machine.removedAt)
-    .sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
+    .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
 
   return (
     <View className="flex-1 bg-background">
@@ -239,6 +239,12 @@ export default function DashboardScreen() {
                       router.push({
                         pathname: "/(app)/machines/[id]",
                         params: { id: machine.id },
+                      })
+                    }
+                    onSensorPress={() =>
+                      router.push({
+                        pathname: "/(app)/machines/[id]",
+                        params: { id: machine.id, section: "sensors" },
                       })
                     }
                   />

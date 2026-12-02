@@ -109,7 +109,7 @@ export default function CompletedBatchScreen() {
               </View>
               <View className="gap-3 rounded-2xl border border-border p-6">
                 {[
-                  ["Batch ID", batch.batchCode],
+                  ["Batch ID", batch.id],
                   ["Machine used", batch.machineName],
                   ["Initial feedstock weight", `${batch.totalWeight} kg`],
                   [

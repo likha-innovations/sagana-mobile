@@ -34,6 +34,8 @@ export const Input = forwardRef<TextInput, InputProps>(
       controlClassName,
       secureTextEntry,
       className,
+      onFocus,
+      onBlur,
       ...props
     },
     ref,
@@ -51,8 +53,8 @@ export const Input = forwardRef<TextInput, InputProps>(
             error
               ? "border-destructive bg-destructive/5"
               : isFocused
-                ? "border-primary bg-background ring-2 ring-primary/15"
-                : "border-input bg-card",
+                ? "border-neutral-300 bg-card"
+                : "border-border bg-card",
             controlClassName,
           )}
         >
@@ -68,8 +70,14 @@ export const Input = forwardRef<TextInput, InputProps>(
               ref={ref}
               placeholderTextColor={colors.gray.textIcon}
               secureTextEntry={isSecure}
-              onFocus={() => setIsFocused(true)}
-              onBlur={() => setIsFocused(false)}
+              onFocus={(e) => {
+                setIsFocused(true);
+                onFocus?.(e);
+              }}
+              onBlur={(e) => {
+                setIsFocused(false);
+                onBlur?.(e);
+              }}
               className={cn(
                 "text-sm font-medium text-foreground p-0 mt-0.5",
                 className,

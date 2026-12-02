@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { View, Pressable, Platform, Linking, ActivityIndicator } from 'react-native';
+import { View, Pressable, Platform, Linking, useWindowDimensions } from 'react-native';
+import LottieView from 'lottie-react-native';
 import { Text } from '@/components/ui/text';
 import { Info, AlertCircle, Bluetooth, QrCode } from 'lucide-react-native';
 import * as IntentLauncher from 'expo-intent-launcher';
-import { Input } from '@/components/ui/input';
+import { FloatingInput } from '@/components/ui/floating-input';
+import { WifiConnectingModal } from '@/components/devices/wifi-connecting-modal';
 import { WifiQrScannerModal } from '@/components/devices/wifi-qr-scanner-modal';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Controller, type Control, UseFormSetValue } from 'react-hook-form';
@@ -13,14 +15,33 @@ import type { BleStatus } from '@/hooks/use-bluetooth';
 import { useCurrentWifi } from '@/hooks';
 
 export function TurnOnStep() {
+  const { width, height } = useWindowDimensions();
+  const mascotSize = Math.min(width * 0.75, height * 0.36, 290);
+
   return (
-    <View className="flex-1 pt-4 pb-6">
-      <Text className="text-xl font-bold text-foreground">Turn on your machine</Text>
-      <Text className="text-sm font-sans text-foreground mt-2.5 leading-5">
-        Once powered on, your{' '}
-        <Text className="text-sm font-bold text-foreground">SAGANA AIVSP Machine</Text>
-        {' '}should blink 3 times in order to proceed.
-      </Text>
+    <View className="flex-1 justify-between pt-2 pb-6">
+      <View>
+        <Text className="text-2xl font-bold text-foreground">Turn on your machine</Text>
+        <Text className="text-sm font-sans text-muted-foreground mt-2 leading-relaxed">
+          Once powered on, your{' '}
+          <Text className="text-sm font-bold text-foreground">SAGANA AIVSP Machine</Text>
+          {' '}should blink 3 times in order to proceed.
+        </Text>
+      </View>
+
+      <View className="flex-1 items-center justify-center my-6">
+        <View style={{ width: mascotSize, height: mascotSize }} className="items-center justify-center">
+          <LottieView
+            source={require('@/assets/icons/mascot/onboarding/sagana_hardhat_mascot_blink.lottie')}
+            autoPlay
+            loop
+            cacheComposition
+            renderMode="HARDWARE"
+            hardwareAccelerationAndroid
+            style={{ width: '100%', height: '100%' }}
+          />
+        </View>
+      </View>
     </View>
   );
 }
@@ -54,23 +75,31 @@ function DeviceCard({
   hasError: boolean;
   onConnect: () => void;
 }) {
+  const showError = hasError && !isConnecting;
+
   return (
     <Pressable
       onPress={onConnect}
       disabled={isConnecting}
-      className="flex-row items-center px-4 py-4 mb-3 bg-card border border-border rounded-2xl active:bg-neutral-100"
+      className={`flex-row items-center px-4 py-4 mb-3 bg-card border rounded-2xl active:bg-neutral-100 ${
+        showError ? 'border-destructive' : 'border-border'
+      }`}
     >
       <View className="mr-4">
-        <Bluetooth size={20} color={hasError ? '#E84C4C' : '#718619'} />
+        <Bluetooth size={20} color={showError ? '#E84C4C' : '#718619'} />
       </View>
-      <Text className="flex-1 text-base font-semibold text-foreground">
+      <Text
+        className={`flex-1 text-base font-semibold ${
+          showError ? 'text-destructive' : 'text-foreground'
+        }`}
+      >
         {device.name || 'Unknown Device'}
       </Text>
       {isConnecting && (
         <Text className="text-sm font-sans text-muted-foreground">Connecting...</Text>
       )}
-      {hasError && !isConnecting && (
-        <Text className="text-sm font-sans text-destructive">Error, try again!</Text>
+      {showError && (
+        <Text className="text-sm font-semibold text-destructive">Error, try again!</Text>
       )}
     </Pressable>
   );
@@ -81,6 +110,7 @@ export function ConnectStep({
   devices,
   connectedDevice,
   connectingDeviceId,
+  failedDeviceId,
   errorMessage,
   onConnect,
   onRetry,
@@ -89,13 +119,15 @@ export function ConnectStep({
   devices: Device[];
   connectedDevice: Device | null;
   connectingDeviceId?: string | null;
+  failedDeviceId?: string | null;
   errorMessage: string | null;
   onConnect: (d: Device) => void;
   onRetry: () => void;
 }) {
-  // BT off or permission denied — no device list available
-  const isBtError = status === 'error' && devices.length === 0;
-  // Connection attempt failed but BT is still on — list remains
+  const isBtOffOrDenied =
+    !!errorMessage &&
+    (errorMessage.includes('Bluetooth is') || errorMessage.includes('permissions'));
+  // Connection attempt failed or scan errored with discovered devices still visible
   const isConnectError = status === 'error' && devices.length > 0;
   const isScanning = status === 'scanning' || status === 'connecting' || status === 'requesting-permission';
 
@@ -121,7 +153,7 @@ export function ConnectStep({
         Turn on your Bluetooth and pair it with the machine.
       </Text>
 
-      {isBtError && (
+      {status === 'error' && (
         <View className="mt-6">
           <View className="flex-row items-center gap-2 mb-3">
             <AlertCircle size={16} color="#E84C4C" />
@@ -129,31 +161,31 @@ export function ConnectStep({
               {errorMessage ?? 'Cannot proceed because Bluetooth is turned off.'}
             </Text>
           </View>
-          <View className="flex-row items-center justify-between">
+          {isBtOffOrDenied ? (
             <Pressable onPress={handleEnableBluetooth}>
               <Text className="text-sm font-bold text-primary">Turn on my Bluetooth</Text>
             </Pressable>
-            <Pressable onPress={onRetry}>
-              <Text className="text-sm font-bold text-primary">Refresh</Text>
+          ) : (
+            <Pressable
+              onPress={onRetry}
+              accessibilityRole="button"
+              className="self-start active:opacity-70"
+            >
+              <Text className="text-sm font-bold text-primary">Try again</Text>
             </Pressable>
-          </View>
+          )}
         </View>
       )}
 
       {(isScanning || isConnectError || status === 'connected') && (
         <View className="mt-6">
-          <View className="flex-row items-center justify-between mb-4">
-            {isScanning ? (
+          {(status === 'scanning' || status === 'requesting-permission') && (
+            <View className="flex-row items-center justify-between mb-4">
               <Text className="text-sm font-sans text-muted-foreground">
-                {status === 'connecting' ? 'Connecting...' : 'Finding devices..'}
+                Finding devices..
               </Text>
-            ) : (
-              <View />
-            )}
-            <Pressable onPress={onRetry}>
-              <Text className="text-sm font-bold text-primary">Refresh</Text>
-            </Pressable>
-          </View>
+            </View>
+          )}
 
           {status === 'connected' && connectedDevice ? (
             <View>
@@ -188,7 +220,7 @@ export function ConnectStep({
                 device={d}
                 isConnecting={status === 'connecting' && connectingDeviceId === d.id}
                 // Mark the card whose connection attempt failed
-                hasError={isConnectError && connectingDeviceId === d.id}
+                hasError={failedDeviceId === d.id}
                 onConnect={() => onConnect(d)}
               />
             ))
@@ -204,16 +236,19 @@ export function WifiCredentialsStep({
   setValue,
   isConnecting = false,
   errorMessage = null,
+  onDismissError,
   onQrAutoSubmit,
 }: {
   control: Control<MachineRegistrationInput>;
   setValue: UseFormSetValue<MachineRegistrationInput>;
   isConnecting?: boolean;
   errorMessage?: string | null;
+  onDismissError?: () => void;
   onQrAutoSubmit?: () => void;
 }) {
   const { fetchWifi, isFetching } = useCurrentWifi();
   const [qrScannerVisible, setQrScannerVisible] = useState(false);
+  const showConnectionFailedModal = Boolean(errorMessage && !isConnecting);
 
   const handleAutoFill = async () => {
     const currentSsid = await fetchWifi();
@@ -229,44 +264,33 @@ export function WifiCredentialsStep({
         To connect your AIVSP Machine to your network, you must enter your Wi-Fi credentials.
       </Text>
 
-      {isConnecting && (
-        <View className="p-4 mb-4 bg-brand-50 border border-brand-200 rounded-2xl flex-row items-center gap-3">
-          <ActivityIndicator size="small" color="#718619" />
-          <View className="flex-1">
-            <Text className="text-sm font-semibold text-foreground">
-              Connecting device to WiFi...
-            </Text>
-            <Text className="text-xs font-sans text-muted-foreground mt-0.5 leading-relaxed">
-              Testing Wi-Fi connection with your machine. This may take 10-20 seconds.
-            </Text>
-          </View>
-        </View>
-      )}
-
-      {errorMessage && !isConnecting && (
-        <View className="p-4 mb-4 bg-red-50 border border-destructive/20 rounded-2xl flex-row items-center gap-3">
-          <AlertCircle size={20} color="#E84C4C" style={{ flexShrink: 0 }} />
-          <View className="flex-1">
-            <Text className="text-sm font-semibold text-destructive">Connection Failed</Text>
-            <Text className="text-xs font-sans text-destructive mt-0.5 leading-relaxed">
-              {errorMessage}
-            </Text>
-          </View>
-        </View>
-      )}
+      <WifiConnectingModal
+        visible={isConnecting || showConnectionFailedModal}
+        isConnecting={isConnecting}
+        errorMessage={
+          errorMessage ||
+          'Failed to connect to your Wi-Fi, please check your credentials and try again.'
+        }
+        onDismissError={() => onDismissError?.()}
+      />
 
       <Controller
         control={control}
         name="ssid"
         render={({ field: { onChange, onBlur, value }, fieldState: { error } }) => (
-          <Input
-            placeholder="SSID"
+          <FloatingInput
+            label="SSID"
             value={value}
             editable={!isConnecting}
-            onChangeText={onChange}
+            clearable
+            hasError={showConnectionFailedModal}
+            onChangeText={(text) => {
+              if (showConnectionFailedModal) onDismissError?.();
+              onChange(text);
+            }}
             onBlur={onBlur}
             error={error?.message}
-            trailingIcon={error ? <AlertCircle size={18} color="#E84C4C" /> : undefined}
+            containerClassName="mb-3.5"
           />
         )}
       />
@@ -275,37 +299,47 @@ export function WifiCredentialsStep({
         control={control}
         name="password"
         render={({ field: { onChange, onBlur, value }, fieldState: { error } }) => (
-          <Input
-            placeholder="Wi-Fi password"
+          <FloatingInput
+            label="Wi-Fi password"
             isPassword
             value={value}
             editable={!isConnecting}
-            onChangeText={onChange}
+            hasError={showConnectionFailedModal}
+            onChangeText={(text) => {
+              if (showConnectionFailedModal) onDismissError?.();
+              onChange(text);
+            }}
             onBlur={onBlur}
             error={error?.message}
-            trailingIcon={error ? <AlertCircle size={18} color="#E84C4C" /> : undefined}
+            containerClassName="mb-3.5"
           />
         )}
       />
 
-      <View className="mt-1 mb-4 flex-row items-center justify-between">
-        <Pressable
-          onPress={handleAutoFill}
-          disabled={isConnecting || isFetching}
-          className="active:opacity-70 disabled:opacity-40"
-        >
-          <Text className="text-sm font-bold text-primary">Use my current Wi-Fi name</Text>
-        </Pressable>
+      <Pressable
+        onPress={handleAutoFill}
+        disabled={isConnecting || isFetching}
+        className="self-start mb-4 active:opacity-70 disabled:opacity-40"
+      >
+        <Text className="text-sm font-bold text-primary">Use my current Wi-Fi name</Text>
+      </Pressable>
 
-        <Pressable
-          onPress={() => setQrScannerVisible(true)}
-          disabled={isConnecting}
-          className="flex-row items-center gap-1.5 active:opacity-70 disabled:opacity-40"
-        >
-          <QrCode size={16} color="#718619" />
-          <Text className="text-sm font-bold text-primary">Scan Wi-Fi QR</Text>
-        </Pressable>
+      <View className="flex-row items-center gap-3 mb-4">
+        <View className="flex-1 h-[1px] bg-border" />
+        <Text className="text-xs font-sans text-muted-foreground">or</Text>
+        <View className="flex-1 h-[1px] bg-border" />
       </View>
+
+      <Pressable
+        onPress={() => setQrScannerVisible(true)}
+        disabled={isConnecting}
+        accessibilityRole="button"
+        accessibilityLabel="Scan your Wi-Fi's QR Code"
+        className="w-full min-h-12 rounded-full border border-primary flex-row items-center justify-center gap-2 mb-5 active:opacity-75 disabled:opacity-40"
+      >
+        <QrCode size={18} color="#718619" />
+        <Text className="text-sm font-bold text-primary">Scan your Wi-Fi&apos;s QR Code</Text>
+      </Pressable>
 
       <WifiQrScannerModal
         visible={qrScannerVisible}
@@ -341,14 +375,16 @@ export function NameMachineStep({ control }: { control: Control<MachineRegistrat
         control={control}
         name="machineName"
         render={({ field: { onChange, onBlur, value }, fieldState: { error } }) => (
-          <Input
-            placeholder="Machine name"
+          <FloatingInput
+            label="Machine name"
             value={value}
             maxLength={30}
+            clearable
+            autoCapitalize="words"
             onChangeText={onChange}
             onBlur={onBlur}
             error={error?.message}
-            trailingIcon={error ? <AlertCircle size={18} color="#E84C4C" /> : undefined}
+            containerClassName="mb-3.5"
           />
         )}
       />

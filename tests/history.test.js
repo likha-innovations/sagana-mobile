@@ -52,14 +52,13 @@ test("sensor chart preserves the latest actual reading and its timestamp within 
 
 test("search combines trimmed case-insensitive codes with inclusive local dates", () => {
   const batches = [
-    { id: "a", batchCode: "SG-Alpha", completionDate: stamp(2) },
+    { id: "SG-Alpha-a", completionDate: stamp(2) },
     {
-      id: "b",
-      batchCode: "sg-alpha-2",
+      id: "sg-alpha-2",
       completionDate: stamp(2, 23, 59),
     },
-    { id: "c", batchCode: "SG-Alpha", completionDate: stamp(3) },
-    { id: "d", batchCode: "SG-Beta", completionDate: stamp(2) },
+    { id: "SG-Alpha-c", completionDate: stamp(3) },
+    { id: "SG-Beta", completionDate: stamp(2) },
   ];
   const range = { startDate: "2026-01-02", endDate: "2026-01-02" };
   expect(
@@ -67,8 +66,8 @@ test("search combines trimmed case-insensitive codes with inclusive local dates"
       .filterCompletedBatches(batches, "  ALPHA ", range)
       .map((b) => b.id)
       .join(),
-  ).toBe("b,a");
-  expect(batches[0].id).toBe("a");
+  ).toBe("sg-alpha-2,SG-Alpha-a");
+  expect(batches[0].id).toBe("SG-Alpha-a");
   expect(h.isInRange(stamp(1, 23, 59), range)).toBe(false);
   expect(h.filterCompletedBatches(batches, "missing", range).length).toBe(0);
 });

@@ -35,7 +35,7 @@ export const compostBatchSchema = z.object({
   id: z.string(),
   machineId: z.string(),
   userId: z.string().optional(),
-  batchCode: z.string(),
+  batchCode: z.string().optional(),
   status: z
     .enum(["active", "completed", "failed", "cancelled"])
     .default("active"),

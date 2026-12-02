@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   View,
   Pressable,
@@ -25,6 +25,7 @@ export interface SuccessScreenProps {
   alignText?: 'center' | 'left';
   mascotWidth?: number;
   mascotHeight?: number;
+  footerSlot?: ReactNode;
   lottieSource?: string | AnimationObject | { uri: string };
   fallbackImageSource?: ImageSourcePropType;
   style?: StyleProp<ViewStyle>;
@@ -41,6 +42,7 @@ export function SuccessScreen({
   alignText = 'center',
   mascotWidth = 264,
   mascotHeight = 264,
+  footerSlot,
   lottieSource = require('@/assets/icons/mascot/onboarding/sagana_celebration.lottie'),
   fallbackImageSource = require('@/assets/icons/mascot/sagana_welcome.png'),
   style,
@@ -63,6 +65,22 @@ export function SuccessScreen({
     }
     onButtonPress();
   };
+
+  const primaryButton = (
+    <Pressable
+      testID={`${testID}-button`}
+      onPress={handlePress}
+      disabled={loading}
+      className="w-full min-h-11 py-3 rounded-full bg-primary items-center justify-center active:opacity-90 disabled:opacity-60"
+      accessibilityRole="button"
+    >
+      {loading ? (
+        <ActivityIndicator color="#FAF9EE" size="small" />
+      ) : (
+        <Text className="text-sm font-bold text-primary-foreground">{buttonText}</Text>
+      )}
+    </Pressable>
+  );
 
   return (
     <View
@@ -131,19 +149,14 @@ export function SuccessScreen({
             </Text>
           </View>
 
-          <Pressable
-            testID={`${testID}-button`}
-            onPress={handlePress}
-            disabled={loading}
-            className="w-full min-h-11 py-3 rounded-full bg-primary items-center justify-center active:opacity-90 disabled:opacity-60"
-            accessibilityRole="button"
-          >
-            {loading ? (
-              <ActivityIndicator color="#FAF9EE" size="small" />
-            ) : (
-              <Text className="text-sm font-bold text-primary-foreground">{buttonText}</Text>
-            )}
-          </Pressable>
+          {footerSlot ? (
+            <View className="w-full">
+              {footerSlot}
+              {primaryButton}
+            </View>
+          ) : (
+            primaryButton
+          )}
         </View>
       </View>
     </View>

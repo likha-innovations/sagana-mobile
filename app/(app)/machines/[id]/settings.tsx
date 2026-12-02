@@ -33,6 +33,7 @@ import { useDynamicLayout, useCurrentWifi } from "@/hooks";
 import { useBluetooth } from "@/hooks/use-bluetooth";
 import { useToast } from "@/components/ui/toast";
 import { Input } from "@/components/ui/input";
+import { WifiConnectingModal } from "@/components/devices/wifi-connecting-modal";
 import { WifiQrScannerModal } from "@/components/devices/wifi-qr-scanner-modal";
 import { Button } from "@/components/ui/button";
 import { ConfirmModal } from "@/components/ui/confirm-modal";
@@ -69,6 +70,8 @@ export default function MachineSettingsScreen() {
     devices: bleDevices,
     connectedDevice,
     connectingDeviceId,
+    failedDeviceId,
+    connectionLost,
     errorMessage: bleErrorMessage,
     provisioningStatus,
     provisioningError,
@@ -76,6 +79,7 @@ export default function MachineSettingsScreen() {
     connectToDevice,
     provisionWifi,
     clearProvisioningError,
+    clearConnectionLost,
     reset: resetBle,
   } = useBluetooth();
 
@@ -136,6 +140,17 @@ export default function MachineSettingsScreen() {
       return () => subscription.remove();
     }, [id, view, pending, back]),
   );
+
+  const handleConnectionLostConfirm = () => {
+    clearConnectionLost();
+    setIsProvisioning(false);
+    clearProvisioningError();
+    setError("");
+    setPassword("");
+    resetBle();
+    setView("wifi-scan");
+    void startScan();
+  };
 
   const openRename = () => {
     setName(machine?.name ?? "");
@@ -447,6 +462,7 @@ export default function MachineSettingsScreen() {
                     devices={bleDevices}
                     connectedDevice={connectedDevice}
                     connectingDeviceId={connectingDeviceId}
+                    failedDeviceId={failedDeviceId}
                     errorMessage={bleErrorMessage}
                     onConnect={handleDeviceConnect}
                     onRetry={startScan}
@@ -466,22 +482,24 @@ export default function MachineSettingsScreen() {
                     </Text>
                   </View>
 
-                  {pending && (
-                    <View className="p-4 mb-4 bg-brand-50 border border-brand-200 rounded-2xl flex-row items-center gap-3">
-                      <ActivityIndicator size="small" color="#718619" />
-                      <View className="flex-1">
-                        <Text className="text-sm font-semibold text-foreground">
-                          Testing & connecting machine to Wi-Fi...
-                        </Text>
-                        <Text className="text-xs font-sans text-muted-foreground mt-0.5 leading-relaxed">
-                          Sending Wi-Fi credentials to your machine. This may
-                          take 10-20 seconds.
-                        </Text>
-                      </View>
-                    </View>
-                  )}
+                  <WifiConnectingModal
+                    visible={
+                      !connectionLost &&
+                      (isProvisioning ||
+                        provisioningStatus === "testing-wifi" ||
+                        Boolean(provisioningError))
+                    }
+                    isConnecting={
+                      isProvisioning || provisioningStatus === "testing-wifi"
+                    }
+                    errorMessage={provisioningError}
+                    onDismissError={() => {
+                      clearProvisioningError();
+                      setError("");
+                    }}
+                  />
 
-                  {(error || provisioningError) && !pending && (
+                  {error && !provisioningError && !pending && (
                     <View className="p-4 mb-4 bg-red-50 border border-destructive/20 rounded-2xl flex-row items-center gap-3">
                       <AlertCircle
                         size={20}
@@ -586,16 +604,35 @@ export default function MachineSettingsScreen() {
       </ScrollView>
 
       <ConfirmModal
+        visible={connectionLost && (view === "wifi-scan" || view === "wifi-form")}
+        singleButton
+        title="Connection with machine failed"
+        description="Your Bluetooth or the machine may have been turned off. Please make sure both are turned on and restart the process."
+        confirmText="Okay"
+        onCancel={handleConnectionLostConfirm}
+        onConfirm={handleConnectionLostConfirm}
+      />
+
+      <ConfirmModal
         visible={removeVisible}
-        title="Remove machine?"
-        description="Are you sure you want to remove this machine from your barangay? You will no longer see it in your machines list."
-        confirmText="Yes, remove it"
-        isDestructive
+        singleButton={Boolean(activeBatch)}
+        title={activeBatch ? "Machine cannot be removed" : "Remove machine?"}
+        description={
+          activeBatch
+            ? "This machine currently has an active batch. Remove or collect it first to remove the machine from your barangay."
+            : "Are you sure you want to remove this machine from your barangay? You will no longer see it in your machines list."
+        }
+        confirmText={activeBatch ? "Okay" : "Yes, remove it"}
+        isDestructive={!activeBatch}
         pending={remove.isPending}
         onCancel={() => {
           if (!remove.isPending) setRemoveVisible(false);
         }}
         onConfirm={() => {
+          if (activeBatch) {
+            setRemoveVisible(false);
+            return;
+          }
           if (remove.isPending) return;
           remove.mutate(id, {
             onSuccess: () => {
@@ -603,8 +640,13 @@ export default function MachineSettingsScreen() {
               router.dismissAll();
               router.replace("/(app)/(tabs)/machines");
             },
-            onError: () =>
-              showToast("Failed to remove machine. Please try again.", "error"),
+            onError: (err) =>
+              showToast(
+                err instanceof Error && err.message
+                  ? err.message
+                  : "Failed to remove machine. Please try again.",
+                "error",
+              ),
           });
         }}
       />

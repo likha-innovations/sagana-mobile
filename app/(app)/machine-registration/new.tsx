@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   View,
   Pressable,
@@ -6,20 +6,27 @@ import {
   KeyboardAvoidingView,
   Platform,
   Keyboard,
-  TouchableWithoutFeedback
+  Linking,
+  TouchableWithoutFeedback,
+  BackHandler
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { ChevronLeft } from 'lucide-react-native';
+import * as IntentLauncher from 'expo-intent-launcher';
+import { State } from 'react-native-ble-plx';
+import { ChevronLeft, Info } from 'lucide-react-native';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'burnt';
 import * as Haptics from 'expo-haptics';
-import { useDynamicLayout, useRegisterMachine } from '@/hooks';
+import { useDynamicLayout, useRegisterMachine, useUpdateMachineName } from '@/hooks';
 import { createLogger } from '@/lib/logger';
 import { useAuthContext } from '@/context/auth-context';
 import { Button } from '@/components/ui/button';
+import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { ProgressBar } from '@/components/ui/progress-bar';
 import { SuccessScreen } from '@/components/ui/success-screen';
+import { Text } from '@/components/ui/text';
+import { bleManager } from '@/lib/bluetooth';
 import { ApiError, machineRegistrationSchema, type MachineRegistrationInput } from '@/types';
 import { useBluetooth } from '@/hooks/use-bluetooth';
 import {
@@ -38,13 +45,18 @@ export default function AddMachineScreen() {
   const [step, setStep] = useState(1);
   const [isWriting, setIsWriting] = useState(false);
   const [confirmedMac, setConfirmedMac] = useState<string | null>(null);
+  const [registeredMachineId, setRegisteredMachineId] = useState<string | null>(null);
+  const [isBluetoothOn, setIsBluetoothOn] = useState(false);
   const registerMachineMutation = useRegisterMachine();
+  const updateMachineNameMutation = useUpdateMachineName();
 
   const {
     status,
     devices,
     connectedDevice,
     connectingDeviceId,
+    failedDeviceId,
+    connectionLost,
     hardwareMac,
     errorMessage,
     provisioningStatus,
@@ -54,6 +66,7 @@ export default function AddMachineScreen() {
     provisionWifi,
     writeMachineName,
     clearProvisioningError,
+    clearConnectionLost,
     reset
   } = useBluetooth();
 
@@ -64,6 +77,52 @@ export default function AddMachineScreen() {
     defaultValues: { ssid: '', password: '', machineName: '' },
     mode: 'onChange'
   });
+
+  // Return to Connect step if BLE drops or Bluetooth is turned off while on Wi-Fi step
+  useEffect(() => {
+    if (step === 4 && status !== 'connected') {
+      setIsWriting(false);
+      clearProvisioningError();
+      if (connectionLost) return;
+      toast({
+        title: 'Bluetooth Disconnected',
+        message: errorMessage ?? 'Please reconnect to your machine via Bluetooth.',
+        preset: 'error',
+      });
+      setStep(2);
+    }
+  }, [step, status, errorMessage, clearProvisioningError, connectionLost]);
+
+  const handleConnectionLostConfirm = () => {
+    clearConnectionLost();
+    setIsWriting(false);
+    clearProvisioningError();
+    reset();
+    setStep(1);
+  };
+
+  const showRegistrationError = (error: unknown, fallbackTitle: string, fallbackMessage: string) => {
+    if (error instanceof ApiError) {
+      if (error.statusCode === 409) {
+        toast({
+          title: 'Device Already Registered',
+          message: 'This machine is already registered in the system.',
+          preset: 'error',
+        });
+        return;
+      }
+      if (error.statusCode === 404) {
+        toast({
+          title: 'Barangay Not Assigned',
+          message: 'Your account is not assigned to a barangay. Contact your administrator.',
+          preset: 'error',
+        });
+        return;
+      }
+    }
+    const errorMsg = error instanceof Error ? error.message : fallbackMessage;
+    toast({ title: fallbackTitle, message: errorMsg, preset: 'error' });
+  };
 
   const handleNext = async () => {
     // Step 1: Start scanning
@@ -83,7 +142,7 @@ export default function AddMachineScreen() {
       return;
     }
 
-    // Step 4: Wi-Fi credentials phase
+    // Step 4: Wi-Fi credentials phase -> register machine immediately so disconnect during naming never loses registration
     if (step === 4) {
       const isWifiValid = await trigger(['ssid', 'password']);
       if (!isWifiValid) {
@@ -93,27 +152,48 @@ export default function AddMachineScreen() {
 
       try {
         setIsWriting(true);
-        const { ssid, password } = getValues();
+        const { ssid, password, machineName } = getValues();
         const mac = await provisionWifi(ssid, password);
+        const macAddress = mac || hardwareMac || connectedDevice?.id;
         if (mac) {
           setConfirmedMac(mac);
         }
+        if (!macAddress) {
+          throw new Error('Could not determine device MAC address.');
+        }
+
+        const registered = await registerMachineMutation.mutateAsync({
+          macAddress,
+          wifiSsid: ssid,
+        });
+        setRegisteredMachineId(registered.id);
+        if (!machineName && registered.name) {
+          setValue('machineName', registered.name);
+        }
+
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
         toast({ title: 'Wi-Fi Connected!', preset: 'done' });
         setIsWriting(false);
         setStep(5);
       } catch (error) {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-        const errorMsg = error instanceof Error
-          ? error.message
-          : 'Failed to connect to WiFi. Please check your credentials and try again.';
-        toast({ title: 'Connection Failed', message: errorMsg, preset: 'error' });
         setIsWriting(false);
+        if (
+          error instanceof Error &&
+          (error.message.includes('disconnected') || error.message.includes('Bluetooth was turned off'))
+        ) {
+          return;
+        }
+        showRegistrationError(
+          error,
+          'Connection Failed',
+          'Failed to connect to WiFi. Please check your credentials and try again.',
+        );
       }
       return;
     }
 
-    // Step 5: Machine naming & backend registration phase
+    // Step 5: Rename already-registered machine (and sync name over BLE if still connected)
     if (step === 5) {
       const isNameValid = await trigger(['machineName']);
       if (!isNameValid) {
@@ -124,7 +204,7 @@ export default function AddMachineScreen() {
       const { machineName, ssid } = getValues();
       const macAddress = confirmedMac || hardwareMac || connectedDevice?.id;
 
-      if (!macAddress) {
+      if (!registeredMachineId && !macAddress) {
         toast({ title: 'Device Missing', message: 'Machine connection was lost. Please reconnect.', preset: 'error' });
         return;
       }
@@ -132,19 +212,26 @@ export default function AddMachineScreen() {
       try {
         setIsWriting(true);
 
-        // 1. Send machine name and userId to ESP32 firmware over BLE
+        // 1. Send machine name and userId to ESP32 firmware over BLE (best-effort)
         try {
           await writeMachineName(machineName, user?.id);
         } catch (bleError) {
-          logger.warn('Could not write machine name over BLE, proceeding with backend registration', bleError);
+          logger.warn('Could not write machine name over BLE, proceeding with backend rename', bleError);
         }
 
-        // 2. Register machine in backend database using physical hardware MAC
-        await registerMachineMutation.mutateAsync({
-          name: machineName.trim(),
-          macAddress: macAddress,
-          wifiSsid: ssid,
-        });
+        // 2. Rename the registered machine (or register if ID wasn't captured)
+        if (registeredMachineId) {
+          await updateMachineNameMutation.mutateAsync({
+            id: registeredMachineId,
+            name: machineName.trim(),
+          });
+        } else if (macAddress) {
+          await registerMachineMutation.mutateAsync({
+            name: machineName.trim(),
+            macAddress,
+            wifiSsid: ssid,
+          });
+        }
 
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
         toast({ title: 'Machine Registered!', preset: 'done' });
@@ -153,30 +240,11 @@ export default function AddMachineScreen() {
       } catch (error) {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
         setIsWriting(false);
-
-        if (error instanceof ApiError) {
-          if (error.statusCode === 409) {
-            toast({
-              title: 'Device Already Registered',
-              message: 'This machine is already registered in the system.',
-              preset: 'error',
-            });
-            return;
-          }
-          if (error.statusCode === 404) {
-            toast({
-              title: 'Barangay Not Assigned',
-              message: 'Your account is not assigned to a barangay. Contact your administrator.',
-              preset: 'error',
-            });
-            return;
-          }
-        }
-
-        const errorMsg = error instanceof Error
-          ? error.message
-          : 'Failed to complete machine registration.';
-        toast({ title: 'Registration Failed', message: errorMsg, preset: 'error' });
+        showRegistrationError(
+          error,
+          'Registration Failed',
+          'Failed to complete machine registration.',
+        );
       }
       return;
     }
@@ -185,7 +253,7 @@ export default function AddMachineScreen() {
   };
 
   const handleBack = () => {
-    if (isConnectingWifi || isWriting) return;
+    if (isConnectingWifi || isWriting || step === 5) return;
 
     if (step === 6) {
       handleFinishFlow();
@@ -216,6 +284,13 @@ export default function AddMachineScreen() {
     router.replace('/(app)/(tabs)');
   };
 
+  // Block Android hardware back on Step 5 since machine is already registered
+  useEffect(() => {
+    if (step !== 5) return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => true);
+    return () => sub.remove();
+  }, [step]);
+
   const progressStep = step === 1 ? 1 : step === 2 || step === 3 ? 2 : step === 4 ? 3 : 4;
 
   const nextButtonLabel = () => {
@@ -233,6 +308,34 @@ export default function AddMachineScreen() {
     }
   };
 
+  // Track Bluetooth adapter state on Success step so "Turn off my Bluetooth" hides once disabled
+  useEffect(() => {
+    if (step !== 6) return;
+    let active = true;
+    void bleManager.state().then((s) => {
+      if (active) setIsBluetoothOn(s === State.PoweredOn);
+    });
+    const sub = bleManager.onStateChange((s) => {
+      setIsBluetoothOn(s === State.PoweredOn);
+    }, true);
+    return () => {
+      active = false;
+      sub.remove();
+    };
+  }, [step]);
+
+  const handleDisableBluetooth = async () => {
+    try {
+      if (Platform.OS === 'android') {
+        await IntentLauncher.startActivityAsync('android.settings.BLUETOOTH_SETTINGS');
+      } else {
+        await Linking.openURL('App-Prefs:root=Bluetooth').catch(() => Linking.openSettings());
+      }
+    } catch {
+      // settings unavailable
+    }
+  };
+
   if (step === 6) {
     return (
       <SuccessScreen
@@ -243,6 +346,28 @@ export default function AddMachineScreen() {
         mascotWidth={332}
         mascotHeight={259}
         onButtonPress={handleFinishFlow}
+        footerSlot={
+          isBluetoothOn ? (
+            <View className="mb-4 items-center">
+              <View className="flex-row items-start gap-2 mb-2.5 px-2">
+                <Info size={16} color="#AFAEA7" style={{ marginTop: 1, flexShrink: 0 }} />
+                <Text className="text-xs font-sans text-muted-foreground flex-1 leading-relaxed">
+                  Bluetooth is no longer needed since your machine is now registered.
+                </Text>
+              </View>
+              <Pressable
+                onPress={handleDisableBluetooth}
+                accessibilityRole="button"
+                accessibilityLabel="Turn off my Bluetooth"
+                className="py-1.5 active:opacity-70"
+              >
+                <Text className="text-sm font-bold text-primary">
+                  Turn off my Bluetooth
+                </Text>
+              </Pressable>
+            </View>
+          ) : undefined
+        }
       />
     );
   }
@@ -256,15 +381,19 @@ export default function AddMachineScreen() {
         <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
           {step < 6 && (
             <View className="flex-row items-center justify-between px-4 h-11 relative my-2">
-              <Pressable
-                onPress={handleBack}
-                disabled={isConnectingWifi || isWriting}
-                className="w-11 h-11 items-center justify-center -ml-2 rounded-full active:bg-muted disabled:opacity-30"
-                accessibilityRole="button"
-                accessibilityLabel="Go back"
-              >
-                <ChevronLeft size={24} color="#414141" />
-              </Pressable>
+              {step !== 5 ? (
+                <Pressable
+                  onPress={handleBack}
+                  disabled={isConnectingWifi || isWriting}
+                  className="w-11 h-11 items-center justify-center -ml-2 rounded-full active:bg-muted disabled:opacity-30"
+                  accessibilityRole="button"
+                  accessibilityLabel="Go back"
+                >
+                  <ChevronLeft size={24} color="#414141" />
+                </Pressable>
+              ) : (
+                <View className="w-11" />
+              )}
               <View className="absolute inset-x-0 items-center justify-center pointer-events-none">
                 <ProgressBar activeStep={progressStep} totalSteps={4} />
               </View>
@@ -286,6 +415,7 @@ export default function AddMachineScreen() {
                 devices={devices}
                 connectedDevice={connectedDevice}
                 connectingDeviceId={connectingDeviceId}
+                failedDeviceId={failedDeviceId}
                 errorMessage={errorMessage}
                 onConnect={connectToDevice}
                 onRetry={startScan}
@@ -298,6 +428,7 @@ export default function AddMachineScreen() {
                 setValue={setValue}
                 isConnecting={isConnectingWifi}
                 errorMessage={provisioningError}
+                onDismissError={clearProvisioningError}
                 onQrAutoSubmit={() => void handleNext()}
               />
             )}
@@ -319,6 +450,16 @@ export default function AddMachineScreen() {
               />
             </View>
           </ScrollView>
+
+          <ConfirmModal
+            visible={connectionLost && step >= 2 && step <= 4}
+            singleButton
+            title="Connection with machine failed"
+            description="Your Bluetooth or the machine may have been turned off. Please make sure both are turned on and restart the process."
+            confirmText="Okay"
+            onCancel={handleConnectionLostConfirm}
+            onConfirm={handleConnectionLostConfirm}
+          />
         </View>
       </TouchableWithoutFeedback>
     </KeyboardAvoidingView>

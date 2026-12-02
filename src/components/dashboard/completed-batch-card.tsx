@@ -23,7 +23,7 @@ export function CompletedBatchCard({
       onPress={onPress}
       accessibilityRole={onPress ? "button" : undefined}
       accessibilityLabel={
-        onPress ? `View batch ${batch.batchCode}` : undefined
+        onPress ? `View batch ${batch.id}` : undefined
       }
       className="flex-row items-center gap-6 rounded-2xl border border-border bg-card px-6 py-4"
     >
