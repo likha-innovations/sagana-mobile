@@ -5,6 +5,7 @@ import { ChevronLeft } from 'lucide-react-native';
 import LottieView from 'lottie-react-native';
 import { Text } from '@/components/ui/text';
 import { ProgressBar } from '@/components/ui/progress-bar';
+import { StepTransition, type StepDirection } from '@/components/ui/step-transition';
 import { setOnboardingCompleted } from '@/lib/onboarding-storage';
 import { useDynamicLayout } from '@/hooks';
 
@@ -91,6 +92,7 @@ const SLIDES: Slide[] = [
 export default function OnboardingScreen() {
   const router = useRouter();
   const [index, setIndex] = useState(0);
+  const [stepDirection, setStepDirection] = useState<StepDirection>('forward');
   const { width, height } = useWindowDimensions();
   const { headerPaddingTop, stackScrollPadding } = useDynamicLayout();
 
@@ -111,6 +113,7 @@ export default function OnboardingScreen() {
     if (isLast) {
       void handleFinish();
     } else {
+      setStepDirection('forward');
       setIndex((i) => i + 1);
     }
   };
@@ -129,7 +132,10 @@ export default function OnboardingScreen() {
         <View className="w-11 h-11 justify-center">
           {slide.showBack && (
             <Pressable
-              onPress={() => setIndex((i) => i - 1)}
+              onPress={() => {
+                setStepDirection('back');
+                setIndex((i) => i - 1);
+              }}
               hitSlop={12}
               className="w-11 h-11 items-center justify-center -ml-2 active:opacity-60"
               accessibilityRole="button"
@@ -161,6 +167,7 @@ export default function OnboardingScreen() {
         </View>
       </View>
 
+      <StepTransition stepKey={slide.id} direction={stepDirection} className="flex-1 justify-between">
       <View
         style={{
           width,
@@ -222,6 +229,7 @@ export default function OnboardingScreen() {
           <Text className="font-bold text-sm text-primary-foreground">{slide.cta}</Text>
         </Pressable>
       </View>
+      </StepTransition>
     </View>
   );
 }

@@ -34,6 +34,7 @@ import { ErrorModal } from '@/components/ui/error-modal';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { SuccessScreen } from '@/components/ui/success-screen';
 import { ProgressBar } from '@/components/ui/progress-bar';
+import { StepTransition, type StepDirection } from '@/components/ui/step-transition';
 import {
   PolicyBottomSheet,
   BirthdayBottomSheet,
@@ -334,6 +335,12 @@ export default function SignUpScreen() {
   } = useAuthContext();
 
   const [step, setStep] = useState<SignUpStep>('email');
+  const [stepDirection, setStepDirection] = useState<StepDirection>('forward');
+
+  const navigateStep = useCallback((next: SignUpStep, direction: StepDirection) => {
+    setStepDirection(direction);
+    setStep(next);
+  }, []);
 
   // Step 1: Email Form State
   const [email, setEmail] = useState('');
@@ -455,16 +462,16 @@ export default function SignUpScreen() {
       if (isSignedIn) {
         confirmExit();
       } else {
-        setStep('password');
+        navigateStep('password', 'back');
       }
     } else if (step === 'password') {
-      setStep('otp');
+      navigateStep('otp', 'back');
     } else if (step === 'otp') {
-      setStep('email');
+      navigateStep('email', 'back');
     } else {
       confirmExit();
     }
-  }, [step, isSignedIn, confirmExit, router]);
+  }, [step, isSignedIn, confirmExit, navigateStep, router]);
 
   useFocusEffect(useCallback(() => {
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => { void handleBack(); return true; });
@@ -499,7 +506,7 @@ export default function SignUpScreen() {
         await signUp(trimmed);
       }
       setResendCooldown(59);
-      setStep('otp');
+      navigateStep('otp', 'forward');
     } catch (err: any) {
       const msg = err?.message || '';
       if (msg.includes('taken') || msg.includes('already exists') || err?.status === 422) {
@@ -531,7 +538,7 @@ export default function SignUpScreen() {
       if (isLoaded) {
         await verifyEmail(trimmedCode);
       }
-      setStep('password');
+      navigateStep('password', 'forward');
     } catch {
       setOtpError(true);
       setOtpErrorMessage('Incorrect one time code');
@@ -609,7 +616,7 @@ export default function SignUpScreen() {
     setConfirmPasswordError(false);
     setPasswordErrorMessage(null);
     Keyboard.dismiss();
-    setStep('name');
+    navigateStep('name', 'forward');
   };
 
   const handleBirthdayChange = (text: string) => {
@@ -722,7 +729,7 @@ export default function SignUpScreen() {
         if (completed) {
           await queryClient.invalidateQueries({ queryKey: ['signup-profile'] });
           setSignupBarangay(null);
-          setStep('success');
+          navigateStep('success', 'forward');
         }
       } else {
         router.replace('/(auth)/sign-in');
@@ -751,7 +758,7 @@ export default function SignUpScreen() {
       if (result.isNewUserOrIncomplete) {
         if (result.firstName) setFirstName(result.firstName);
         if (result.lastName) setLastName(result.lastName);
-        setStep('name');
+        navigateStep('name', 'forward');
       }
     } catch (err: any) {
       logger.error('Google Sign-Up failed', err);
@@ -825,6 +832,7 @@ export default function SignUpScreen() {
                 <View className="w-10" />
               </View>
 
+              <StepTransition stepKey={step} direction={stepDirection} className="w-full">
               {/* --- SCREEN 1: Create your account (Email) --- */}
               {step === 'email' && (
                 <View className="w-full">
@@ -1123,6 +1131,7 @@ export default function SignUpScreen() {
                   </View>
                 </View>
               )}
+              </StepTransition>
             </View>
 
             {/* Bottom Actions Container (Pinned at the bottom) */}

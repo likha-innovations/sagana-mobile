@@ -24,6 +24,7 @@ import { useAuthContext } from '@/context/auth-context';
 import { Button } from '@/components/ui/button';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { ProgressBar } from '@/components/ui/progress-bar';
+import { StepTransition, type StepDirection } from '@/components/ui/step-transition';
 import { SuccessScreen } from '@/components/ui/success-screen';
 import { Text } from '@/components/ui/text';
 import { bleManager } from '@/lib/bluetooth';
@@ -43,6 +44,12 @@ export default function AddMachineScreen() {
   const { user } = useAuthContext();
   const { insets, stackScrollPadding } = useDynamicLayout();
   const [step, setStep] = useState(1);
+  const [stepDirection, setStepDirection] = useState<StepDirection>('forward');
+
+  const navigateStep = (next: number, direction: StepDirection) => {
+    setStepDirection(direction);
+    setStep(next);
+  };
   const [isWriting, setIsWriting] = useState(false);
   const [confirmedMac, setConfirmedMac] = useState<string | null>(null);
   const [registeredMachineId, setRegisteredMachineId] = useState<string | null>(null);
@@ -249,7 +256,7 @@ export default function AddMachineScreen() {
       return;
     }
 
-    setStep((prev) => prev + 1);
+    navigateStep(step + 1, 'forward');
   };
 
   const handleBack = () => {
@@ -263,15 +270,15 @@ export default function AddMachineScreen() {
     if (step > 1) {
       if (step === 4) {
         clearProvisioningError();
-        setStep(2);
+        navigateStep(2, 'back');
         return;
       }
       if (step === 2 || step === 3) {
         reset();
-        setStep(1);
+        navigateStep(1, 'back');
         return;
       }
-      setStep((prev) => prev - 1);
+      navigateStep(step - 1, 'back');
     } else {
       reset();
       router.back();
@@ -407,6 +414,7 @@ export default function AddMachineScreen() {
             contentContainerStyle={{ flexGrow: 1, paddingBottom: stackScrollPadding }}
             className="px-6"
           >
+            <StepTransition stepKey={step} direction={stepDirection} className="flex-1">
             {step === 1 && <TurnOnStep />}
 
             {(step === 2 || step === 3) && (
@@ -433,6 +441,7 @@ export default function AddMachineScreen() {
               />
             )}
             {step === 5 && <NameMachineStep control={control} />}
+            </StepTransition>
 
             <View className="flex-1 min-h-10" />
 
