@@ -127,9 +127,7 @@ export function ConnectStep({
   const isBtOffOrDenied =
     !!errorMessage &&
     (errorMessage.includes('Bluetooth is') || errorMessage.includes('permissions'));
-  // BT off or permission denied — no device list available
-  const isBtError = status === 'error' && devices.length === 0;
-  // Connection attempt failed but BT is still on — list remains
+  // Connection attempt failed or scan errored with discovered devices still visible
   const isConnectError = status === 'error' && devices.length > 0;
   const isScanning = status === 'scanning' || status === 'connecting' || status === 'requesting-permission';
 
@@ -155,7 +153,7 @@ export function ConnectStep({
         Turn on your Bluetooth and pair it with the machine.
       </Text>
 
-      {isBtError && (
+      {status === 'error' && (
         <View className="mt-6">
           <View className="flex-row items-center gap-2 mb-3">
             <AlertCircle size={16} color="#E84C4C" />
@@ -163,9 +161,17 @@ export function ConnectStep({
               {errorMessage ?? 'Cannot proceed because Bluetooth is turned off.'}
             </Text>
           </View>
-          {isBtOffOrDenied && (
+          {isBtOffOrDenied ? (
             <Pressable onPress={handleEnableBluetooth}>
               <Text className="text-sm font-bold text-primary">Turn on my Bluetooth</Text>
+            </Pressable>
+          ) : (
+            <Pressable
+              onPress={onRetry}
+              accessibilityRole="button"
+              className="self-start active:opacity-70"
+            >
+              <Text className="text-sm font-bold text-primary">Try again</Text>
             </Pressable>
           )}
         </View>
