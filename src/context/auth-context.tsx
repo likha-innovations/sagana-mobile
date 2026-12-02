@@ -46,6 +46,7 @@ interface AuthContextType {
   signIn: (email: string, password: string) => Promise<void>;
   signInWithGoogle: () => Promise<GoogleAuthResult>;
   signUp: (email: string) => Promise<void>;
+  resendSignUpCode: (email: string) => Promise<void>;
   verifyEmail: (code: string) => Promise<void>;
   completeSignUp: (firstName: string, lastName: string, birthday: string, barangayId: string, barangayName: string, password?: string) => Promise<boolean>;
   requestPasswordReset: (email: string) => Promise<void>;
@@ -286,6 +287,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [clerkSignUp]
   );
 
+  const resendSignUpCode = useCallback(
+    async (email: string) => {
+      if (!clerkSignUp) throw new Error('Sign-up service unavailable');
+      const trimmed = email.trim();
+      if (clerkSignUp.status && clerkSignUp.emailAddress === trimmed) {
+        await clerkSignUp.prepareEmailAddressVerification({ strategy: 'email_code' });
+      } else {
+        await clerkSignUp.create({ emailAddress: trimmed });
+        await clerkSignUp.prepareEmailAddressVerification({ strategy: 'email_code' });
+      }
+      logger.info('Sign-up verification code resent');
+    },
+    [clerkSignUp]
+  );
+
   const verifyEmail = useCallback(
     async (code: string) => {
       if (!clerkSignUp) throw new Error('Sign-up service unavailable');
@@ -425,6 +441,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signIn,
       signInWithGoogle,
       signUp,
+      resendSignUpCode,
       verifyEmail,
       completeSignUp,
       requestPasswordReset,
@@ -443,6 +460,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signIn,
       signInWithGoogle,
       signUp,
+      resendSignUpCode,
       verifyEmail,
       completeSignUp,
       requestPasswordReset,

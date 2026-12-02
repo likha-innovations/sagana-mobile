@@ -27,8 +27,9 @@ import { ChevronLeft } from 'lucide-react-native';
 import LottieView from 'lottie-react-native';
 import { useAuthContext } from '@/context/auth-context';
 import { cn } from '@/lib/utils';
+import { formatOtpResendError } from '@/lib/otp-input';
 
-import { FloatingInputField, OtpInputGroup, PasswordRequirements, ResendTimer } from '@/components/auth';
+import { FloatingInputField, OtpInputGroup, PasswordRequirements } from '@/components/auth';
 import { ProgressBar } from '@/components/ui/progress-bar';
 import { SuccessScreen } from '@/components/ui/success-screen';
 
@@ -52,6 +53,8 @@ export default function ForgotPasswordScreen() {
   const [otpError, setOtpError] = useState(false);
   const [otpErrorMessage, setOtpErrorMessage] = useState<string | null>(null);
   const [resendCooldown, setResendCooldown] = useState(params.step === 'otp' ? 60 : 0);
+  const [resending, setResending] = useState(false);
+  const resendingRef = useRef(false);
 
   // Step 3: Password State
   const [newPassword, setNewPassword] = useState('');
@@ -135,18 +138,34 @@ export default function ForgotPasswordScreen() {
 
   // --- Step 2: Resend OTP ---
   const handleResendOtp = async () => {
-    if (resendCooldown > 0 || !email.trim()) return;
-
-    try {
-      if (isLoaded) {
-        await requestPasswordReset(email.trim());
-      }
-      setResendCooldown(60);
-      setOtpError(false);
-      setOtpErrorMessage(null);
-    } catch {
+    if (resendCooldown > 0 || resendingRef.current) return;
+    const trimmed = email.trim();
+    if (!trimmed) {
       setOtpError(true);
-      setOtpErrorMessage('Unable to resend OTP. Please try again.');
+      setOtpErrorMessage('Please enter your email address first.');
+      return;
+    }
+    if (!isLoaded) {
+      setOtpError(true);
+      setOtpErrorMessage('Verification service is still loading. Please try again.');
+      return;
+    }
+
+    resendingRef.current = true;
+    setResending(true);
+    setOtpError(false);
+    setOtpErrorMessage(null);
+    try {
+      await requestPasswordReset(trimmed);
+      setResendCooldown(60);
+      setOtpCode('');
+    } catch (err: unknown) {
+      setOtpError(true);
+      setOtpErrorMessage(formatOtpResendError(err));
+      if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+    } finally {
+      resendingRef.current = false;
+      setResending(false);
     }
   };
 
@@ -430,7 +449,7 @@ export default function ForgotPasswordScreen() {
                   <View className="w-full items-start mt-2">
                     <Pressable
                       onPress={handleResendOtp}
-                      disabled={resendCooldown > 0}
+                      disabled={resendCooldown > 0 || resending || loading}
                       className="py-1"
                     >
                       <Text className="text-sm font-medium text-foreground">
@@ -438,12 +457,14 @@ export default function ForgotPasswordScreen() {
                         <Text
                           className={cn(
                             'font-semibold',
-                            resendCooldown > 0 ? 'text-[#96958F]' : 'text-primary'
+                            resendCooldown > 0 || resending ? 'text-[#96958F]' : 'text-primary'
                           )}
                         >
-                          {resendCooldown > 0
-                            ? `Resend after 00:${resendCooldown.toString().padStart(2, '0')}`
-                            : 'Resend'}
+                          {resending
+                            ? 'Resending...'
+                            : resendCooldown > 0
+                              ? `Resend after 00:${resendCooldown.toString().padStart(2, '0')}`
+                              : 'Resend'}
                         </Text>
                       </Text>
                     </Pressable>
