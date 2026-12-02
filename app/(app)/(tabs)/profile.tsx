@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Modal, Platform } from 'react-native';
+import { View, ScrollView, TouchableOpacity, Modal, Platform } from 'react-native';
+import { Text } from '@/components/ui/text';
 import { Lock, User as UserIcon } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';

@@ -6,11 +6,11 @@ import {
   KeyboardAvoidingView,
   Platform,
   Pressable,
-  Text,
   TextInput,
   useWindowDimensions,
   View,
 } from "react-native";
+import { Text } from "@/components/ui/text";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useDynamicLayout } from "@/hooks/use-layout";
 import { useQueryClient } from "@tanstack/react-query";

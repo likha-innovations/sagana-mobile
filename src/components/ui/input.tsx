@@ -2,10 +2,10 @@ import { useState, forwardRef, type ReactNode } from "react";
 import {
   View,
   TextInput,
-  Text,
   Pressable,
   type TextInputProps,
 } from "react-native";
+import { Text } from "@/components/ui/text";
 import { Eye, EyeOff } from "lucide-react-native";
 import { colors } from "@/constants";
 import { cn } from "@/lib/utils";
@@ -109,7 +109,7 @@ export const Input = forwardRef<TextInput, InputProps>(
         </View>
 
         {error ? (
-          <Text className="text-xs font-medium text-destructive mt-1">
+          <Text className="text-sm font-sans text-destructive mt-1">
             {error}
           </Text>
         ) : hint ? (

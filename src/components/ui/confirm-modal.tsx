@@ -63,7 +63,7 @@ export function ConfirmModal({
           {warningText ? (
             <View className="w-full flex-row items-start gap-2.5 rounded-xl border border-destructive/25 bg-destructive/10 px-3.5 py-2.5 mb-5">
               <AlertCircle size={16} color="#E84C4C" style={{ marginTop: 2, flexShrink: 0 }} />
-              <Text className="flex-1 text-xs font-medium text-destructive leading-relaxed">
+              <Text className="flex-1 text-sm font-sans text-destructive leading-relaxed">
                 {warningText}
               </Text>
             </View>

@@ -2,11 +2,11 @@ import { createLogger } from "@/lib/logger";
 import { useCallback } from "react";
 import {
   View,
-  Text,
   ScrollView,
   Pressable,
   useWindowDimensions,
 } from "react-native";
+import { Text } from "@/components/ui/text";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { differenceInCalendarDays, format, parseISO } from "date-fns";
 import { LinearGradient } from "expo-linear-gradient";

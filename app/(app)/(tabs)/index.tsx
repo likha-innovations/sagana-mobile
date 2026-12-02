@@ -6,11 +6,11 @@ import {
 } from "@/components/dashboard/dashboard-skeletons";
 import {
   View,
-  Text,
   ScrollView,
   Pressable,
   useWindowDimensions,
 } from "react-native";
+import { Text } from "@/components/ui/text";
 import { useRouter, useFocusEffect } from "expo-router";
 import { MapPin, Box } from "lucide-react-native";
 import { useAuthContext } from "@/context/auth-context";

@@ -1,7 +1,6 @@
 import { useState, useRef, useEffect, useCallback, type RefObject } from 'react';
 import {
   View,
-  Text,
   ScrollView,
   KeyboardAvoidingView,
   Platform,
@@ -16,6 +15,7 @@ import {
   type NativeSyntheticEvent,
   type TextInputKeyPressEventData,
 } from 'react-native';
+import { Text } from '@/components/ui/text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -853,7 +853,7 @@ export default function SignUpScreen() {
                       />
 
                       {emailErrorMessage && (
-                        <Text className="text-xs font-sans text-destructive mt-1.5 ml-1">
+                        <Text className="text-sm font-sans text-destructive mt-1.5 ml-1">
                           {emailErrorMessage}
                         </Text>
                       )}
@@ -938,7 +938,7 @@ export default function SignUpScreen() {
                     />
 
                     {otpErrorMessage && (
-                      <Text className="text-xs font-sans text-destructive mt-2.5 ml-1 text-left">
+                      <Text className="text-sm font-sans text-destructive mt-2.5 ml-1 text-left">
                         {otpErrorMessage}
                       </Text>
                     )}
@@ -1073,7 +1073,7 @@ export default function SignUpScreen() {
                     />
 
                     {nameErrorMessage && (
-                      <Text className="text-xs font-sans text-destructive mt-0.5 ml-1 text-left">
+                      <Text className="text-sm font-sans text-destructive mt-0.5 ml-1 text-left">
                         {nameErrorMessage}
                       </Text>
                     )}
@@ -1101,7 +1101,7 @@ export default function SignUpScreen() {
                     </Pressable>
 
                     {birthdayErrorMessage && (
-                      <Text className="text-xs font-sans text-destructive mt-0.5 ml-1 text-left">
+                      <Text className="text-sm font-sans text-destructive mt-0.5 ml-1 text-left">
                         {birthdayErrorMessage}
                       </Text>
                     )}
@@ -1115,7 +1115,7 @@ export default function SignUpScreen() {
                         hasError={barangayError}
                       />
                       {barangayErrorMessage && (
-                        <Text className="text-xs font-sans text-destructive mt-1.5 ml-1 text-left">
+                        <Text className="text-sm font-sans text-destructive mt-1.5 ml-1 text-left">
                           {barangayErrorMessage}
                         </Text>
                       )}

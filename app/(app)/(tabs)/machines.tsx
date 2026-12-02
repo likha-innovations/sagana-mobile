@@ -1,12 +1,12 @@
 import { useCallback } from "react";
 import {
   View,
-  Text,
   ScrollView,
   RefreshControl,
   useWindowDimensions,
   Pressable,
 } from "react-native";
+import { Text } from "@/components/ui/text";
 import { useFocusEffect, useRouter } from "expo-router";
 import { Box } from "lucide-react-native";
 import { colors } from "@/constants";

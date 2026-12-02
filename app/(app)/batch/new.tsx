@@ -1,7 +1,6 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import {
   View,
-  Text,
   TouchableOpacity,
   ScrollView,
   TextInput,
@@ -13,6 +12,7 @@ import {
   ActivityIndicator,
   useWindowDimensions,
 } from 'react-native';
+import { Text } from '@/components/ui/text';
 import {
   BottomSheetModal,
   BottomSheetView,
@@ -315,7 +315,7 @@ export default function NewBatchScreen() {
 
                 {/* Inline Error Helper */}
                 {machineError && (
-                  <Text className="text-xs font-medium text-destructive mt-1">
+                  <Text className="text-sm font-sans text-destructive mt-1">
                     {machineError}
                   </Text>
                 )}

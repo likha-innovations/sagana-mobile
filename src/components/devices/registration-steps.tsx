@@ -21,7 +21,7 @@ export function TurnOnStep() {
   return (
     <View className="flex-1 justify-between pt-2 pb-6">
       <View>
-        <Text className="text-2xl font-bold text-foreground">Turn on your machine</Text>
+        <Text className="text-xl font-bold text-foreground">Turn on your machine</Text>
         <Text className="text-sm font-sans text-muted-foreground mt-2 leading-relaxed">
           Once powered on, your{' '}
           <Text className="text-sm font-bold text-foreground">SAGANA AIVSP Machine</Text>
@@ -148,7 +148,7 @@ export function ConnectStep({
 
   return (
     <View className="flex-1 mt-4">
-      <Text className="text-2xl font-bold text-foreground">Connect to your machine</Text>
+      <Text className="text-xl font-bold text-foreground">Connect to your machine</Text>
       <Text className="text-sm font-sans text-muted-foreground mt-2 leading-relaxed">
         Turn on your Bluetooth and pair it with the machine.
       </Text>
@@ -259,7 +259,7 @@ export function WifiCredentialsStep({
 
   return (
     <View className="flex-1 mt-4">
-      <Text className="text-2xl font-bold text-foreground">Enter your Wi-Fi credentials</Text>
+      <Text className="text-xl font-bold text-foreground">Enter your Wi-Fi credentials</Text>
       <Text className="text-sm font-sans text-muted-foreground mt-2 leading-relaxed mb-6">
         To connect your AIVSP Machine to your network, you must enter your Wi-Fi credentials.
       </Text>
@@ -366,7 +366,7 @@ export function WifiCredentialsStep({
 export function NameMachineStep({ control }: { control: Control<MachineRegistrationInput> }) {
   return (
     <View className="flex-1 mt-4">
-      <Text className="text-2xl font-bold text-foreground">Name your machine</Text>
+      <Text className="text-xl font-bold text-foreground">Name your machine</Text>
       <Text className="text-sm font-sans text-muted-foreground mt-2 leading-relaxed mb-8">
         Give a name to your new SAGANA AIVSP Machine.
       </Text>
