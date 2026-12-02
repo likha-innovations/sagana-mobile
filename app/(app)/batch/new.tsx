@@ -19,7 +19,7 @@ import {
   BottomSheetBackdrop,
   type BottomSheetBackdropProps,
 } from '@gorhom/bottom-sheet';
-import { useRouter, useLocalSearchParams } from 'expo-router';
+import { useRouter, useLocalSearchParams, useFocusEffect } from 'expo-router';
 import { ChevronLeft, ChevronDown, Sprout } from 'lucide-react-native';
 import { Image } from 'expo-image';
 import LottieView from 'lottie-react-native';
@@ -29,6 +29,7 @@ import { toast } from 'burnt';
 import { useDynamicLayout } from '@/hooks/use-layout';
 import { useMachines } from '@/hooks/use-machines';
 import { useFeedstocks, useCreateCompostBatch, useCompostBatches } from '@/hooks/use-batches';
+import { MIN_BATCH_WEIGHT_KG, MAX_BATCH_WEIGHT_KG } from '@/types/batch';
 import { getFeedstockImage } from '@/constants/feedstocks';
 import { SuccessScreen } from '@/components/ui/success-screen';
 import { ProgressBar } from '@/components/ui/progress-bar';
@@ -73,6 +74,13 @@ export default function NewBatchScreen() {
   const { data: feedstocks = [], isLoading: isFeedstocksLoading, isError: isFeedstocksError, refetch: refetchFeedstocks } = useFeedstocks();
   const createBatchMutation = useCreateCompostBatch();
 
+  useFocusEffect(
+    useCallback(() => {
+      void batches.refetch();
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [batches.refetch])
+  );
+
   // Pre-select machine if passed via search params
   useEffect(() => {
     if (params.machineId) {
@@ -113,18 +121,51 @@ export default function NewBatchScreen() {
       if (m.status !== 'offline') return 1;
       return 2;
     };
-    return [...machines].sort((a, b) => {
-      const rankDiff = getRank(a) - getRank(b);
-      if (rankDiff !== 0) return rankDiff;
-      return Date.parse(b.createdAt) - Date.parse(a.createdAt);
-    });
+    return machines
+      .filter((m) => !m.removedAt)
+      .sort((a, b) => {
+        const rankDiff = getRank(a) - getRank(b);
+        if (rankDiff !== 0) return rankDiff;
+        return Date.parse(b.createdAt) - Date.parse(a.createdAt);
+      });
   }, [machines, batches.data, batches.isError]);
 
-  const isStep3Valid = useMemo(() => {
-    const weights = Object.values(selectedFeedstocks).filter((value) => value !== '');
-    return weights.some((value) => Number(value) > 0) &&
-      weights.every((value) => value !== '.' && Number.isFinite(Number(value)));
+  const { totalWeightKg, hasMalformedWeight } = useMemo(() => {
+    let total = 0;
+    let malformed = false;
+    for (const value of Object.values(selectedFeedstocks)) {
+      if (value === '') continue;
+      if (value === '.') {
+        malformed = true;
+        continue;
+      }
+      const parsed = Number(value);
+      if (!Number.isFinite(parsed)) {
+        malformed = true;
+        continue;
+      }
+      if (parsed > 0) total += parsed;
+    }
+    return {
+      totalWeightKg: Math.round(total * 100) / 100,
+      hasMalformedWeight: malformed,
+    };
   }, [selectedFeedstocks]);
+
+  const weightError = useMemo(() => {
+    if (totalWeightKg > MAX_BATCH_WEIGHT_KG) {
+      return `Maximum capacity reached (${MAX_BATCH_WEIGHT_KG} kg max total feedstock weight).`;
+    }
+    if (totalWeightKg > 0 && totalWeightKg < MIN_BATCH_WEIGHT_KG) {
+      return `Minimum total feedstock weight is ${MIN_BATCH_WEIGHT_KG} kg.`;
+    }
+    return null;
+  }, [totalWeightKg]);
+
+  const isStep3Valid =
+    !hasMalformedWeight &&
+    totalWeightKg >= MIN_BATCH_WEIGHT_KG &&
+    totalWeightKg <= MAX_BATCH_WEIGHT_KG;
 
   // Handlers
   const handleBack = () => {
@@ -249,7 +290,10 @@ export default function NewBatchScreen() {
                 {/* Dropdown Input */}
                 <TouchableOpacity
                   activeOpacity={0.8}
-                  onPress={() => machineModalRef.current?.present()}
+                  onPress={() => {
+                    void batches.refetch();
+                    machineModalRef.current?.present();
+                  }}
                   className={`h-14.5 rounded-2xl border-[1.5px] px-4 flex-row items-center justify-between bg-card ${
                     machineError ? 'border-destructive' : 'border-border'
                   }`}
@@ -331,13 +375,16 @@ export default function NewBatchScreen() {
               <ScrollView
                 showsVerticalScrollIndicator={false}
                 keyboardShouldPersistTaps="handled"
-                contentContainerStyle={{ paddingBottom: stackScrollPadding + 60 }}
+                contentContainerStyle={{ paddingBottom: stackScrollPadding + 96 }}
               >
                 <Text className="text-xl font-bold text-foreground">
                   What are your feedstocks?
                 </Text>
-                <Text className="text-sm font-sans text-foreground mt-1 mb-6">
+                <Text className="text-sm font-sans text-foreground mt-1 mb-2">
                   Select the feedstocks you will put into the machine and their weight.
+                </Text>
+                <Text className="text-xs font-medium text-muted-foreground mb-6">
+                  Total: {totalWeightKg} / {MAX_BATCH_WEIGHT_KG} kg (min {MIN_BATCH_WEIGHT_KG} kg)
                 </Text>
 
                 {isFeedstocksLoading ? (
@@ -394,11 +441,16 @@ export default function NewBatchScreen() {
                 )}
               </ScrollView>
 
-              {/* Pinned Bottom Next Button */}
+              {/* Pinned Bottom Capacity Error & Next Button */}
               <View
-                className="absolute left-0 right-0"
+                className="absolute left-0 right-0 bg-background pt-2"
                 style={{ bottom: insets.bottom + 12 }}
               >
+                {weightError && (
+                  <Text className="text-sm font-sans text-destructive mb-2 text-center">
+                    {weightError}
+                  </Text>
+                )}
                 <TouchableOpacity
                   activeOpacity={0.8}
                   disabled={!isStep3Valid}

@@ -121,7 +121,7 @@ test("batch creation calls the API and invalidates dashboard dependencies", asyn
   const mutation = hooks.useCreateCompostBatch();
   const input = {
     machineId: "2",
-    feedstocks: [{ id: "fs-1", weight: 10 }],
+    feedstocks: [{ id: "fs-1", weight: 45 }],
   };
   const created = await mutation.mutationFn(input);
   mutation.onSuccess(created, input);
@@ -137,6 +137,9 @@ test("batch creation calls the API and invalidates dashboard dependencies", asyn
   expect(invalidations.includes("batches")).toBeTruthy();
   expect(invalidations.includes("machines")).toBeTruthy();
   expect(() => mutation.mutationFn({ ...input, feedstocks: [] })).toThrow();
+  expect(() =>
+    mutation.mutationFn({ ...input, feedstocks: [{ id: "fs-1", weight: 75 }] }),
+  ).toThrow();
 });
 
 test("batches with null finalWeight do not break the metric sum", () => {

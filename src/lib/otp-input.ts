@@ -18,3 +18,21 @@ export function changeOtpCode(code: string, text: string, index: number, selecti
   }
   return chars.join('').trimEnd();
 }
+
+export function formatOtpResendError(err: unknown): string {
+  const clerkErr = err as {
+    errors?: Array<{ code?: string; longMessage?: string; message?: string }>;
+    message?: string;
+  };
+  const code = clerkErr?.errors?.[0]?.code;
+  const raw =
+    clerkErr?.errors?.[0]?.longMessage ||
+    clerkErr?.errors?.[0]?.message ||
+    clerkErr?.message ||
+    '';
+
+  if (code === 'too_many_requests' || /too many/i.test(raw)) {
+    return 'Too many resend requests. Please wait a moment and try again.';
+  }
+  return raw || 'Unable to resend OTP. Please try again.';
+}

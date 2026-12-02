@@ -45,7 +45,7 @@ import { barangayApi } from '@/api/barangays.api';
 import { userApi } from '@/api/user.api';
 import { createLogger } from '@/lib/logger';
 import { cn } from '@/lib/utils';
-import { changeOtpCode } from '@/lib/otp-input';
+import { changeOtpCode, formatOtpResendError } from '@/lib/otp-input';
 
 const logger = createLogger('SignUpScreen');
 
@@ -320,6 +320,7 @@ export default function SignUpScreen() {
   const isCompact = screenHeight < 720;
   const {
     signUp,
+    resendSignUpCode,
     verifyEmail,
     completeSignUp,
     signInWithGoogle,
@@ -346,6 +347,8 @@ export default function SignUpScreen() {
   const [otpError, setOtpError] = useState(false);
   const [otpErrorMessage, setOtpErrorMessage] = useState<string | null>(null);
   const [resendCooldown, setResendCooldown] = useState(59);
+  const [resending, setResending] = useState(false);
+  const resendingRef = useRef(false);
 
   // Step 3: Password State
   const [password, setPassword] = useState('');
@@ -539,17 +542,33 @@ export default function SignUpScreen() {
   };
 
   const handleResendOtp = async () => {
-    if (resendCooldown > 0) return;
+    if (resendCooldown > 0 || resendingRef.current) return;
+    const trimmed = email.trim();
+    if (!trimmed) {
+      setOtpError(true);
+      setOtpErrorMessage('Please enter your email address first.');
+      return;
+    }
+    if (!isLoaded) {
+      setOtpError(true);
+      setOtpErrorMessage('Verification service is still loading. Please try again.');
+      return;
+    }
+    resendingRef.current = true;
+    setResending(true);
+    setOtpError(false);
+    setOtpErrorMessage(null);
     try {
-      if (isLoaded && email.trim()) {
-        await signUp(email.trim());
-      }
+      await resendSignUpCode(trimmed);
       setResendCooldown(59);
       setOtpCode('');
-      setOtpError(false);
-      setOtpErrorMessage(null);
-    } catch {
-      setGeneralErrorModal(true);
+    } catch (err: unknown) {
+      setOtpError(true);
+      setOtpErrorMessage(formatOtpResendError(err));
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+    } finally {
+      resendingRef.current = false;
+      setResending(false);
     }
   };
 
@@ -929,7 +948,7 @@ export default function SignUpScreen() {
                   <View className="w-full items-start mt-2">
                     <Pressable
                       onPress={handleResendOtp}
-                      disabled={resendCooldown > 0}
+                      disabled={resendCooldown > 0 || resending || loading}
                       className="py-1"
                     >
                       <Text className="text-sm font-medium text-foreground">
@@ -937,12 +956,14 @@ export default function SignUpScreen() {
                         <Text
                           className={cn(
                             'font-semibold',
-                            resendCooldown > 0 ? 'text-[#96958F]' : 'text-primary'
+                            resendCooldown > 0 || resending ? 'text-[#96958F]' : 'text-primary'
                           )}
                         >
-                          {resendCooldown > 0
-                            ? `Resend after 00:${resendCooldown.toString().padStart(2, '0')}`
-                            : 'Resend'}
+                          {resending
+                            ? 'Resending...'
+                            : resendCooldown > 0
+                              ? `Resend after 00:${resendCooldown.toString().padStart(2, '0')}`
+                              : 'Resend'}
                         </Text>
                       </Text>
                     </Pressable>
