@@ -40,6 +40,7 @@ function render(step, weights, options = {}) {
     "lottie-react-native": new Proxy({}, { get: () => "LottieView" }),
     "@/components/ui/success-screen": { SuccessScreen: "SuccessScreen" },
     "@/components/ui/progress-bar": { ProgressBar: "ProgressBar" },
+    "@/components/ui/text": { Text: "Text" },
     "@/components/ui": {
       SuccessScreen: "SuccessScreen",
       ProgressBar: "ProgressBar",

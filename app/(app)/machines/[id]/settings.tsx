@@ -2,7 +2,6 @@ import * as Haptics from "expo-haptics";
 import { useCallback, useState } from "react";
 import {
   View,
-  Text,
   Pressable,
   ScrollView,
   KeyboardAvoidingView,
@@ -10,6 +9,7 @@ import {
   BackHandler,
   ActivityIndicator,
 } from "react-native";
+import { Text } from "@/components/ui/text";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import {
   ChevronLeft,
@@ -510,7 +510,7 @@ export default function MachineSettingsScreen() {
                         <Text className="text-sm font-semibold text-destructive">
                           Connection Failed
                         </Text>
-                        <Text className="text-xs font-sans text-destructive mt-0.5 leading-relaxed">
+                        <Text className="text-sm font-sans text-destructive mt-0.5 leading-relaxed">
                           {error || provisioningError}
                         </Text>
                       </View>

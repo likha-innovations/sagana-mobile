@@ -1,5 +1,6 @@
 import { useState, useEffect, type RefObject, type ReactNode } from 'react';
-import { View, Text, TextInput, Pressable, type TextInputProps } from 'react-native';
+import { View, TextInput, Pressable, type TextInputProps } from 'react-native';
+import { Text } from '@/components/ui/text';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,

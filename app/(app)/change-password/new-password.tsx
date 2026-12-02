@@ -1,7 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import {
   View,
-  Text,
   ScrollView,
   Pressable,
   TouchableWithoutFeedback,
@@ -11,6 +10,7 @@ import {
   ActivityIndicator,
   type TextInput,
 } from 'react-native';
+import { Text } from '@/components/ui/text';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { ChevronLeft } from 'lucide-react-native';
@@ -217,7 +217,7 @@ export default function ChangePasswordNewScreen() {
 
                 {/* Inline Error Message */}
                 {passwordErrorMessage && (
-                  <Text className="text-xs font-sans text-destructive mt-1 ml-1 text-left">
+                  <Text className="text-sm font-sans text-destructive mt-1 ml-1 text-left">
                     {passwordErrorMessage}
                   </Text>
                 )}

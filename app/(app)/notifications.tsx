@@ -1,12 +1,12 @@
 import { useCallback } from "react";
 import {
   View,
-  Text,
   SectionList,
   Pressable,
   RefreshControl,
   ActivityIndicator,
 } from "react-native";
+import { Text } from "@/components/ui/text";
 import { useRouter, useFocusEffect } from "expo-router";
 import { HistoryHeader } from "@/components/history/history-header";
 import { EmptyState } from "@/components/ui/empty-state";
