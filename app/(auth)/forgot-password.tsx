@@ -31,6 +31,7 @@ import { formatOtpResendError } from '@/lib/otp-input';
 
 import { FloatingInputField, OtpInputGroup, PasswordRequirements } from '@/components/auth';
 import { ProgressBar } from '@/components/ui/progress-bar';
+import { StepTransition, type StepDirection } from '@/components/ui/step-transition';
 import { SuccessScreen } from '@/components/ui/success-screen';
 
 type FlowStep = 'email' | 'otp' | 'password' | 'success' | 'no_email_access';
@@ -42,6 +43,12 @@ export default function ForgotPasswordScreen() {
   const { requestPasswordReset, verifyPasswordResetCode, resetPassword, isLoaded } = useAuthContext();
 
   const [step, setStep] = useState<FlowStep>(params.step || 'email');
+  const [stepDirection, setStepDirection] = useState<StepDirection>('forward');
+
+  const navigateStep = (next: FlowStep, direction: StepDirection) => {
+    setStepDirection(direction);
+    setStep(next);
+  };
 
   // Step 1: Email Form State
   const [email, setEmail] = useState(params.email || '');
@@ -84,15 +91,15 @@ export default function ForgotPasswordScreen() {
     if (step === 'email') {
       router.back();
     } else if (step === 'no_email_access') {
-      setStep('email');
+      navigateStep('email', 'back');
     } else if (step === 'otp') {
       if (params.step === 'otp') {
         router.replace('/(auth)/sign-in');
       } else {
-        setStep('email');
+        navigateStep('email', 'back');
       }
     } else if (step === 'password') {
-      setStep('otp');
+      navigateStep('otp', 'back');
     } else if (step === 'success') {
       router.replace('/(auth)/sign-in');
     }
@@ -126,7 +133,7 @@ export default function ForgotPasswordScreen() {
         await requestPasswordReset(trimmed);
       }
       setResendCooldown(60);
-      setStep('otp');
+      navigateStep('otp', 'forward');
     } catch {
       setEmailError(true);
       setEmailErrorMessage('Unable to find account with this email address');
@@ -193,7 +200,7 @@ export default function ForgotPasswordScreen() {
       if (isLoaded) {
         await verifyPasswordResetCode(trimmedCode);
       }
-      setStep('password');
+      navigateStep('password', 'forward');
     } catch (err: unknown) {
       setOtpError(true);
       const clerkErr = err as { errors?: Array<{ longMessage?: string; message?: string }>; message?: string };
@@ -260,7 +267,7 @@ export default function ForgotPasswordScreen() {
       if (isLoaded) {
         await resetPassword(newPassword, otpCode.trim());
       }
-      setStep('success');
+      navigateStep('success', 'forward');
     } catch (err: unknown) {
       setConfirmPasswordError(true);
       setNewPasswordError(true);
@@ -341,6 +348,7 @@ export default function ForgotPasswordScreen() {
                 <View className="w-7.5" />
               </View>
 
+              <StepTransition stepKey={step} direction={stepDirection} className="w-full">
               {/* --- SCREEN 1: Enter Email Content --- */}
               {step === 'email' && (
                 <View className="w-full">
@@ -532,6 +540,7 @@ export default function ForgotPasswordScreen() {
                   </View>
                 </View>
               )}
+              </StepTransition>
             </View>
 
             {/* Bottom Actions Container (Pinned at the bottom) */}
@@ -554,7 +563,7 @@ export default function ForgotPasswordScreen() {
                   </Pressable>
 
                   <Pressable
-                    onPress={() => setStep('no_email_access')}
+                    onPress={() => navigateStep('no_email_access', 'forward')}
                     className="w-full h-11.25 rounded-full border-[1.5px] border-primary bg-transparent items-center justify-center active:opacity-80"
                     accessibilityRole="button"
                   >

@@ -33,6 +33,7 @@ import { MIN_BATCH_WEIGHT_KG, MAX_BATCH_WEIGHT_KG } from '@/types/batch';
 import { getFeedstockImage } from '@/constants/feedstocks';
 import { SuccessScreen } from '@/components/ui/success-screen';
 import { ProgressBar } from '@/components/ui/progress-bar';
+import { StepTransition, type StepDirection } from '@/components/ui/step-transition';
 
 type WizardStep = 1 | 2 | 3 | 4 | 5;
 
@@ -68,6 +69,12 @@ export default function NewBatchScreen() {
   );
 
   const [selectedFeedstocks, setSelectedFeedstocks] = useState<SelectedFeedstockState>({});
+  const [stepDirection, setStepDirection] = useState<StepDirection>('forward');
+
+  const navigateStep = useCallback((next: WizardStep, direction: StepDirection) => {
+    setStepDirection(direction);
+    setStep(next);
+  }, []);
 
   const { data: machines = [], isLoading: isMachinesLoading } = useMachines();
   const batches = useCompostBatches();
@@ -92,7 +99,7 @@ export default function NewBatchScreen() {
   useEffect(() => {
     const onBackPress = () => {
       if (step > 1 && step < 5) {
-        setStep((prev) => (prev - 1) as WizardStep);
+        navigateStep((step - 1) as WizardStep, 'back');
         return true;
       }
       if (step === 5) {
@@ -170,7 +177,7 @@ export default function NewBatchScreen() {
   // Handlers
   const handleBack = () => {
     if (step > 1 && step < 5) {
-      setStep((prev) => (prev - 1) as WizardStep);
+      navigateStep((step - 1) as WizardStep, 'back');
     } else {
       router.back();
     }
@@ -184,12 +191,12 @@ export default function NewBatchScreen() {
     }
     setMachineError(null);
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    setStep(2);
+    navigateStep(2, 'forward');
   };
 
   const handleStep2Next = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    setStep(3);
+    navigateStep(3, 'forward');
   };
 
   const handleWeightChange = (feedstockId: string, text: string) => {
@@ -203,7 +210,7 @@ export default function NewBatchScreen() {
   const handleStep3Next = () => {
     if (!isStep3Valid) return;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    setStep(4);
+    navigateStep(4, 'forward');
   };
 
   const handleStep4Submit = async () => {
@@ -220,7 +227,7 @@ export default function NewBatchScreen() {
       });
 
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      setStep(5);
+      navigateStep(5, 'forward');
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to create batch';
       toast({
@@ -276,6 +283,7 @@ export default function NewBatchScreen() {
             </View>
           )}
 
+          <StepTransition stepKey={step} direction={stepDirection} className="flex-1">
           {/* STEP 1: Select Available Machine */}
           {step === 1 && (
             <View className="flex-1 justify-between" style={{ paddingBottom: stackScrollPadding }}>
@@ -512,6 +520,7 @@ export default function NewBatchScreen() {
               </TouchableOpacity>
             </View>
           )}
+          </StepTransition>
 
           {/* Machine Selection Bottom Sheet Modal */}
           <BottomSheetModal
