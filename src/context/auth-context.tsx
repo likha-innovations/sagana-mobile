@@ -87,9 +87,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const user: User | null = useMemo(() => {
     if (!clerkUser) return null;
     const metadata = (clerkUser.unsafeMetadata || {}) as Record<string, any>;
+    const firstName =
+      clerkUser.firstName?.trim() ||
+      (metadata.firstName as string | undefined)?.trim() ||
+      null;
+    const lastName =
+      clerkUser.lastName?.trim() ||
+      (metadata.lastName as string | undefined)?.trim() ||
+      null;
+    const fullName =
+      [firstName, lastName].filter(Boolean).join(' ') ||
+      clerkUser.fullName ||
+      metadata.fullName ||
+      null;
     return {
       id: clerkUser.id,
-      fullName: clerkUser.fullName || metadata.fullName || `${clerkUser.firstName || ''} ${clerkUser.lastName || ''}`.trim() || null,
+      firstName,
+      lastName,
+      fullName,
       email: clerkUser.primaryEmailAddress?.emailAddress || '',
       contactNumber: metadata.contactNumber || null,
       barangay: metadata.barangayName || metadata.barangay || null,

@@ -53,7 +53,7 @@ export default function DashboardScreen() {
     }, [machines.refetch]),
   );
   const user = profileData || authUser;
-  const firstName = user?.fullName?.split(" ")[0] || "Operator";
+  const firstName = user?.firstName || user?.fullName?.split(" ")[0] || "Operator";
   const metrics = dashboard.data;
   const dashboardMachines = (machines.data ?? [])
     .filter((machine) => !machine.removedAt)
