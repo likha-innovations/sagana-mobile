@@ -1,14 +1,14 @@
 # Real-time WebSocket & Socket.IO
 
-Sagana Mobile provides `socket.io-client` infrastructure in `src/lib/socket.ts` and `src/hooks/use-socket.ts` for communication with the backend telemetry gateway. MQTT communication is managed entirely on the backend and firmware layer.
+Sagana Mobile uses `socket.io-client` in `src/lib/socket.ts` and `src/hooks/use-socket.ts` to talk to the backend telemetry gateway. MQTT stays on the backend and firmware.
 
-::: tip ⚡ Global Gateway Subscription
-`useSocket()` is mounted at the root layout in `app/(app)/_layout.tsx`. As long as the operator is signed in, the client maintains a persistent WebSocket connection, streaming live status transitions and cache invalidations across all views with 0ms UI lag.
+::: tip Global Gateway Subscription
+`useSocket()` is mounted in `app/(app)/_layout.tsx`. While the operator is signed in, the client keeps one WebSocket connection open and updates TanStack Query caches on incoming events.
 :::
 
 ---
 
-## 🏗️ 2-Way Real-time Architecture
+## 2-Way Real-time Architecture
 
 ```
 [Firmware / ESP32] ──(MQTT: sagana/devices/:mac/telemetry)──> [HiveMQ Cloud] ──> [NestJS Backend] ──(Socket.IO: 'telemetry')──> [Sagana Mobile]
@@ -17,39 +17,38 @@ Sagana Mobile provides `socket.io-client` infrastructure in `src/lib/socket.ts` 
 
 ---
 
-## 🌐 Gateway Architecture & Namespace
-
-The backend gateway exposes a dedicated namespace for real-time telemetry:
+## Gateway Architecture & Namespace
 
 - **Namespace**: `/telemetry`
-- **Full Endpoint**: `${API_BASE_URL}/telemetry` (e.g. `http://localhost:3000/telemetry` or local LAN IP)
-- **Transports**: `['websocket']` *(enforced pure WebSocket transport for React Native stability)*
+- **Full Endpoint**: `${API_BASE_URL}/telemetry` (e.g. `http://localhost:3000/telemetry`)
+- **Transports**: `['websocket']` (pure WebSocket transport for React Native stability)
 
 ---
 
-## 📡 Event Matrix
+## Event Matrix
 
-### 1. Server ➔ Client Events (Subscribed on Mobile)
+### 1. Server -> Client Events
 
 | Event Name | Payload Shape | Description & TanStack Cache Sync |
 | :--- | :--- | :--- |
-| **`telemetry`** | `TelemetryData \| Record<string, unknown>` | Live sensor readings. Updates latest telemetry readings in cache for active machine views. |
-| **`status`** | `{ machineId?: string; macAddress?: string; status?: string }` | Machine connectivity changes (`online`/`active` vs `offline`). Directly flips `machine.status` in the `['machines']` list query cache with zero latency. |
-| **`machine_added`** | `{ machineId: string; name: string; macAddress: string; barangayId?: string; wifiSsid?: string \| null; status?: string; createdAt?: string }` | Emitted when a new machine is registered or re-provisioned. Prepends/appends the machine into the `['machines']` list cache and invalidates query. |
-| **`machine_updated`** | `{ machineId: string; name?: string; barangayId?: string }` | Emitted on machine rename or config update. Patches name in both list and detail query cache. |
-| **`machine_removed`** | `{ machineId: string; barangayId?: string }` | Emitted on soft-deletion. Removes machine from the `['machines']` list cache immediately. |
-| **`notification`** | `{ id: string; title: string; message: string; type: string; isRead: boolean; createdAt: string; metadata?: any }` | Real-time in-app notification. Optimistically prepends to current user's list query (`['notifications', userId, 'list']`), invalidates `unread-count`, and triggers a foreground push alert via `expo-notifications`. |
+| **`telemetry`** | `TelemetryData \| Record<string, unknown>` | Live sensor readings, including nested `details` (`temperature.left/middle/right`, `ambient.temperature/humidity`, `moisture.left/right`). Updates `latestReadings` in machine caches. |
+| **`status`** | `{ machineId?: string; macAddress?: string; status?: string }` | Machine connectivity changes (`online`/`active` vs `offline`). Updates `machine.status` in the `['machines']` list cache. |
+| **`automation_log`** | `{ id: string; machineId: string; batchId?: string \| null; type: string; message: string; metadata?: Record<string, unknown>; createdAt: string }` | Live actuator/automation event (blower, sprinkler, emergency stop). Updates automation log queries for the machine. |
+| **`machine_added`** | `{ machineId: string; name: string; macAddress: string; barangayId?: string; wifiSsid?: string \| null; status?: string; createdAt?: string }` | Emitted when a machine is registered or re-provisioned. Updates `['machines']` list cache and invalidates query. |
+| **`machine_updated`** | `{ machineId: string; name?: string; barangayId?: string }` | Emitted on rename or config update. Patches name in list and detail query caches. |
+| **`machine_removed`** | `{ machineId: string; barangayId?: string }` | Emitted on soft-delete. Removes machine from `['machines']` list cache. |
+| **`notification`** | `{ id: string; title: string; message: string; type: string; isRead: boolean; createdAt: string; metadata?: any }` | In-app alert. Prepends to `['notifications', userId, 'list']`, invalidates `unread-count`, and triggers a foreground `expo-notifications` alert. |
 
-### 2. Client ➔ Server Events (Emitted by Mobile)
+### 2. Client -> Server Events
 
 | Event Name | Payload Shape | Description |
 | :--- | :--- | :--- |
-| **`join_barangay`** | `{ barangayId?: string }` | Automatically emitted upon socket connect or reconnect when `user?.barangayId` is available. Joins the user's socket to the backend's verified barangay room for targeted alert broadcasts. |
-| **`command`** | `string \| object` | Custom actuator control/instructions forwarded to HiveMQ command topic for the machine. |
+| **`join_barangay`** | `{ barangayId?: string }` | Emitted on connect/reconnect when `user?.barangayId` is set. Joins the user's barangay room. |
+| **`command`** | `string \| object` | Actuator command forwarded to the machine's MQTT command topic. |
 
 ---
 
-## 🔌 Socket Instance Management (`src/lib/socket.ts`)
+## Socket Instance Management (`src/lib/socket.ts`)
 
 The socket client is managed as a lazy singleton with auto-reconnection and centralized lifecycle logging:
 
