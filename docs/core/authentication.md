@@ -24,7 +24,7 @@ Use `isSignedIn` and `isLoaded`; old examples naming `isAuthenticated` and `isLo
 
 Email signup advances through email, OTP, password, name and birthday/barangay screens. Google users missing a birthday return to signup to complete their profile. The route guard currently uses birthday presence as the completion check; see [routing](/guide/routing-navigation#startup-and-guards).
 
-Account displays backend profile data with a Clerk fallback. Edit profile saves through `useUpdateProfile()` to `PATCH /me`; signup completion writes Clerk metadata. Keep those paths distinct when debugging profile synchronization.
+Account displays backend profile data with a Clerk fallback. `AuthProvider` derives `firstName` and `lastName` from Clerk user fields (with `unsafeMetadata` fallback) and computes `fullName` client-side; legacy `fullName` is no longer written to Clerk `unsafeMetadata`. Edit profile (`app/(app)/edit-profile.tsx`) reads `firstName`/`lastName` directly via `splitName()` and saves through `useUpdateProfile()` to `PATCH /me` (which also syncs `firstName`/`lastName` back to Clerk on the backend). Signup completion (`completeSignUp`) updates Clerk, then calls `POST /me/barangay-code` and `PATCH /me` using `withSessionRetry()`. Keep those paths distinct when debugging profile synchronization.
 
 The Account screen shows a Google sign-in label instead of Change Password for Google accounts. The password-change screens pass the current password through `lib/password-flow-store.ts`, not route parameters. Preserve that boundary.
 

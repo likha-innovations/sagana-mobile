@@ -1,6 +1,6 @@
 # Versions & Repository Changes
 
-Audited on **2 December 2026**, at mobile commit **`3dfef2f`**. Versions below come from checked-in configuration; no remote release or installed APK was verified.
+Audited on **3 December 2026**, at mobile commit **`3c1b1b3`**. Versions below come from checked-in configuration; no remote release or installed APK was verified.
 
 ## Current versions
 
@@ -23,6 +23,9 @@ Commit links identify the source changes, not release tags.
 
 | Commit | Change collaborators need to know |
 | --- | --- |
+| [`2f15168`](https://github.com/likha-innovations/sagana-mobile/commit/2f15168) | Dropped legacy `fullName` writes from Clerk `unsafeMetadata` in `AuthProvider`. |
+| [`6201d7f`](https://github.com/likha-innovations/sagana-mobile/commit/6201d7f), [`e5c16d9`](https://github.com/likha-innovations/sagana-mobile/commit/e5c16d9) | Added `firstName` and `lastName` to `userSchema` / `AuthProvider`; updated `edit-profile.tsx` (`splitName`) and dashboard greeting to read them directly. |
+| [`4faf9a8`](https://github.com/likha-innovations/sagana-mobile/commit/4faf9a8) | Removed `userId` from `compostBatchSchema`, `NotificationItem`, and `data.json` fixtures to match backend schema. |
 | [`3dfef2f`](https://github.com/likha-innovations/sagana-mobile/commit/3dfef2f) | Added directional `StepTransition` animations across auth, batch, and machine-registration wizards. |
 | [`6b390bd`](https://github.com/likha-innovations/sagana-mobile/commit/6b390bd) | Fixed OTP resend handling, enforced 40–70 kg feedstock cap on new batches, and hardened machine sorting. |
 | [`d9340cb`](https://github.com/likha/sagana-mobile/commit/d9340cb) | Added `wifi-connecting-modal.tsx`, nested `latestReadings.details` sensor placement, and updated batch IDs. |
