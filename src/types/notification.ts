@@ -12,7 +12,6 @@ export interface NotificationItem {
   barangayId: string;
   machineId?: string | null;
   batchId?: string | null;
-  userId?: string | null;
   type: NotificationType;
   severity: NotificationSeverity;
   title: string;
