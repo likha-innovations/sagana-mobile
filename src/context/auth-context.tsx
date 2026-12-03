@@ -332,7 +332,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const completeSignUp = useCallback(
     async (firstName: string, lastName: string, birthday: string, barangayId: string, barangayName: string, password?: string) => {
       if (signupBarangay && signupBarangay.id !== barangayId) throw new Error('Barangay code required');
-      const fullName = `${firstName.trim()} ${lastName.trim()}`.trim();
+      const trimmedFirstName = firstName.trim();
+      const trimmedLastName = lastName.trim();
       const trimmedBirthday = birthday.trim();
       const trimmedBarangayId = barangayId.trim();
       const trimmedBarangayName = barangayName.trim();
@@ -341,17 +342,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (clerkUser) {
         logger.info('Updating authenticated user profile metadata');
         await clerkUser.update({
-          firstName: firstName.trim(),
-          lastName: lastName.trim(),
+          firstName: trimmedFirstName,
+          lastName: trimmedLastName,
           unsafeMetadata: {
             ...((clerkUser.unsafeMetadata || {}) as Record<string, any>),
-            fullName,
             birthday: trimmedBirthday,
             barangay: trimmedBarangayId,
             barangayName: trimmedBarangayName,
           },
         });
-        logger.info('Profile confirmed and updated for', fullName);
+        logger.info('Profile confirmed and updated for', `${trimmedFirstName} ${trimmedLastName}`.trim());
         if (signupBarangay) {
           try { await userApi.assignBarangay(signupBarangay.code); }
           catch (error) {
@@ -359,7 +359,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             throw error;
           }
         }
-        await userApi.updateProfile({ firstName: firstName.trim(), lastName: lastName.trim(), birthday: trimmedBirthday });
+        await userApi.updateProfile({ firstName: trimmedFirstName, lastName: trimmedLastName, birthday: trimmedBirthday });
         return true;
       }
 
@@ -368,10 +368,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (!signupBarangay) throw new Error('Barangay code required');
         const attempt = await clerkSignUp.update({
             ...(password ? { password } : {}),
-            firstName: firstName.trim(),
-            lastName: lastName.trim(),
+            firstName: trimmedFirstName,
+            lastName: trimmedLastName,
             unsafeMetadata: {
-              fullName,
               birthday: trimmedBirthday,
               barangay: trimmedBarangayId,
               barangayName: trimmedBarangayName,
@@ -397,7 +396,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             if (error instanceof ApiError && error.statusCode === 400) throw new InvalidBarangayCodeError();
             throw error;
           }
-          await withSessionRetry((sessionToken) => userApi.updateProfile({ firstName: firstName.trim(), lastName: lastName.trim(), birthday: trimmedBirthday }, sessionToken));
+          await withSessionRetry((sessionToken) => userApi.updateProfile({ firstName: trimmedFirstName, lastName: trimmedLastName, birthday: trimmedBirthday }, sessionToken));
           return true;
         } else {
           if (attempt.status === 'missing_requirements') {
