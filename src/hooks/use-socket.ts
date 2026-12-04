@@ -11,12 +11,36 @@ import { createLogger } from '@/lib/logger';
 
 const logger = createLogger('useSocket');
 
+let latestTelemetryCache: TelemetryData | null = null;
+const latestTelemetryByKey = new Map<string, TelemetryData>();
+const doorOpenByKey = new Map<string, boolean>();
+
+export function getCachedTelemetry(machineId?: string, macAddress?: string): TelemetryData | null {
+  if (machineId && latestTelemetryByKey.has(machineId)) {
+    return latestTelemetryByKey.get(machineId) ?? null;
+  }
+  if (macAddress && latestTelemetryByKey.has(macAddress)) {
+    return latestTelemetryByKey.get(macAddress) ?? null;
+  }
+  return latestTelemetryCache;
+}
+
+export function getCachedDoorOpen(machineId?: string, macAddress?: string): boolean | undefined {
+  if (machineId && doorOpenByKey.has(machineId)) {
+    return doorOpenByKey.get(machineId);
+  }
+  if (macAddress && doorOpenByKey.has(macAddress)) {
+    return doorOpenByKey.get(macAddress);
+  }
+  return undefined;
+}
+
 export function useSocket() {
   const queryClient = useQueryClient();
   const { isSignedIn, user } = useAuthContext();
   const [isConnected, setIsConnected] = useState(false);
   const [socketId, setSocketId] = useState<string | null>(null);
-  const [latestTelemetry, setLatestTelemetry] = useState<TelemetryData | null>(null);
+  const [latestTelemetry, setLatestTelemetry] = useState<TelemetryData | null>(() => latestTelemetryCache);
   const [logs, setLogs] = useState<RealtimeEventLog[]>([]);
 
   const addLog = useCallback((log: Omit<RealtimeEventLog, 'id'>) => {
@@ -32,6 +56,9 @@ export function useSocket() {
   useEffect(() => {
     if (!isSignedIn) {
       disconnectSocket();
+      latestTelemetryCache = null;
+      latestTelemetryByKey.clear();
+      doorOpenByKey.clear();
       setIsConnected(false);
       setSocketId(null);
       return;
@@ -130,6 +157,21 @@ export function useSocket() {
         ? (data as TelemetryData)
         : { raw: data };
 
+      latestTelemetryCache = telemetryPayload;
+      if (telemetryPayload && typeof telemetryPayload === 'object') {
+        const payloadRecord = telemetryPayload as Record<string, unknown>;
+        const mId = typeof payloadRecord.machineId === 'string' ? payloadRecord.machineId : undefined;
+        const mMac = typeof payloadRecord.macAddress === 'string' ? payloadRecord.macAddress : undefined;
+        if (mId) latestTelemetryByKey.set(mId, telemetryPayload);
+        if (mMac) latestTelemetryByKey.set(mMac, telemetryPayload);
+
+        const doors = payloadRecord.doors as Record<string, unknown> | undefined;
+        if (typeof doors?.middle_door_closed === 'boolean') {
+          const isOpen = !doors.middle_door_closed;
+          if (mId) doorOpenByKey.set(mId, isOpen);
+          if (mMac) doorOpenByKey.set(mMac, isOpen);
+        }
+      }
       setLatestTelemetry(telemetryPayload);
 
       // If telemetry is received, device is active & update latest sensor readings
@@ -179,10 +221,9 @@ export function useSocket() {
               tempObj?.left,
               tempObj?.middle,
               tempObj?.right,
-              ambient?.temperature ?? bme?.temp,
             ],
             typeof payloadObj.temperature === 'number' ? payloadObj.temperature : undefined,
-            Boolean(ds || tempObj || bme || ambient),
+            Boolean(ds || tempObj),
             'temperature' in payloadObj && typeof payloadObj.temperature !== 'object',
           );
 
@@ -386,8 +427,16 @@ export function useSocket() {
     };
 
     const onAutomationLog = (data: unknown) => {
-      const payload = data as { machineId?: string };
+      const payload = data as { machineId?: string; macAddress?: string; type?: string };
       if (!payload?.machineId) return;
+
+      if (payload.type === 'middle_door_opened' || payload.type === 'middle_door_closed') {
+        const isOpen = payload.type === 'middle_door_opened';
+        doorOpenByKey.set(payload.machineId, isOpen);
+        if (payload.macAddress) {
+          doorOpenByKey.set(payload.macAddress, isOpen);
+        }
+      }
 
       // Drop stale cache so the query refetches and the new log appears instantly
       void queryClient.invalidateQueries({ queryKey: ['automation-logs'] });
