@@ -1,4 +1,5 @@
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '@/components/ui/text';
 import { Check } from 'lucide-react-native';
 import { cn } from '@/lib/utils';
 
@@ -20,7 +21,7 @@ export function PasswordRequirements({
         {unmetRequirements.map((req, index) => (
           <View key={index} className="flex-row items-center gap-2 mt-1">
             <View className="w-1.5 h-1.5 rounded-full bg-destructive" />
-            <Text className="text-xs text-destructive leading-6">{req}</Text>
+            <Text className="text-sm font-sans text-destructive leading-6">{req}</Text>
           </View>
         ))}
       </View>
@@ -67,12 +68,12 @@ export function PasswordRequirements({
             )}
             <Text
               className={cn(
-                'text-xs leading-5',
+                'text-sm leading-5',
                 rule.valid
                   ? 'text-primary font-medium'
                   : isError
                   ? 'text-destructive font-sans'
-                  : 'text-muted-foreground'
+                  : 'text-muted-foreground font-sans'
               )}
             >
               {rule.label}

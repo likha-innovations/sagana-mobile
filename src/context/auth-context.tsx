@@ -46,6 +46,7 @@ interface AuthContextType {
   signIn: (email: string, password: string) => Promise<void>;
   signInWithGoogle: () => Promise<GoogleAuthResult>;
   signUp: (email: string) => Promise<void>;
+  resendSignUpCode: (email: string) => Promise<void>;
   verifyEmail: (code: string) => Promise<void>;
   completeSignUp: (firstName: string, lastName: string, birthday: string, barangayId: string, barangayName: string, password?: string) => Promise<boolean>;
   requestPasswordReset: (email: string) => Promise<void>;
@@ -86,9 +87,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const user: User | null = useMemo(() => {
     if (!clerkUser) return null;
     const metadata = (clerkUser.unsafeMetadata || {}) as Record<string, any>;
+    const firstName =
+      clerkUser.firstName?.trim() ||
+      (metadata.firstName as string | undefined)?.trim() ||
+      null;
+    const lastName =
+      clerkUser.lastName?.trim() ||
+      (metadata.lastName as string | undefined)?.trim() ||
+      null;
+    const fullName =
+      [firstName, lastName].filter(Boolean).join(' ') ||
+      clerkUser.fullName ||
+      metadata.fullName ||
+      null;
     return {
       id: clerkUser.id,
-      fullName: clerkUser.fullName || metadata.fullName || `${clerkUser.firstName || ''} ${clerkUser.lastName || ''}`.trim() || null,
+      firstName,
+      lastName,
+      fullName,
       email: clerkUser.primaryEmailAddress?.emailAddress || '',
       contactNumber: metadata.contactNumber || null,
       barangay: metadata.barangayName || metadata.barangay || null,
@@ -286,6 +302,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [clerkSignUp]
   );
 
+  const resendSignUpCode = useCallback(
+    async (email: string) => {
+      if (!clerkSignUp) throw new Error('Sign-up service unavailable');
+      const trimmed = email.trim();
+      if (clerkSignUp.status && clerkSignUp.emailAddress === trimmed) {
+        await clerkSignUp.prepareEmailAddressVerification({ strategy: 'email_code' });
+      } else {
+        await clerkSignUp.create({ emailAddress: trimmed });
+        await clerkSignUp.prepareEmailAddressVerification({ strategy: 'email_code' });
+      }
+      logger.info('Sign-up verification code resent');
+    },
+    [clerkSignUp]
+  );
+
   const verifyEmail = useCallback(
     async (code: string) => {
       if (!clerkSignUp) throw new Error('Sign-up service unavailable');
@@ -301,7 +332,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const completeSignUp = useCallback(
     async (firstName: string, lastName: string, birthday: string, barangayId: string, barangayName: string, password?: string) => {
       if (signupBarangay && signupBarangay.id !== barangayId) throw new Error('Barangay code required');
-      const fullName = `${firstName.trim()} ${lastName.trim()}`.trim();
+      const trimmedFirstName = firstName.trim();
+      const trimmedLastName = lastName.trim();
       const trimmedBirthday = birthday.trim();
       const trimmedBarangayId = barangayId.trim();
       const trimmedBarangayName = barangayName.trim();
@@ -310,17 +342,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (clerkUser) {
         logger.info('Updating authenticated user profile metadata');
         await clerkUser.update({
-          firstName: firstName.trim(),
-          lastName: lastName.trim(),
+          firstName: trimmedFirstName,
+          lastName: trimmedLastName,
           unsafeMetadata: {
             ...((clerkUser.unsafeMetadata || {}) as Record<string, any>),
-            fullName,
             birthday: trimmedBirthday,
             barangay: trimmedBarangayId,
             barangayName: trimmedBarangayName,
           },
         });
-        logger.info('Profile confirmed and updated for', fullName);
+        logger.info('Profile confirmed and updated for', `${trimmedFirstName} ${trimmedLastName}`.trim());
         if (signupBarangay) {
           try { await userApi.assignBarangay(signupBarangay.code); }
           catch (error) {
@@ -328,7 +359,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             throw error;
           }
         }
-        await userApi.updateProfile({ firstName: firstName.trim(), lastName: lastName.trim(), birthday: trimmedBirthday });
+        await userApi.updateProfile({ firstName: trimmedFirstName, lastName: trimmedLastName, birthday: trimmedBirthday });
         return true;
       }
 
@@ -337,10 +368,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (!signupBarangay) throw new Error('Barangay code required');
         const attempt = await clerkSignUp.update({
             ...(password ? { password } : {}),
-            firstName: firstName.trim(),
-            lastName: lastName.trim(),
+            firstName: trimmedFirstName,
+            lastName: trimmedLastName,
             unsafeMetadata: {
-              fullName,
               birthday: trimmedBirthday,
               barangay: trimmedBarangayId,
               barangayName: trimmedBarangayName,
@@ -366,7 +396,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             if (error instanceof ApiError && error.statusCode === 400) throw new InvalidBarangayCodeError();
             throw error;
           }
-          await withSessionRetry((sessionToken) => userApi.updateProfile({ firstName: firstName.trim(), lastName: lastName.trim(), birthday: trimmedBirthday }, sessionToken));
+          await withSessionRetry((sessionToken) => userApi.updateProfile({ firstName: trimmedFirstName, lastName: trimmedLastName, birthday: trimmedBirthday }, sessionToken));
           return true;
         } else {
           if (attempt.status === 'missing_requirements') {
@@ -425,6 +455,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signIn,
       signInWithGoogle,
       signUp,
+      resendSignUpCode,
       verifyEmail,
       completeSignUp,
       requestPasswordReset,
@@ -443,6 +474,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signIn,
       signInWithGoogle,
       signUp,
+      resendSignUpCode,
       verifyEmail,
       completeSignUp,
       requestPasswordReset,

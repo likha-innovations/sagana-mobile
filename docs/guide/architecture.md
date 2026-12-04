@@ -31,6 +31,7 @@ sagana-mobile/
 │   ├── constants/             # colors.ts, layout.ts
 │   ├── context/               # auth-context.tsx
 │   ├── data/                  # data.json: demo fixtures
+│   ├── dev/                   # dev-shortcuts.ts (dev-only Expo Dev Menu routes)
 │   ├── hooks/                 # Profile, machines, batches, BLE, Wi-Fi, socket, notifications
 │   ├── lib/                   # BLE/socket drivers, tokens, logger, notifications, utilities
 │   ├── types/                 # auth, api, barangay, device, machine, batch
@@ -58,7 +59,7 @@ sagana-mobile/
 | Profile | Screen → `use-profile.ts` → `user.api.ts` → `/me` | Keep REST calls in `src/api`; update the profile query after saving. |
 | Barangays | Screen → `use-barangays.ts` → `barangays.api.ts` | Reuse the shared query for location selectors. |
 | Machines | Screen → `use-machines.ts` → `machine.api.ts` → `/machines` | Responses are validated by `machineSchema`; registration and updates use camelCase request fields. |
-| Batches | Screen → `use-batches.ts` → module-level arrays | Batch creation is local; data resets when the JS runtime reloads. |
+| Batches | Screen → `use-batches.ts` → `batch.api.ts` → `/batches` | Responses are validated by `compostBatchSchema` (camelCase, no `userId`); `data.json` provides demo fixtures. |
 | Pairing | Registration → `use-bluetooth.ts` and `/machines/register` | Coordinate the Bluetooth protocol with firmware. |
 | Telemetry | App layout → `use-socket.ts` → `lib/socket.ts` | Socket events update the machine query cache. |
 | Notifications | Screen → `use-notifications.ts` → `notifications.api.ts` → `/notifications` | Socket events optimistically update lists and trigger local Expo notifications via `lib/notifications.ts`. |

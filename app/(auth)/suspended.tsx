@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import {
   View,
-  Text,
   Image,
   Pressable,
   ActivityIndicator,
   ScrollView,
 } from 'react-native';
+import { Text } from '@/components/ui/text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuthContext } from '@/context/auth-context';
 import { useQueryClient } from '@tanstack/react-query';
@@ -59,7 +59,7 @@ export default function SuspendedScreen() {
 
           {/* Centered Message */}
           <View className="w-full items-center">
-            <Text className="text-2xl font-bold text-foreground text-center">
+            <Text className="text-xl font-bold text-foreground text-center">
               Account Suspended
             </Text>
             <Text className="text-sm font-sans text-muted-foreground text-center mt-3 leading-6 max-w-80">

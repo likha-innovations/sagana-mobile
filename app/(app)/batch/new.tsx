@@ -1,7 +1,6 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import {
   View,
-  Text,
   TouchableOpacity,
   ScrollView,
   TextInput,
@@ -13,13 +12,14 @@ import {
   ActivityIndicator,
   useWindowDimensions,
 } from 'react-native';
+import { Text } from '@/components/ui/text';
 import {
   BottomSheetModal,
   BottomSheetView,
   BottomSheetBackdrop,
   type BottomSheetBackdropProps,
 } from '@gorhom/bottom-sheet';
-import { useRouter, useLocalSearchParams } from 'expo-router';
+import { useRouter, useLocalSearchParams, useFocusEffect } from 'expo-router';
 import { ChevronLeft, ChevronDown, Sprout } from 'lucide-react-native';
 import { Image } from 'expo-image';
 import LottieView from 'lottie-react-native';
@@ -29,8 +29,11 @@ import { toast } from 'burnt';
 import { useDynamicLayout } from '@/hooks/use-layout';
 import { useMachines } from '@/hooks/use-machines';
 import { useFeedstocks, useCreateCompostBatch, useCompostBatches } from '@/hooks/use-batches';
+import { MIN_BATCH_WEIGHT_KG, MAX_BATCH_WEIGHT_KG } from '@/types/batch';
 import { getFeedstockImage } from '@/constants/feedstocks';
 import { SuccessScreen } from '@/components/ui/success-screen';
+import { ProgressBar } from '@/components/ui/progress-bar';
+import { StepTransition, type StepDirection } from '@/components/ui/step-transition';
 
 type WizardStep = 1 | 2 | 3 | 4 | 5;
 
@@ -66,11 +69,24 @@ export default function NewBatchScreen() {
   );
 
   const [selectedFeedstocks, setSelectedFeedstocks] = useState<SelectedFeedstockState>({});
+  const [stepDirection, setStepDirection] = useState<StepDirection>('forward');
+
+  const navigateStep = useCallback((next: WizardStep, direction: StepDirection) => {
+    setStepDirection(direction);
+    setStep(next);
+  }, []);
 
   const { data: machines = [], isLoading: isMachinesLoading } = useMachines();
   const batches = useCompostBatches();
   const { data: feedstocks = [], isLoading: isFeedstocksLoading, isError: isFeedstocksError, refetch: refetchFeedstocks } = useFeedstocks();
   const createBatchMutation = useCreateCompostBatch();
+
+  useFocusEffect(
+    useCallback(() => {
+      void batches.refetch();
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [batches.refetch])
+  );
 
   // Pre-select machine if passed via search params
   useEffect(() => {
@@ -83,7 +99,7 @@ export default function NewBatchScreen() {
   useEffect(() => {
     const onBackPress = () => {
       if (step > 1 && step < 5) {
-        setStep((prev) => (prev - 1) as WizardStep);
+        navigateStep((step - 1) as WizardStep, 'back');
         return true;
       }
       if (step === 5) {
@@ -112,23 +128,56 @@ export default function NewBatchScreen() {
       if (m.status !== 'offline') return 1;
       return 2;
     };
-    return [...machines].sort((a, b) => {
-      const rankDiff = getRank(a) - getRank(b);
-      if (rankDiff !== 0) return rankDiff;
-      return Date.parse(b.createdAt) - Date.parse(a.createdAt);
-    });
+    return machines
+      .filter((m) => !m.removedAt)
+      .sort((a, b) => {
+        const rankDiff = getRank(a) - getRank(b);
+        if (rankDiff !== 0) return rankDiff;
+        return Date.parse(b.createdAt) - Date.parse(a.createdAt);
+      });
   }, [machines, batches.data, batches.isError]);
 
-  const isStep3Valid = useMemo(() => {
-    const weights = Object.values(selectedFeedstocks).filter((value) => value !== '');
-    return weights.some((value) => Number(value) > 0) &&
-      weights.every((value) => value !== '.' && Number.isFinite(Number(value)));
+  const { totalWeightKg, hasMalformedWeight } = useMemo(() => {
+    let total = 0;
+    let malformed = false;
+    for (const value of Object.values(selectedFeedstocks)) {
+      if (value === '') continue;
+      if (value === '.') {
+        malformed = true;
+        continue;
+      }
+      const parsed = Number(value);
+      if (!Number.isFinite(parsed)) {
+        malformed = true;
+        continue;
+      }
+      if (parsed > 0) total += parsed;
+    }
+    return {
+      totalWeightKg: Math.round(total * 100) / 100,
+      hasMalformedWeight: malformed,
+    };
   }, [selectedFeedstocks]);
+
+  const weightError = useMemo(() => {
+    if (totalWeightKg > MAX_BATCH_WEIGHT_KG) {
+      return `Maximum capacity reached (${MAX_BATCH_WEIGHT_KG} kg max total feedstock weight).`;
+    }
+    if (totalWeightKg > 0 && totalWeightKg < MIN_BATCH_WEIGHT_KG) {
+      return `Minimum total feedstock weight is ${MIN_BATCH_WEIGHT_KG} kg.`;
+    }
+    return null;
+  }, [totalWeightKg]);
+
+  const isStep3Valid =
+    !hasMalformedWeight &&
+    totalWeightKg >= MIN_BATCH_WEIGHT_KG &&
+    totalWeightKg <= MAX_BATCH_WEIGHT_KG;
 
   // Handlers
   const handleBack = () => {
     if (step > 1 && step < 5) {
-      setStep((prev) => (prev - 1) as WizardStep);
+      navigateStep((step - 1) as WizardStep, 'back');
     } else {
       router.back();
     }
@@ -142,12 +191,12 @@ export default function NewBatchScreen() {
     }
     setMachineError(null);
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    setStep(2);
+    navigateStep(2, 'forward');
   };
 
   const handleStep2Next = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    setStep(3);
+    navigateStep(3, 'forward');
   };
 
   const handleWeightChange = (feedstockId: string, text: string) => {
@@ -161,7 +210,7 @@ export default function NewBatchScreen() {
   const handleStep3Next = () => {
     if (!isStep3Valid) return;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    setStep(4);
+    navigateStep(4, 'forward');
   };
 
   const handleStep4Submit = async () => {
@@ -178,7 +227,7 @@ export default function NewBatchScreen() {
       });
 
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      setStep(5);
+      navigateStep(5, 'forward');
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to create batch';
       toast({
@@ -200,6 +249,9 @@ export default function NewBatchScreen() {
         title="Batch has been started!"
         description="Your compost batch has been initialized. You can now monitor aeration, moisture, and temperature progress through the dashboard."
         buttonText="Done"
+        alignText="left"
+        mascotWidth={332}
+        mascotHeight={259}
         onButtonPress={handleGoToHome}
       />
     );
@@ -223,22 +275,15 @@ export default function NewBatchScreen() {
                 <ChevronLeft size={24} color="#414141" />
               </TouchableOpacity>
 
-              {/* 4-Segment Progress Bar */}
-              <View className="absolute left-0 right-0 flex-row items-center justify-center gap-2">
-                {[1, 2, 3, 4].map((s) => (
-                  <View
-                    key={s}
-                    className={`h-1.5 w-8.5 rounded-full ${
-                      s <= step ? 'bg-primary' : 'bg-[#DCDBD5]'
-                    }`}
-                  />
-                ))}
+              <View className="absolute inset-x-0 items-center justify-center pointer-events-none">
+                <ProgressBar activeStep={step} totalSteps={4} />
               </View>
 
               <View className="w-6" />
             </View>
           )}
 
+          <StepTransition stepKey={step} direction={stepDirection} className="flex-1">
           {/* STEP 1: Select Available Machine */}
           {step === 1 && (
             <View className="flex-1 justify-between" style={{ paddingBottom: stackScrollPadding }}>
@@ -253,7 +298,10 @@ export default function NewBatchScreen() {
                 {/* Dropdown Input */}
                 <TouchableOpacity
                   activeOpacity={0.8}
-                  onPress={() => machineModalRef.current?.present()}
+                  onPress={() => {
+                    void batches.refetch();
+                    machineModalRef.current?.present();
+                  }}
                   className={`h-14.5 rounded-2xl border-[1.5px] px-4 flex-row items-center justify-between bg-card ${
                     machineError ? 'border-destructive' : 'border-border'
                   }`}
@@ -275,7 +323,7 @@ export default function NewBatchScreen() {
 
                 {/* Inline Error Helper */}
                 {machineError && (
-                  <Text className="text-xs font-medium text-destructive mt-1">
+                  <Text className="text-sm font-sans text-destructive mt-1">
                     {machineError}
                   </Text>
                 )}
@@ -335,13 +383,16 @@ export default function NewBatchScreen() {
               <ScrollView
                 showsVerticalScrollIndicator={false}
                 keyboardShouldPersistTaps="handled"
-                contentContainerStyle={{ paddingBottom: stackScrollPadding + 60 }}
+                contentContainerStyle={{ paddingBottom: stackScrollPadding + 96 }}
               >
                 <Text className="text-xl font-bold text-foreground">
                   What are your feedstocks?
                 </Text>
-                <Text className="text-sm font-sans text-foreground mt-1 mb-6">
+                <Text className="text-sm font-sans text-foreground mt-1 mb-2">
                   Select the feedstocks you will put into the machine and their weight.
+                </Text>
+                <Text className="text-xs font-medium text-muted-foreground mb-6">
+                  Total: {totalWeightKg} / {MAX_BATCH_WEIGHT_KG} kg (min {MIN_BATCH_WEIGHT_KG} kg)
                 </Text>
 
                 {isFeedstocksLoading ? (
@@ -398,11 +449,16 @@ export default function NewBatchScreen() {
                 )}
               </ScrollView>
 
-              {/* Pinned Bottom Next Button */}
+              {/* Pinned Bottom Capacity Error & Next Button */}
               <View
-                className="absolute left-0 right-0"
+                className="absolute left-0 right-0 bg-background pt-2"
                 style={{ bottom: insets.bottom + 12 }}
               >
+                {weightError && (
+                  <Text className="text-sm font-sans text-destructive mb-2 text-center">
+                    {weightError}
+                  </Text>
+                )}
                 <TouchableOpacity
                   activeOpacity={0.8}
                   disabled={!isStep3Valid}
@@ -464,6 +520,7 @@ export default function NewBatchScreen() {
               </TouchableOpacity>
             </View>
           )}
+          </StepTransition>
 
           {/* Machine Selection Bottom Sheet Modal */}
           <BottomSheetModal

@@ -12,7 +12,7 @@
 | `signIn(email, password)` | Email/password authentication |
 | `signInWithGoogle()` | Google SSO flow |
 | `signUp(email)`, `verifyEmail(code)` | Start email signup and verify the code |
-| `completeSignUp(...)` | Save names, birthday and barangay metadata, plus password where needed |
+| `completeSignUp(...)` | Save Clerk `firstName`/`lastName` and `unsafeMetadata` (`birthday`, `barangay`, `barangayName`), plus password where needed |
 | `requestPasswordReset(email)` | Request the reset code |
 | `verifyPasswordResetCode(code)`, `resetPassword(...)` | Verify the code and set the new password |
 | `updatePassword(currentPassword, newPassword)` | Change password for a signed-in user |
@@ -24,7 +24,7 @@ Use `isSignedIn` and `isLoaded`; old examples naming `isAuthenticated` and `isLo
 
 Email signup advances through email, OTP, password, name and birthday/barangay screens. Google users missing a birthday return to signup to complete their profile. The route guard currently uses birthday presence as the completion check; see [routing](/guide/routing-navigation#startup-and-guards).
 
-Account displays backend profile data with a Clerk fallback. Edit profile saves through `useUpdateProfile()` to `PATCH /me`; signup completion writes Clerk metadata. Keep those paths distinct when debugging profile synchronization.
+Account displays backend profile data with a Clerk fallback. Edit profile saves through `useUpdateProfile()` to `PATCH /me`; signup completion writes Clerk `firstName`/`lastName` and `unsafeMetadata` (`birthday`, `barangay`, `barangayName`—legacy `fullName` was removed, and `publicMetadata.role` is server-managed and defaults to `'operator'`). Keep those paths distinct when debugging profile synchronization.
 
 The Account screen shows a Google sign-in label instead of Change Password for Google accounts. The password-change screens pass the current password through `lib/password-flow-store.ts`, not route parameters. Preserve that boundary.
 

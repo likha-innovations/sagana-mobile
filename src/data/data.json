@@ -107,7 +107,6 @@
     {
       "id": "b-1",
       "machineId": "1",
-      "userId": "user_1",
       "totalWeight": 62,
       "batchCode": "BATCH-202610-001",
       "startDate": "2026-09-23T10:00:00.000Z",
@@ -147,7 +146,6 @@
     {
       "id": "b-2",
       "machineId": "3",
-      "userId": "user_1",
       "totalWeight": 48,
       "batchCode": "BATCH-202609-002",
       "startDate": "2026-09-12T10:00:00.000Z",

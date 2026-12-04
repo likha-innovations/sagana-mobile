@@ -1,4 +1,5 @@
-import { Modal, View, Text, Pressable } from 'react-native';
+import { Modal, View, Pressable } from 'react-native';
+import { Text } from '@/components/ui/text';
 
 export interface ErrorModalProps {
   visible: boolean;
@@ -37,7 +38,7 @@ export function ErrorModal({
           <Text className="text-base font-bold text-foreground text-center">
             {title}
           </Text>
-          <Text className="text-xs font-sans text-muted-foreground text-center mt-1.5 mb-6 leading-relaxed">
+          <Text className="text-sm font-sans text-muted-foreground text-center mt-1.5 mb-6 leading-relaxed">
             {description}
           </Text>
           <Pressable

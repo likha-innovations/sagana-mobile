@@ -6,11 +6,11 @@ import {
 } from "@/components/dashboard/dashboard-skeletons";
 import {
   View,
-  Text,
   ScrollView,
   Pressable,
   useWindowDimensions,
 } from "react-native";
+import { Text } from "@/components/ui/text";
 import { useRouter, useFocusEffect } from "expo-router";
 import { MapPin, Box } from "lucide-react-native";
 import { useAuthContext } from "@/context/auth-context";
@@ -53,7 +53,7 @@ export default function DashboardScreen() {
     }, [machines.refetch]),
   );
   const user = profileData || authUser;
-  const firstName = user?.fullName?.split(" ")[0] || "Operator";
+  const firstName = user?.firstName || user?.fullName?.split(" ")[0] || "Operator";
   const metrics = dashboard.data;
   const dashboardMachines = (machines.data ?? [])
     .filter((machine) => !machine.removedAt)

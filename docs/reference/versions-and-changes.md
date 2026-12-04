@@ -1,6 +1,6 @@
 # Versions & Repository Changes
 
-Audited on **13 October 2026**, at mobile commit **`38b132d`**. Versions below come from checked-in configuration; no remote release or installed APK was verified.
+Audited on **3 December 2026**, at mobile commit **`3c1b1b3`**. Versions below come from checked-in configuration; no remote release or installed APK was verified.
 
 ## Current versions
 
@@ -23,6 +23,15 @@ Commit links identify the source changes, not release tags.
 
 | Commit | Change collaborators need to know |
 | --- | --- |
+| [`2f15168`](https://github.com/likha-innovations/sagana-mobile/commit/2f15168) | Dropped legacy `fullName` writes from Clerk `unsafeMetadata` in `AuthProvider`. |
+| [`6201d7f`](https://github.com/likha-innovations/sagana-mobile/commit/6201d7f), [`e5c16d9`](https://github.com/likha-innovations/sagana-mobile/commit/e5c16d9) | Added `firstName` and `lastName` to `userSchema` / `AuthProvider`; updated `edit-profile.tsx` (`splitName`) and dashboard greeting to read them directly. |
+| [`4faf9a8`](https://github.com/likha-innovations/sagana-mobile/commit/4faf9a8) | Removed `userId` from `compostBatchSchema`, `NotificationItem`, and `data.json` fixtures to match backend schema. |
+| [`3dfef2f`](https://github.com/likha-innovations/sagana-mobile/commit/3dfef2f) | Added directional `StepTransition` animations across auth, batch, and machine-registration wizards. |
+| [`6b390bd`](https://github.com/likha-innovations/sagana-mobile/commit/6b390bd) | Fixed OTP resend handling, enforced 40–70 kg feedstock cap on new batches, and hardened machine sorting. |
+| [`d9340cb`](https://github.com/likha/sagana-mobile/commit/d9340cb) | Added `wifi-connecting-modal.tsx`, nested `latestReadings.details` sensor placement, and updated batch IDs. |
+| [`75e69b6`](https://github.com/likha-innovations/sagana-mobile/commit/75e69b6), [`9989e1c`](https://github.com/likha-innovations/sagana-mobile/commit/9989e1c) | Added Wi-Fi QR scanner flow, Connection Failed modal, and active-batch remove guard in machine settings. |
+| [`64e1cf6`](https://github.com/likha-innovations/sagana-mobile/commit/64e1cf6), [`9e03e9e`](https://github.com/likha-innovations/sagana-mobile/commit/9e03e9e) | Tapping a sensor tile scrolls to sensors in machine details; added "Turn off Bluetooth" prompt after registration. |
+| [`7bc7a5b`](https://github.com/likha-innovations/sagana-mobile/commit/7bc7a5b), [`ae9ea86`](https://github.com/likha-innovations/sagana-mobile/commit/ae9ea86), [`3036118`](https://github.com/likha-innovations/sagana-mobile/commit/3036118) | Added BLE auto-scan on Bluetooth enable, 10s connect timeout, GATT cleanup on failure, and auto-return on BLE drop. |
 | [`68a8511`](https://github.com/likha-innovations/sagana-mobile/commit/68a8511) | Hoisted detail screens (`machines/[id].tsx`, `history/[batchId].tsx`, and child routes) out of `(tabs)` into the `(app)` root stack, flattened tab roots (`machines.tsx`, `history.tsx`), removed unsupported `popToTopOnBlur: true`, and added safe fallback back navigation (`#66`). |
 | [`c974854`](https://github.com/likha-innovations/sagana-mobile/commit/c974854) | Standardized 264x264 Lottie success screens with fallback mascot graphic across Sign-Up, Forgot Password, Change Password, and Batch Creation (`#67`). |
 | [`48d7829`](https://github.com/likha-innovations/sagana-mobile/commit/48d7829) | Implemented Aeration Settings screen with custom cycle modal and Linear Actuator manual collection flow with middle-door safety interlock (`#65`). |

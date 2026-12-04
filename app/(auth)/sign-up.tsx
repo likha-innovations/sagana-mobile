@@ -1,7 +1,6 @@
 import { useState, useRef, useEffect, useCallback, type RefObject } from 'react';
 import {
   View,
-  Text,
   ScrollView,
   KeyboardAvoidingView,
   Platform,
@@ -16,6 +15,7 @@ import {
   type NativeSyntheticEvent,
   type TextInputKeyPressEventData,
 } from 'react-native';
+import { Text } from '@/components/ui/text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -33,6 +33,8 @@ import { GoogleIcon } from '@/components/icons';
 import { ErrorModal } from '@/components/ui/error-modal';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { SuccessScreen } from '@/components/ui/success-screen';
+import { ProgressBar } from '@/components/ui/progress-bar';
+import { StepTransition, type StepDirection } from '@/components/ui/step-transition';
 import {
   PolicyBottomSheet,
   BirthdayBottomSheet,
@@ -44,7 +46,7 @@ import { barangayApi } from '@/api/barangays.api';
 import { userApi } from '@/api/user.api';
 import { createLogger } from '@/lib/logger';
 import { cn } from '@/lib/utils';
-import { changeOtpCode } from '@/lib/otp-input';
+import { changeOtpCode, formatOtpResendError } from '@/lib/otp-input';
 
 const logger = createLogger('SignUpScreen');
 
@@ -148,7 +150,7 @@ function FloatingInputField({
               'text-sm select-none',
               hasError
                 ? 'text-destructive font-medium'
-                : 'text-muted-foreground'
+                : 'text-muted-foreground font-sans'
             )}
           >
             {label}
@@ -304,6 +306,13 @@ function OtpInputGroup({ code, onChangeCode, hasError = false }: OtpInputGroupPr
 
 type SignUpStep = 'email' | 'otp' | 'password' | 'name' | 'success';
 
+const SIGN_UP_STEP_INDEX: Record<Exclude<SignUpStep, 'success'>, number> = {
+  email: 1,
+  otp: 2,
+  password: 3,
+  name: 4,
+};
+
 export default function SignUpScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
@@ -312,6 +321,7 @@ export default function SignUpScreen() {
   const isCompact = screenHeight < 720;
   const {
     signUp,
+    resendSignUpCode,
     verifyEmail,
     completeSignUp,
     signInWithGoogle,
@@ -325,6 +335,12 @@ export default function SignUpScreen() {
   } = useAuthContext();
 
   const [step, setStep] = useState<SignUpStep>('email');
+  const [stepDirection, setStepDirection] = useState<StepDirection>('forward');
+
+  const navigateStep = useCallback((next: SignUpStep, direction: StepDirection) => {
+    setStepDirection(direction);
+    setStep(next);
+  }, []);
 
   // Step 1: Email Form State
   const [email, setEmail] = useState('');
@@ -338,6 +354,8 @@ export default function SignUpScreen() {
   const [otpError, setOtpError] = useState(false);
   const [otpErrorMessage, setOtpErrorMessage] = useState<string | null>(null);
   const [resendCooldown, setResendCooldown] = useState(59);
+  const [resending, setResending] = useState(false);
+  const resendingRef = useRef(false);
 
   // Step 3: Password State
   const [password, setPassword] = useState('');
@@ -444,16 +462,16 @@ export default function SignUpScreen() {
       if (isSignedIn) {
         confirmExit();
       } else {
-        setStep('password');
+        navigateStep('password', 'back');
       }
     } else if (step === 'password') {
-      setStep('otp');
+      navigateStep('otp', 'back');
     } else if (step === 'otp') {
-      setStep('email');
+      navigateStep('email', 'back');
     } else {
       confirmExit();
     }
-  }, [step, isSignedIn, confirmExit, router]);
+  }, [step, isSignedIn, confirmExit, navigateStep, router]);
 
   useFocusEffect(useCallback(() => {
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => { void handleBack(); return true; });
@@ -488,7 +506,7 @@ export default function SignUpScreen() {
         await signUp(trimmed);
       }
       setResendCooldown(59);
-      setStep('otp');
+      navigateStep('otp', 'forward');
     } catch (err: any) {
       const msg = err?.message || '';
       if (msg.includes('taken') || msg.includes('already exists') || err?.status === 422) {
@@ -520,7 +538,7 @@ export default function SignUpScreen() {
       if (isLoaded) {
         await verifyEmail(trimmedCode);
       }
-      setStep('password');
+      navigateStep('password', 'forward');
     } catch {
       setOtpError(true);
       setOtpErrorMessage('Incorrect one time code');
@@ -531,17 +549,33 @@ export default function SignUpScreen() {
   };
 
   const handleResendOtp = async () => {
-    if (resendCooldown > 0) return;
+    if (resendCooldown > 0 || resendingRef.current) return;
+    const trimmed = email.trim();
+    if (!trimmed) {
+      setOtpError(true);
+      setOtpErrorMessage('Please enter your email address first.');
+      return;
+    }
+    if (!isLoaded) {
+      setOtpError(true);
+      setOtpErrorMessage('Verification service is still loading. Please try again.');
+      return;
+    }
+    resendingRef.current = true;
+    setResending(true);
+    setOtpError(false);
+    setOtpErrorMessage(null);
     try {
-      if (isLoaded && email.trim()) {
-        await signUp(email.trim());
-      }
+      await resendSignUpCode(trimmed);
       setResendCooldown(59);
       setOtpCode('');
-      setOtpError(false);
-      setOtpErrorMessage(null);
-    } catch {
-      setGeneralErrorModal(true);
+    } catch (err: unknown) {
+      setOtpError(true);
+      setOtpErrorMessage(formatOtpResendError(err));
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+    } finally {
+      resendingRef.current = false;
+      setResending(false);
     }
   };
 
@@ -582,7 +616,7 @@ export default function SignUpScreen() {
     setConfirmPasswordError(false);
     setPasswordErrorMessage(null);
     Keyboard.dismiss();
-    setStep('name');
+    navigateStep('name', 'forward');
   };
 
   const handleBirthdayChange = (text: string) => {
@@ -695,7 +729,7 @@ export default function SignUpScreen() {
         if (completed) {
           await queryClient.invalidateQueries({ queryKey: ['signup-profile'] });
           setSignupBarangay(null);
-          setStep('success');
+          navigateStep('success', 'forward');
         }
       } else {
         router.replace('/(auth)/sign-in');
@@ -724,7 +758,7 @@ export default function SignUpScreen() {
       if (result.isNewUserOrIncomplete) {
         if (result.firstName) setFirstName(result.firstName);
         if (result.lastName) setLastName(result.lastName);
-        setStep('name');
+        navigateStep('name', 'forward');
       }
     } catch (err: any) {
       logger.error('Google Sign-Up failed', err);
@@ -744,6 +778,11 @@ export default function SignUpScreen() {
         title={`Welcome, ${operatorName}!`}
         description="You will now be able to use this app to manage your SAGANA AIVSP Machines!"
         buttonText="Take me to the homepage"
+        alignText="center"
+        mascotWidth={299}
+        mascotHeight={299}
+        lottieSource={require('@/assets/icons/mascot/onboarding/sagana_hardhat_mascot_blink.lottie')}
+        fallbackImageSource={require('@/assets/icons/mascot/sagana_welcome.png')}
         onButtonPress={() => {
           router.replace('/(app)/(tabs)');
         }}
@@ -786,9 +825,14 @@ export default function SignUpScreen() {
                   <ChevronLeft size={24} color="#414141" />
                 </Pressable>
 
+                <View className="absolute inset-x-0 items-center justify-center pointer-events-none">
+                  <ProgressBar activeStep={SIGN_UP_STEP_INDEX[step]} totalSteps={4} />
+                </View>
+
                 <View className="w-10" />
               </View>
 
+              <StepTransition stepKey={step} direction={stepDirection} className="w-full">
               {/* --- SCREEN 1: Create your account (Email) --- */}
               {step === 'email' && (
                 <View className="w-full">
@@ -817,7 +861,7 @@ export default function SignUpScreen() {
                       />
 
                       {emailErrorMessage && (
-                        <Text className="text-xs font-sans text-destructive mt-1.5 ml-1">
+                        <Text className="text-sm font-sans text-destructive mt-1.5 ml-1">
                           {emailErrorMessage}
                         </Text>
                       )}
@@ -902,7 +946,7 @@ export default function SignUpScreen() {
                     />
 
                     {otpErrorMessage && (
-                      <Text className="text-xs font-sans text-destructive mt-2.5 ml-1 text-left">
+                      <Text className="text-sm font-sans text-destructive mt-2.5 ml-1 text-left">
                         {otpErrorMessage}
                       </Text>
                     )}
@@ -912,7 +956,7 @@ export default function SignUpScreen() {
                   <View className="w-full items-start mt-2">
                     <Pressable
                       onPress={handleResendOtp}
-                      disabled={resendCooldown > 0}
+                      disabled={resendCooldown > 0 || resending || loading}
                       className="py-1"
                     >
                       <Text className="text-sm font-medium text-foreground">
@@ -920,12 +964,14 @@ export default function SignUpScreen() {
                         <Text
                           className={cn(
                             'font-semibold',
-                            resendCooldown > 0 ? 'text-[#96958F]' : 'text-primary'
+                            resendCooldown > 0 || resending ? 'text-[#96958F]' : 'text-primary'
                           )}
                         >
-                          {resendCooldown > 0
-                            ? `Resend after 00:${resendCooldown.toString().padStart(2, '0')}`
-                            : 'Resend'}
+                          {resending
+                            ? 'Resending...'
+                            : resendCooldown > 0
+                              ? `Resend after 00:${resendCooldown.toString().padStart(2, '0')}`
+                              : 'Resend'}
                         </Text>
                       </Text>
                     </Pressable>
@@ -1035,7 +1081,7 @@ export default function SignUpScreen() {
                     />
 
                     {nameErrorMessage && (
-                      <Text className="text-xs font-sans text-destructive mt-0.5 ml-1 text-left">
+                      <Text className="text-sm font-sans text-destructive mt-0.5 ml-1 text-left">
                         {nameErrorMessage}
                       </Text>
                     )}
@@ -1063,7 +1109,7 @@ export default function SignUpScreen() {
                     </Pressable>
 
                     {birthdayErrorMessage && (
-                      <Text className="text-xs font-sans text-destructive mt-0.5 ml-1 text-left">
+                      <Text className="text-sm font-sans text-destructive mt-0.5 ml-1 text-left">
                         {birthdayErrorMessage}
                       </Text>
                     )}
@@ -1077,7 +1123,7 @@ export default function SignUpScreen() {
                         hasError={barangayError}
                       />
                       {barangayErrorMessage && (
-                        <Text className="text-xs font-sans text-destructive mt-1.5 ml-1 text-left">
+                        <Text className="text-sm font-sans text-destructive mt-1.5 ml-1 text-left">
                           {barangayErrorMessage}
                         </Text>
                       )}
@@ -1085,6 +1131,7 @@ export default function SignUpScreen() {
                   </View>
                 </View>
               )}
+              </StepTransition>
             </View>
 
             {/* Bottom Actions Container (Pinned at the bottom) */}

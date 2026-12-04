@@ -9,7 +9,7 @@ export function cn(...inputs: ClassValue[]) {
 export function formatTimeAgo(isoString?: string | null): string {
   if (!isoString) return '--';
   const mins = Math.max(0, Math.floor((Date.now() - new Date(isoString).getTime()) / 60000));
-  if (mins === 0) return 'just now';
+  if (mins === 0) return 'Just now';
   if (mins < 60) return `${mins}m ago`;
   const hours = Math.floor(mins / 60);
   if (hours < 24) return `${hours}h ago`;

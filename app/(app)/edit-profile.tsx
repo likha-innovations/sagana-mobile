@@ -1,7 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import {
   View,
-  Text,
   ScrollView,
   KeyboardAvoidingView,
   Platform,
@@ -9,6 +8,7 @@ import {
   TouchableWithoutFeedback,
   TouchableOpacity,
 } from 'react-native';
+import { Text } from '@/components/ui/text';
 import { useRouter } from 'expo-router';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -39,6 +39,24 @@ function formatDisplayBirthday(raw?: string | null): string {
   return trimmed;
 }
 
+function splitName(source?: {
+  firstName?: string | null;
+  lastName?: string | null;
+  fullName?: string | null;
+} | null) {
+  if (source?.firstName != null || source?.lastName != null) {
+    return {
+      firstName: source.firstName ?? '',
+      lastName: source.lastName ?? '',
+    };
+  }
+  const p = (source?.fullName || '').trim().split(/\s+/).filter(Boolean);
+  return {
+    firstName: p[0] ?? '',
+    lastName: p.slice(1).join(' '),
+  };
+}
+
 export default function EditProfileScreen() {
   const { insets, stackScrollPadding } = useDynamicLayout();
   const router = useRouter();
@@ -50,9 +68,9 @@ export default function EditProfileScreen() {
   const [isBackModalVisible, setIsBackModalVisible] = useState(false);
   const { showToast } = useToast();
 
-  const parts = (profile?.fullName || '').split(' ');
-  const initialFirstName = parts.length > 0 ? parts[0] : '';
-  const initialLastName = parts.length > 1 ? parts.slice(1).join(' ') : '';
+  const initialName = splitName(profile);
+  const initialFirstName = initialName.firstName;
+  const initialLastName = initialName.lastName;
 
   const barangayName =
     typeof profile?.barangay === 'object' && profile.barangay?.name
@@ -79,10 +97,10 @@ export default function EditProfileScreen() {
 
   useEffect(() => {
     if (profile) {
-      const p = (profile.fullName || '').split(' ');
+      const nextName = splitName(profile);
       reset({
-        firstName: p.length > 0 ? p[0] : '',
-        lastName: p.length > 1 ? p.slice(1).join(' ') : '',
+        firstName: nextName.firstName,
+        lastName: nextName.lastName,
         birthday: formatDisplayBirthday(profile.birthday),
       });
     }

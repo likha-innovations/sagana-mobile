@@ -1,7 +1,6 @@
 import { useState, useRef, useEffect, type RefObject } from 'react';
 import {
   View,
-  Text,
   Image,
   ScrollView,
   KeyboardAvoidingView,
@@ -13,6 +12,7 @@ import {
   ActivityIndicator,
   type TextInputProps,
 } from 'react-native';
+import { Text } from '@/components/ui/text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
@@ -113,7 +113,7 @@ function AuthInputField({
               'text-sm select-none',
               hasError
                 ? 'text-destructive font-medium'
-                : 'text-muted-foreground'
+                : 'text-muted-foreground font-sans'
             )}
           >
             {label}
@@ -374,7 +374,7 @@ export default function SignInScreen() {
 
                 {/* Validation Error Message */}
                 {errorMessage && (
-                  <Text className="text-xs font-medium text-destructive mt-2 ml-1">
+                  <Text className="text-sm font-sans text-destructive mt-2 ml-1">
                     {errorMessage}
                   </Text>
                 )}

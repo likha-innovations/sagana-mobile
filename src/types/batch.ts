@@ -34,7 +34,6 @@ export type BatchFeedstock = z.infer<typeof batchFeedstockSchema>;
 export const compostBatchSchema = z.object({
   id: z.string(),
   machineId: z.string(),
-  userId: z.string().optional(),
   batchCode: z.string().optional(),
   status: z
     .enum(["active", "completed", "failed", "cancelled"])
@@ -72,18 +71,38 @@ export const finishBatchInputSchema = z.object({
 export type FinishBatchInput = z.infer<typeof finishBatchInputSchema>;
 
 // Form validation schemas for batch creation wizard
+export const MIN_BATCH_WEIGHT_KG = 40;
+export const MAX_BATCH_WEIGHT_KG = 70;
+
 export const createBatchItemInputSchema = z.object({
   id: z.string(),
   weight: z.number().positive("Weight must be greater than 0"),
 });
 export type CreateBatchItemInput = z.infer<typeof createBatchItemInputSchema>;
 
-export const createBatchInputSchema = z.object({
-  machineId: z.string().min(1, "Please select a machine"),
-  feedstocks: z
-    .array(createBatchItemInputSchema)
-    .min(1, "Please select at least one feedstock"),
-});
+export const createBatchInputSchema = z
+  .object({
+    machineId: z.string().min(1, "Please select a machine"),
+    feedstocks: z
+      .array(createBatchItemInputSchema)
+      .min(1, "Please select at least one feedstock"),
+  })
+  .superRefine((data, ctx) => {
+    const totalWeight = data.feedstocks.reduce((sum, item) => sum + item.weight, 0);
+    if (totalWeight < MIN_BATCH_WEIGHT_KG) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["feedstocks"],
+        message: `Minimum total feedstock weight is ${MIN_BATCH_WEIGHT_KG} kg`,
+      });
+    } else if (totalWeight > MAX_BATCH_WEIGHT_KG) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["feedstocks"],
+        message: `Maximum capacity reached (${MAX_BATCH_WEIGHT_KG} kg max)`,
+      });
+    }
+  });
 export type CreateBatchInput = z.infer<typeof createBatchInputSchema>;
 
 export const dashboardMetricsSchema = z.object({

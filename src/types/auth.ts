@@ -6,6 +6,8 @@ import { z } from 'zod';
  */
 export const userSchema = z.object({
   id: z.string(), // Clerk User ID (user_2bX...)
+  firstName: z.string().nullable().optional(),
+  lastName: z.string().nullable().optional(),
   fullName: z.string().nullable(),
   email: z.string().email('Invalid email address'),
   contactNumber: z.string().nullable().optional(),

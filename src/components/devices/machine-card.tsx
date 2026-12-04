@@ -191,7 +191,8 @@ export function MachineCard({
           <Text
             numberOfLines={1}
             adjustsFontSizeToFit
-            className="text-xs font-bold text-center"
+            minimumFontScale={0.8}
+            className="text-sm font-bold text-center"
             style={{ color: co2Color }}
           >
             {co2}
@@ -206,7 +207,7 @@ export function MachineCard({
       </View>
 
       {isOffline && (
-        <Text className="mb-3 text-xs font-medium text-destructive text-center">
+        <Text className="mb-3 text-sm font-sans text-destructive text-center">
           Offline, readings may be outdated!
         </Text>
       )}
@@ -215,18 +216,19 @@ export function MachineCard({
       <View className="flex-row flex-wrap items-center justify-between gap-3 pt-1">
         <View className="flex-row items-center gap-2">
           <CompostIcon size={18} color={phaseIconColor} />
-          <Text className={`text-xs font-bold ${phaseColorClass}`}>
+          <Text className={`text-sm font-sans ${phaseColorClass}`}>
             {phaseText}
           </Text>
         </View>
 
-        <View className="flex-row items-center gap-1.5">
+        <View className="flex-row items-center gap-1.5 shrink-0">
           <History
             size={14}
             color={isOffline ? colors.red[500] : colors.gray.textIcon}
           />
           <Text
-            className={`text-xs font-medium ${isOffline ? "text-destructive" : "text-muted-foreground"}`}
+            numberOfLines={1}
+            className={`text-sm font-sans ${isOffline ? "text-destructive" : "text-muted-foreground"}`}
           >
             {timeAgo}
           </Text>

@@ -114,7 +114,7 @@ export function FloatingInput({
                 'text-sm select-none',
                 isInvalid
                   ? 'text-destructive font-medium'
-                  : 'text-muted-foreground',
+                  : 'text-muted-foreground font-sans',
               )}
             >
               {label}
@@ -184,7 +184,7 @@ export function FloatingInput({
       </Pressable>
 
       {error ? (
-        <Text className="text-xs font-medium text-destructive mt-1 ml-1">
+        <Text className="text-sm font-sans text-destructive mt-1 ml-1">
           {error}
         </Text>
       ) : null}

@@ -1,7 +1,6 @@
 import { useState, useRef, useEffect, type RefObject } from 'react';
 import {
   View,
-  Text,
   ScrollView,
   KeyboardAvoidingView,
   Platform,
@@ -13,6 +12,7 @@ import {
   Image,
   type TextInputProps,
 } from 'react-native';
+import { Text } from '@/components/ui/text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import * as Haptics from 'expo-haptics';
@@ -23,11 +23,15 @@ import Animated, {
   interpolate,
   Easing,
 } from 'react-native-reanimated';
-import { ChevronLeft, Eye, EyeOff, CircleAlert } from 'lucide-react-native';
+import { ChevronLeft } from 'lucide-react-native';
+import LottieView from 'lottie-react-native';
 import { useAuthContext } from '@/context/auth-context';
 import { cn } from '@/lib/utils';
+import { formatOtpResendError } from '@/lib/otp-input';
 
-import { ProgressBar, FloatingInputField, OtpInputGroup, PasswordRequirements, ResendTimer } from '@/components/auth';
+import { FloatingInputField, OtpInputGroup, PasswordRequirements } from '@/components/auth';
+import { ProgressBar } from '@/components/ui/progress-bar';
+import { StepTransition, type StepDirection } from '@/components/ui/step-transition';
 import { SuccessScreen } from '@/components/ui/success-screen';
 
 type FlowStep = 'email' | 'otp' | 'password' | 'success' | 'no_email_access';
@@ -39,6 +43,12 @@ export default function ForgotPasswordScreen() {
   const { requestPasswordReset, verifyPasswordResetCode, resetPassword, isLoaded } = useAuthContext();
 
   const [step, setStep] = useState<FlowStep>(params.step || 'email');
+  const [stepDirection, setStepDirection] = useState<StepDirection>('forward');
+
+  const navigateStep = (next: FlowStep, direction: StepDirection) => {
+    setStepDirection(direction);
+    setStep(next);
+  };
 
   // Step 1: Email Form State
   const [email, setEmail] = useState(params.email || '');
@@ -50,6 +60,8 @@ export default function ForgotPasswordScreen() {
   const [otpError, setOtpError] = useState(false);
   const [otpErrorMessage, setOtpErrorMessage] = useState<string | null>(null);
   const [resendCooldown, setResendCooldown] = useState(params.step === 'otp' ? 60 : 0);
+  const [resending, setResending] = useState(false);
+  const resendingRef = useRef(false);
 
   // Step 3: Password State
   const [newPassword, setNewPassword] = useState('');
@@ -60,6 +72,7 @@ export default function ForgotPasswordScreen() {
   const [failedRequirements, setFailedRequirements] = useState<string[]>([]);
 
   const [loading, setLoading] = useState(false);
+  const [sadLottieError, setSadLottieError] = useState(false);
 
   const emailInputRef = useRef<TextInput>(null);
   const newPasswordRef = useRef<TextInput>(null);
@@ -78,15 +91,15 @@ export default function ForgotPasswordScreen() {
     if (step === 'email') {
       router.back();
     } else if (step === 'no_email_access') {
-      setStep('email');
+      navigateStep('email', 'back');
     } else if (step === 'otp') {
       if (params.step === 'otp') {
         router.replace('/(auth)/sign-in');
       } else {
-        setStep('email');
+        navigateStep('email', 'back');
       }
     } else if (step === 'password') {
-      setStep('otp');
+      navigateStep('otp', 'back');
     } else if (step === 'success') {
       router.replace('/(auth)/sign-in');
     }
@@ -120,7 +133,7 @@ export default function ForgotPasswordScreen() {
         await requestPasswordReset(trimmed);
       }
       setResendCooldown(60);
-      setStep('otp');
+      navigateStep('otp', 'forward');
     } catch {
       setEmailError(true);
       setEmailErrorMessage('Unable to find account with this email address');
@@ -132,18 +145,34 @@ export default function ForgotPasswordScreen() {
 
   // --- Step 2: Resend OTP ---
   const handleResendOtp = async () => {
-    if (resendCooldown > 0 || !email.trim()) return;
-
-    try {
-      if (isLoaded) {
-        await requestPasswordReset(email.trim());
-      }
-      setResendCooldown(60);
-      setOtpError(false);
-      setOtpErrorMessage(null);
-    } catch {
+    if (resendCooldown > 0 || resendingRef.current) return;
+    const trimmed = email.trim();
+    if (!trimmed) {
       setOtpError(true);
-      setOtpErrorMessage('Unable to resend OTP. Please try again.');
+      setOtpErrorMessage('Please enter your email address first.');
+      return;
+    }
+    if (!isLoaded) {
+      setOtpError(true);
+      setOtpErrorMessage('Verification service is still loading. Please try again.');
+      return;
+    }
+
+    resendingRef.current = true;
+    setResending(true);
+    setOtpError(false);
+    setOtpErrorMessage(null);
+    try {
+      await requestPasswordReset(trimmed);
+      setResendCooldown(60);
+      setOtpCode('');
+    } catch (err: unknown) {
+      setOtpError(true);
+      setOtpErrorMessage(formatOtpResendError(err));
+      if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+    } finally {
+      resendingRef.current = false;
+      setResending(false);
     }
   };
 
@@ -171,7 +200,7 @@ export default function ForgotPasswordScreen() {
       if (isLoaded) {
         await verifyPasswordResetCode(trimmedCode);
       }
-      setStep('password');
+      navigateStep('password', 'forward');
     } catch (err: unknown) {
       setOtpError(true);
       const clerkErr = err as { errors?: Array<{ longMessage?: string; message?: string }>; message?: string };
@@ -238,7 +267,7 @@ export default function ForgotPasswordScreen() {
       if (isLoaded) {
         await resetPassword(newPassword, otpCode.trim());
       }
-      setStep('success');
+      navigateStep('success', 'forward');
     } catch (err: unknown) {
       setConfirmPasswordError(true);
       setNewPasswordError(true);
@@ -261,6 +290,11 @@ export default function ForgotPasswordScreen() {
         title="You are all set!"
         description="You can now login to your account using your new password."
         buttonText="Done"
+        alignText="left"
+        mascotWidth={264}
+        mascotHeight={264}
+        lottieSource={require('@/assets/icons/mascot/onboarding/sagana_celebrate.lottie')}
+        fallbackImageSource={require('@/assets/icons/mascot/sagana_celebrate.png')}
         onButtonPress={() => {
           router.replace('/(auth)/sign-in');
         }}
@@ -314,6 +348,7 @@ export default function ForgotPasswordScreen() {
                 <View className="w-7.5" />
               </View>
 
+              <StepTransition stepKey={step} direction={stepDirection} className="w-full">
               {/* --- SCREEN 1: Enter Email Content --- */}
               {step === 'email' && (
                 <View className="w-full">
@@ -354,8 +389,26 @@ export default function ForgotPasswordScreen() {
               {/* --- SCREEN: No Email Access Content --- */}
               {step === 'no_email_access' && (
                 <View className="w-full">
-                  <View className="w-full h-45.5 bg-[#E2E1DC] rounded-xl mb-8 items-center justify-center">
-                    <CircleAlert size={48} color="#718619" />
+                  <View className="w-50 h-50 self-center items-center justify-center mb-8">
+                    {!sadLottieError ? (
+                      <LottieView
+                        source={require('@/assets/icons/mascot/onboarding/sagana_sad.lottie')}
+                        autoPlay
+                        loop
+                        cacheComposition
+                        renderMode="HARDWARE"
+                        hardwareAccelerationAndroid
+                        style={{ width: 200, height: 200 }}
+                        onAnimationFailure={() => setSadLottieError(true)}
+                      />
+                    ) : (
+                      <Image
+                        source={require('@/assets/icons/mascot/sagana_confused.png')}
+                        style={{ width: 180, height: 180 }}
+                        resizeMode="contain"
+                        accessibilityLabel="Sad mascot illustration"
+                      />
+                    )}
                   </View>
 
                   <View className="w-full gap-2.5">
@@ -404,7 +457,7 @@ export default function ForgotPasswordScreen() {
                   <View className="w-full items-start mt-2">
                     <Pressable
                       onPress={handleResendOtp}
-                      disabled={resendCooldown > 0}
+                      disabled={resendCooldown > 0 || resending || loading}
                       className="py-1"
                     >
                       <Text className="text-sm font-medium text-foreground">
@@ -412,12 +465,14 @@ export default function ForgotPasswordScreen() {
                         <Text
                           className={cn(
                             'font-semibold',
-                            resendCooldown > 0 ? 'text-[#96958F]' : 'text-primary'
+                            resendCooldown > 0 || resending ? 'text-[#96958F]' : 'text-primary'
                           )}
                         >
-                          {resendCooldown > 0
-                            ? `Resend after 00:${resendCooldown.toString().padStart(2, '0')}`
-                            : 'Resend'}
+                          {resending
+                            ? 'Resending...'
+                            : resendCooldown > 0
+                              ? `Resend after 00:${resendCooldown.toString().padStart(2, '0')}`
+                              : 'Resend'}
                         </Text>
                       </Text>
                     </Pressable>
@@ -485,6 +540,7 @@ export default function ForgotPasswordScreen() {
                   </View>
                 </View>
               )}
+              </StepTransition>
             </View>
 
             {/* Bottom Actions Container (Pinned at the bottom) */}
@@ -507,7 +563,7 @@ export default function ForgotPasswordScreen() {
                   </Pressable>
 
                   <Pressable
-                    onPress={() => setStep('no_email_access')}
+                    onPress={() => navigateStep('no_email_access', 'forward')}
                     className="w-full h-11.25 rounded-full border-[1.5px] border-primary bg-transparent items-center justify-center active:opacity-80"
                     accessibilityRole="button"
                   >

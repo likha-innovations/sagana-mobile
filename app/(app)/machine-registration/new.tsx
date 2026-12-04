@@ -23,6 +23,8 @@ import { createLogger } from '@/lib/logger';
 import { useAuthContext } from '@/context/auth-context';
 import { Button } from '@/components/ui/button';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
+import { ProgressBar } from '@/components/ui/progress-bar';
+import { StepTransition, type StepDirection } from '@/components/ui/step-transition';
 import { SuccessScreen } from '@/components/ui/success-screen';
 import { Text } from '@/components/ui/text';
 import { bleManager } from '@/lib/bluetooth';
@@ -33,7 +35,6 @@ import {
   ConnectStep,
   WifiCredentialsStep,
   NameMachineStep,
-  SuccessStep
 } from '@/components/devices/registration-steps';
 
 const logger = createLogger('AddMachineScreen');
@@ -43,6 +44,12 @@ export default function AddMachineScreen() {
   const { user } = useAuthContext();
   const { insets, stackScrollPadding } = useDynamicLayout();
   const [step, setStep] = useState(1);
+  const [stepDirection, setStepDirection] = useState<StepDirection>('forward');
+
+  const navigateStep = (next: number, direction: StepDirection) => {
+    setStepDirection(direction);
+    setStep(next);
+  };
   const [isWriting, setIsWriting] = useState(false);
   const [confirmedMac, setConfirmedMac] = useState<string | null>(null);
   const [registeredMachineId, setRegisteredMachineId] = useState<string | null>(null);
@@ -249,7 +256,7 @@ export default function AddMachineScreen() {
       return;
     }
 
-    setStep((prev) => prev + 1);
+    navigateStep(step + 1, 'forward');
   };
 
   const handleBack = () => {
@@ -263,15 +270,15 @@ export default function AddMachineScreen() {
     if (step > 1) {
       if (step === 4) {
         clearProvisioningError();
-        setStep(2);
+        navigateStep(2, 'back');
         return;
       }
       if (step === 2 || step === 3) {
         reset();
-        setStep(1);
+        navigateStep(1, 'back');
         return;
       }
-      setStep((prev) => prev - 1);
+      navigateStep(step - 1, 'back');
     } else {
       reset();
       router.back();
@@ -291,25 +298,7 @@ export default function AddMachineScreen() {
     return () => sub.remove();
   }, [step]);
 
-  const getProgressDots = () => {
-    if (step === 6) return null;
-    let activeDot = 0;
-    if (step === 2 || step === 3) activeDot = 1;
-    if (step === 4) activeDot = 2;
-    if (step === 5) activeDot = 3;
-
-    return (
-      <View className={`flex-row items-center justify-center flex-1 space-x-2 ${step === 5 ? '' : 'mr-8'}`}>
-        {[0, 1, 2, 3].map((i) => (
-          <View
-            key={i}
-            className={`h-1.5 w-8 rounded-full ${i === activeDot ? 'bg-primary' : 'bg-neutral-200'}`}
-            style={i > 0 ? { marginLeft: 8 } : {}}
-          />
-        ))}
-      </View>
-    );
-  };
+  const progressStep = step === 1 ? 1 : step === 2 || step === 3 ? 2 : step === 4 ? 3 : 4;
 
   const nextButtonLabel = () => {
     if (step === 4) return isConnectingWifi ? 'Connecting device to WiFi...' : 'Next';
@@ -360,13 +349,16 @@ export default function AddMachineScreen() {
         title="Your machine has been registered!"
         description="You can now start a compost batch using your newly registered device."
         buttonText="Done"
+        alignText="left"
+        mascotWidth={332}
+        mascotHeight={259}
         onButtonPress={handleFinishFlow}
         footerSlot={
           isBluetoothOn ? (
             <View className="mb-4 items-center">
               <View className="flex-row items-start gap-2 mb-2.5 px-2">
                 <Info size={16} color="#AFAEA7" style={{ marginTop: 1, flexShrink: 0 }} />
-                <Text className="text-xs text-muted-foreground flex-1 leading-relaxed">
+                <Text className="text-xs font-sans text-muted-foreground flex-1 leading-relaxed">
                   Bluetooth is no longer needed since your machine is now registered.
                 </Text>
               </View>
@@ -395,17 +387,24 @@ export default function AddMachineScreen() {
       <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
         <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
           {step < 6 && (
-            <View className="flex-row items-center px-4 py-4 border-b border-transparent">
-              {step !== 5 && (
+            <View className="flex-row items-center justify-between px-4 h-11 relative my-2">
+              {step !== 5 ? (
                 <Pressable
                   onPress={handleBack}
                   disabled={isConnectingWifi || isWriting}
-                  className="p-2 -ml-2 rounded-full active:bg-muted disabled:opacity-30"
+                  className="w-11 h-11 items-center justify-center -ml-2 rounded-full active:bg-muted disabled:opacity-30"
+                  accessibilityRole="button"
+                  accessibilityLabel="Go back"
                 >
                   <ChevronLeft size={24} color="#414141" />
                 </Pressable>
+              ) : (
+                <View className="w-11" />
               )}
-              {getProgressDots()}
+              <View className="absolute inset-x-0 items-center justify-center pointer-events-none">
+                <ProgressBar activeStep={progressStep} totalSteps={4} />
+              </View>
+              <View className="w-11" />
             </View>
           )}
 
@@ -415,6 +414,7 @@ export default function AddMachineScreen() {
             contentContainerStyle={{ flexGrow: 1, paddingBottom: stackScrollPadding }}
             className="px-6"
           >
+            <StepTransition stepKey={step} direction={stepDirection} className="flex-1">
             {step === 1 && <TurnOnStep />}
 
             {(step === 2 || step === 3) && (
@@ -441,7 +441,7 @@ export default function AddMachineScreen() {
               />
             )}
             {step === 5 && <NameMachineStep control={control} />}
-            {step === 6 && <SuccessStep />}
+            </StepTransition>
 
             <View className="flex-1 min-h-10" />
 

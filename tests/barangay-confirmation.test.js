@@ -58,6 +58,7 @@ function setup(signedIn = false, code = "ABC123") {
     "@/api/barangays.api": { barangayApi: { validateCode } },
     "@/api/user.api": { userApi: { assignBarangay } },
     "@/components/ui/confirm-modal": { ConfirmModal: confirmModal },
+    "@/components/ui/text": { Text: "Text" },
     "@/context/auth-context": {
       useAuthContext: () => ({
         isSignedIn: signedIn,

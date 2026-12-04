@@ -2,11 +2,11 @@ import { createLogger } from "@/lib/logger";
 import { useCallback, useEffect, useState } from "react";
 import {
   View,
-  Text,
   FlatList,
   KeyboardAvoidingView,
   Platform,
 } from "react-native";
+import { Text } from "@/components/ui/text";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { Search } from "lucide-react-native";
 import { useCompletedBatches } from "@/hooks/use-batches";
