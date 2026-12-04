@@ -12,7 +12,7 @@ import {
   type TextInput,
 } from 'react-native';
 import { Text } from '@/components/ui/text';
-import { useRouter } from 'expo-router';
+import { useSafeRouter } from '@/hooks/use-safe-router';
 import * as Haptics from 'expo-haptics';
 import { ChevronLeft } from 'lucide-react-native';
 import { FloatingInputField } from '@/components/auth';
@@ -28,7 +28,7 @@ const logger = createLogger('CurrentPasswordScreen');
 
 export default function CurrentPasswordScreen() {
   const { insets } = useDynamicLayout();
-  const router = useRouter();
+  const router = useSafeRouter();
   const { session } = useSession();
   const { user, clerkUser, signOut, requestPasswordReset } = useAuthContext();
 

@@ -5,6 +5,7 @@ import { differenceInCalendarDays, format } from "date-fns";
 import { CompostIcon } from "@/components/icons";
 import { colors } from "@/constants";
 import type { CompletedBatch } from "@/types/batch";
+import { usePressGuard } from "@/hooks/use-press-guard";
 
 export function CompletedBatchCard({
   batch,
@@ -13,6 +14,7 @@ export function CompletedBatchCard({
   batch: CompletedBatch;
   onPress?: () => void;
 }) {
+  const guardPress = usePressGuard();
   const Container = onPress ? Pressable : View;
   const days = differenceInCalendarDays(
     new Date(batch.completionDate),
@@ -20,7 +22,7 @@ export function CompletedBatchCard({
   );
   return (
     <Container
-      onPress={onPress}
+      onPress={onPress ? guardPress(onPress) : undefined}
       accessibilityRole={onPress ? "button" : undefined}
       accessibilityLabel={
         onPress ? `View batch ${batch.id}` : undefined

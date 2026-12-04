@@ -7,7 +7,8 @@ import {
   Platform,
 } from "react-native";
 import { Text } from "@/components/ui/text";
-import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import { useFocusEffect, useLocalSearchParams } from "expo-router";
+import { useSafeRouter } from "@/hooks/use-safe-router";
 import { Search } from "lucide-react-native";
 import { useCompletedBatches } from "@/hooks/use-batches";
 import { useDynamicLayout } from "@/hooks/use-layout";
@@ -29,7 +30,7 @@ export default function HistoryScreen() {
       logger.screen("History");
     }, []),
   );
-  const router = useRouter();
+  const router = useSafeRouter();
   const { reset } = useLocalSearchParams<{ reset?: string }>();
   const { scrollPaddingBottom } = useDynamicLayout();
   const query = useCompletedBatches();

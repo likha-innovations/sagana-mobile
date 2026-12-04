@@ -4,7 +4,7 @@ import { Text } from '@/components/ui/text';
 import { Lock, User as UserIcon } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
-import { useRouter } from 'expo-router';
+import { useSafeRouter } from '@/hooks/use-safe-router';
 import { useAuthContext } from '@/context/auth-context';
 import { useProfile, useBarangays, useDynamicLayout } from '@/hooks';
 import { GoogleIcon } from '@/components/icons';
@@ -13,7 +13,7 @@ import { getBarangayName } from '@/lib/utils';
 
 export default function ProfileScreen() {
   const { insets, scrollPaddingBottom } = useDynamicLayout();
-  const router = useRouter();
+  const router = useSafeRouter();
   const { user: authUser, signOut, clerkUser } = useAuthContext();
   const { data: profileData } = useProfile();
   const { data: barangays = [] } = useBarangays();

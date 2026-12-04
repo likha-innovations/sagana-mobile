@@ -7,7 +7,8 @@ import {
   ActivityIndicator,
 } from "react-native";
 import { Text } from "@/components/ui/text";
-import { useRouter, useFocusEffect } from "expo-router";
+import { useFocusEffect } from "expo-router";
+import { useSafeRouter } from "@/hooks/use-safe-router";
 import { HistoryHeader } from "@/components/history/history-header";
 import { EmptyState } from "@/components/ui/empty-state";
 import { NotificationCard } from "@/components/notifications/notification-card";
@@ -25,7 +26,7 @@ import type { NotificationItem } from "@/types/notification";
 const logger = createLogger("NotificationsScreen");
 
 export default function NotificationsScreen() {
-  const router = useRouter();
+  const router = useSafeRouter();
   const { scrollPaddingBottom } = useDynamicLayout();
   const notificationsQuery = useNotifications();
   const markRead = useMarkNotificationRead();

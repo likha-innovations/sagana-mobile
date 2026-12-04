@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { View, Pressable } from "react-native";
 import { Text } from "@/components/ui/text";
+import { usePressGuard } from "@/hooks/use-press-guard";
 
 export interface QuickActionButtonProps {
   label: string;
@@ -13,9 +14,11 @@ export function QuickActionButton({
   icon,
   onPress,
 }: QuickActionButtonProps) {
+  const guardPress = usePressGuard();
+
   return (
     <Pressable
-      onPress={onPress}
+      onPress={onPress ? guardPress(onPress) : undefined}
       accessibilityRole="button"
       className="min-h-15 flex-row items-center gap-4 px-4 py-3.5 rounded-lg bg-card border border-border active:opacity-80"
     >

@@ -10,7 +10,7 @@ import {
   TouchableWithoutFeedback,
   BackHandler
 } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useSafeRouter } from '@/hooks/use-safe-router';
 import * as IntentLauncher from 'expo-intent-launcher';
 import { State } from 'react-native-ble-plx';
 import { ChevronLeft, Info } from 'lucide-react-native';
@@ -40,7 +40,7 @@ import {
 const logger = createLogger('AddMachineScreen');
 
 export default function AddMachineScreen() {
-  const router = useRouter();
+  const router = useSafeRouter();
   const { user } = useAuthContext();
   const { insets, stackScrollPadding } = useDynamicLayout();
   const [step, setStep] = useState(1);

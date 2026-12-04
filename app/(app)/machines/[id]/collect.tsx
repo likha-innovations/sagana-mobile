@@ -6,7 +6,8 @@ import {
   Platform,
   BackHandler,
 } from "react-native";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
+import { useSafeRouter } from "@/hooks/use-safe-router";
 import {
   ChevronLeft,
   ArrowUpFromLine,
@@ -42,7 +43,7 @@ export default function LinearActuatorCollectScreen() {
     id: string;
     mode?: "collect" | "reject";
   }>();
-  const router = useRouter();
+  const router = useSafeRouter();
   const queryClient = useQueryClient();
   const { headerPaddingTop, stackScrollPadding } = useDynamicLayout();
 

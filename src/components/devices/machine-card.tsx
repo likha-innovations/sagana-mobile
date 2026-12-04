@@ -16,6 +16,7 @@ import type { CompostBatch } from "@/types/batch";
 import { getMachineState } from "@/lib/machine-overview";
 import type { Machine } from "@/types/machine";
 import { formatTimeAgo } from "@/lib/utils";
+import { usePressGuard } from "@/hooks/use-press-guard";
 
 interface MachineCardProps {
   machine: Machine;
@@ -31,6 +32,9 @@ export function MachineCard({
   onSensorPress,
 }: MachineCardProps) {
   const { width, fontScale } = useWindowDimensions();
+  const guardPress = usePressGuard();
+  const guardedOnPress = guardPress(onPress);
+  const guardedOnSensorPress = onSensorPress ? guardPress(onSensorPress) : undefined;
   const wrapSensors = width < 360 || fontScale > 1.2;
   const { vacant: isVacant, disconnected: isOffline } = getMachineState(
     machine,
@@ -75,7 +79,7 @@ export function MachineCard({
 
   return (
     <Pressable
-      onPress={onPress}
+      onPress={guardedOnPress}
       accessibilityRole="button"
       accessibilityLabel={`Open ${machine.name}${isOffline ? ", offline" : ""}`}
       className="bg-card rounded-2xl border border-border px-4 py-6"
@@ -109,7 +113,7 @@ export function MachineCard({
       >
         {/* Temp */}
         <SensorTile
-          onPress={onSensorPress}
+          onPress={guardedOnSensorPress}
           accessibilityRole={onSensorPress ? "button" : undefined}
           accessibilityLabel={onSensorPress ? `${machine.name} temperature readings` : undefined}
           style={{ flexBasis: wrapSensors ? "47%" : 0, flexGrow: 1 }}
@@ -133,7 +137,7 @@ export function MachineCard({
 
         {/* Moisture */}
         <SensorTile
-          onPress={onSensorPress}
+          onPress={guardedOnSensorPress}
           accessibilityRole={onSensorPress ? "button" : undefined}
           accessibilityLabel={onSensorPress ? `${machine.name} moisture readings` : undefined}
           style={{ flexBasis: wrapSensors ? "47%" : 0, flexGrow: 1 }}
@@ -157,7 +161,7 @@ export function MachineCard({
 
         {/* O2 */}
         <SensorTile
-          onPress={onSensorPress}
+          onPress={guardedOnSensorPress}
           accessibilityRole={onSensorPress ? "button" : undefined}
           accessibilityLabel={onSensorPress ? `${machine.name} oxygen readings` : undefined}
           style={{ flexBasis: wrapSensors ? "47%" : 0, flexGrow: 1 }}
@@ -181,7 +185,7 @@ export function MachineCard({
 
         {/* CO2 */}
         <SensorTile
-          onPress={onSensorPress}
+          onPress={guardedOnSensorPress}
           accessibilityRole={onSensorPress ? "button" : undefined}
           accessibilityLabel={onSensorPress ? `${machine.name} CO2 readings` : undefined}
           style={{ flexBasis: wrapSensors ? "47%" : 0, flexGrow: 1 }}
