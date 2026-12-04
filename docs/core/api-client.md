@@ -9,11 +9,12 @@ Paths are relative to the configured API base URL.
 | Wrapper | Endpoint | Screen integration |
 | --- | --- | --- |
 | `userApi.getProfile` | `GET /me` | Home, Account and Edit Profile |
-| `userApi.updateProfile` | `PATCH /me` | Edit Profile |
+| `userApi.updateProfile` | `PATCH /me` | Edit Profile and Signup completion |
+| `userApi.assignBarangay` | `POST /me/barangay-code` | Signup completion |
 | `barangayApi.getBarangays` | `GET /barangays` with `withAuth: false` | Location labels/selectors and signup |
 | `deviceApi.sendCommand` | `POST /telemetry/devices/:deviceId/command` | Helper exists; no current screen calls it |
 
-Batch screens use `GET /batches`, `POST /batches`, and `POST /batches/:id/finish`. Sensor history uses `GET /machines/:id/readings` and `GET /batches/:id/readings`. The backend scopes these requests to the authenticated user's barangay.
+Batch screens use `GET /batches`, `POST /batches`, and `POST /batches/:id/finish` (`compostBatchSchema` in `src/types/batch.ts` no longer includes `userId`). Notification contracts (`NotificationItem` in `src/types/notification.ts`) are scoped by `barangayId` without `userId`. Sensor history uses `GET /machines/:id/readings` and `GET /batches/:id/readings`. The backend scopes these requests to the authenticated user's barangay.
 
 ## Request behavior
 
