@@ -10,7 +10,8 @@ import {
   ActivityIndicator,
 } from "react-native";
 import { Text } from "@/components/ui/text";
-import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import { useFocusEffect, useLocalSearchParams } from "expo-router";
+import { useSafeRouter } from "@/hooks/use-safe-router";
 import {
   ChevronLeft,
   PencilLine,
@@ -51,7 +52,7 @@ type SettingsView = "menu" | "rename" | "wifi-scan" | "wifi-form";
 
 export default function MachineSettingsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const router = useRouter();
+  const router = useSafeRouter();
   const { headerPaddingTop, scrollPaddingBottom } = useDynamicLayout();
   const { showToast } = useToast();
   const { fetchWifi, isFetching: isFetchingWifi } = useCurrentWifi();

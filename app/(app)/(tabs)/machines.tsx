@@ -7,7 +7,8 @@ import {
   Pressable,
 } from "react-native";
 import { Text } from "@/components/ui/text";
-import { useFocusEffect, useRouter } from "expo-router";
+import { useFocusEffect } from "expo-router";
+import { useSafeRouter } from "@/hooks/use-safe-router";
 import { Box } from "lucide-react-native";
 import { colors } from "@/constants";
 import { useDynamicLayout } from "@/hooks";
@@ -24,7 +25,7 @@ const logger = createLogger("MachinesScreen");
 export default function MachinesListScreen() {
   const { headerPaddingTop, scrollPaddingBottom } = useDynamicLayout();
   const { width, fontScale } = useWindowDimensions();
-  const router = useRouter();
+  const router = useSafeRouter();
   const machines = useMachines();
   const batches = useCompostBatches();
   useFocusEffect(

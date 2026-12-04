@@ -10,7 +10,8 @@ import {
   TouchableWithoutFeedback,
   Keyboard,
 } from "react-native";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
+import { useSafeRouter } from "@/hooks/use-safe-router";
 import {
   ChevronLeft,
   ChevronRight,
@@ -39,7 +40,7 @@ const logger = createLogger("AerationSettingsScreen");
 
 export default function AerationSettingsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const router = useRouter();
+  const router = useSafeRouter();
   const { headerPaddingTop, scrollPaddingBottom } = useDynamicLayout();
 
   const machineQuery = useMachine(id);

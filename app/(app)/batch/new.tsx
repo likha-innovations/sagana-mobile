@@ -19,7 +19,8 @@ import {
   BottomSheetBackdrop,
   type BottomSheetBackdropProps,
 } from '@gorhom/bottom-sheet';
-import { useRouter, useLocalSearchParams, useFocusEffect } from 'expo-router';
+import { useLocalSearchParams, useFocusEffect } from 'expo-router';
+import { useSafeRouter } from '@/hooks/use-safe-router';
 import { ChevronLeft, ChevronDown, Sprout } from 'lucide-react-native';
 import { Image } from 'expo-image';
 import LottieView from 'lottie-react-native';
@@ -42,7 +43,7 @@ interface SelectedFeedstockState {
 }
 
 export default function NewBatchScreen() {
-  const router = useRouter();
+  const router = useSafeRouter();
   const params = useLocalSearchParams<{ machineId?: string }>();
   const { insets, headerPaddingTop, stackScrollPadding } = useDynamicLayout();
   const { width, fontScale } = useWindowDimensions();

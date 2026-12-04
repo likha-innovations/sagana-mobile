@@ -33,8 +33,10 @@ Example request: "Use mobile-ui to implement the machine settings screen from th
 
 ## Source map
 
-- `app/`: Expo Router screens/layouts. Tabs are Home, Machines and Account; batch, registration, profile editing and password flows also exist outside tabs.
-- `src/components/`: shared UI and feature components; `src/hooks/`: query and device hooks; `src/api/`: typed REST wrappers; `src/types/`: schemas/contracts.
+- `app/`: Expo Router screens/layouts. Tabs are Home, Machines, History and Account; batch, registration, profile editing and password flows also exist outside tabs.
+- `src/components/`: shared UI and feature components (`ConfirmModal`, `ErrorModal`, `EmptyState`, `LoadingScreen`, `SuccessScreen`, `StepTransition`, `ProgressBar`, `HistoryState`, `HistoryHeader`, `Skeleton`); `src/hooks/`: query and device hooks; `src/api/`: typed REST wrappers; `src/types/`: schemas/contracts; `src/dev/dev-shortcuts.ts`: `__DEV__` deep-link shortcuts.
+- Responsive layouts stack/wrap at `width < 360 || fontScale > 1.2` via `useWindowDimensions()`.
+- Interactive navigation must use `useSafeRouter()` / `guardRouter()` and custom interactive pressables must use `usePressGuard()` (see `.agents/rules/navigation-and-interaction-guards.md`).
 - `global.css`, `src/constants/colors.ts`, `src/constants/layout.ts`: design tokens. `useDynamicLayout()` supplies safe-area/tab spacing.
 - `docs/guide/ui-status.md`: feature status; `docs/guide/architecture.md`: folder map; `docs/core/design-system.md`: UI reference.
 - Machine/batch hooks currently use mocks. Backend registration and Finish Batch remain pending at the documented snapshot. Verify the current handler before describing an action as complete.

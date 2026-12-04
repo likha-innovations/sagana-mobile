@@ -14,7 +14,7 @@ description: Build, fix, or refactor Sagana Mobile screens and shared UI using e
 ## Maintainable implementation
 
 - Keep screens responsible for route composition and screen state. Put reusable presentation in `src/components/`, data operations in `src/hooks/` and `src/api/`, and schemas in `src/types/`.
-- Reuse existing Button, Input, Card, modal, sheet and feedback components before creating another. Use their actual props. Add a variant only for a real repeated requirement; do not force every component to use cva or primitives.
+- Reuse existing `Button`, `Input`, `Card`, modal, sheet, and feedback components before creating another. Standard shared screen & wizard primitives include `ConfirmModal`, `ErrorModal`, `EmptyState`, `LoadingScreen`, `SuccessScreen`, `StepTransition`, `ProgressBar`, and `Skeleton` in `src/components/ui/`, plus `HistoryState` and `HistoryHeader` in `src/components/history/`. Use their actual props; add a variant only for a real repeated requirement; do not force every component to use cva or primitives.
 - Extract a component when it has a clear responsibility or real reuse. Avoid giant configurable components, speculative wrappers, arbitrary file-length limits, and broad rewrites.
 - Derive values from existing state where possible. Keep form/wizard state local; use existing TanStack Query hooks for server data. Preserve invalidation, pending state and error handling.
 - Use explicit types and existing schemas. Do not add `any`, unsafe route casts, or duplicate contracts to bypass errors. Preserve React hook ordering and clean up subscriptions/timers introduced by the change.
@@ -38,10 +38,12 @@ description: Build, fix, or refactor Sagana Mobile screens and shared UI using e
 
 ## Navigation, layout and forms
 
-- Use Expo Router routes/parameters and the existing layouts. Tabs are Home (`index`), Machines (`machines`) and Account (`profile`). Inspect actual files before adding links.
+- Use Expo Router routes/parameters and the existing layouts. Tabs are Home (`index`), Machines (`machines`), History (`history`), and Account (`profile`). Inspect actual files before adding links.
+- Use `useSafeRouter()` from `@/hooks/use-safe-router` instead of raw `useRouter()` from `expo-router` for interactive navigation (`router.navigate()` for tabs; `guardRouter(router)` outside React).
+- Use `<Button>` (built-in cooldown + async lock) or wrap custom interactive `<Pressable>` handlers with `usePressGuard()` from `@/hooks/use-press-guard` (sharing one guard across nested card pressables).
 - Keep auth/onboarding guards in the existing root/protected layouts. Preserve back/dismiss behavior, optional `machineId` parameters and nested machine routes.
 - Use `useDynamicLayout()`: `scrollPaddingBottom` for tabs, `stackScrollPadding` for other stacks, and `floatingBottom` for controls above tabs. Use its insets/header offset as appropriate; avoid duplicate inset calculations and fixed clearance values.
-- Let content reflow on narrow phones and with larger text. Avoid fixed text-container heights that clip translated or scaled content. Use virtualized lists for long data sets when needed.
+- Let content reflow on narrow phones and with larger text using the codebase's standard breakpoint (`width < 360 || fontScale > 1.2` via `useWindowDimensions()`). Avoid fixed text-container heights that clip translated or scaled content. Use virtualized lists for long data sets when needed.
 - Keep inputs and submit actions reachable with the keyboard open. Follow the current screen's keyboard avoidance and scrolling pattern; do not stack competing keyboard handlers.
 - Preserve sheet dismissal, focus restoration where supported, Android back behavior, and unsaved-change confirmation where the flow needs it.
 - Validate required fields with existing schemas. Show useful inline errors, prevent duplicate submissions and preserve entered values after recoverable errors.

@@ -11,7 +11,8 @@ import {
   useWindowDimensions,
 } from "react-native";
 import { Text } from "@/components/ui/text";
-import { useRouter, useFocusEffect } from "expo-router";
+import { useFocusEffect } from "expo-router";
+import { useSafeRouter } from "@/hooks/use-safe-router";
 import { MapPin, Box } from "lucide-react-native";
 import { useAuthContext } from "@/context/auth-context";
 import { useProfile, useBarangays, useDynamicLayout } from "@/hooks";
@@ -36,7 +37,7 @@ export default function DashboardScreen() {
   const { headerPaddingTop, scrollPaddingBottom } = useDynamicLayout();
   const { width, fontScale } = useWindowDimensions();
   const stackMetrics = width < 360 || fontScale > 1.2;
-  const router = useRouter();
+  const router = useSafeRouter();
   const { user: authUser } = useAuthContext();
   const { data: profileData } = useProfile();
   const { data: barangays = [] } = useBarangays();
@@ -208,7 +209,7 @@ export default function DashboardScreen() {
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="View all machines"
-                onPress={() => router.push("/(app)/(tabs)/machines")}
+                onPress={() => router.navigate("/(app)/(tabs)/machines")}
                 className="min-h-12 min-w-12 items-end justify-center"
               >
                 <Text className="text-sm font-bold text-primary">

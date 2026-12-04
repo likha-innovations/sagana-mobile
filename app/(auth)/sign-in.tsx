@@ -14,7 +14,7 @@ import {
 } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useSafeRouter } from '@/hooks/use-safe-router';
 import * as Haptics from 'expo-haptics';
 import Animated, {
   useSharedValue,
@@ -181,7 +181,7 @@ function AuthInputField({
 
 export default function SignInScreen() {
   const insets = useSafeAreaInsets();
-  const router = useRouter();
+  const router = useSafeRouter();
   const { signIn, signInWithGoogle, isLoaded } = useAuthContext();
   const emailInputRef = useRef<TextInput>(null);
   const passwordInputRef = useRef<TextInput>(null);

@@ -9,7 +9,7 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { Text } from '@/components/ui/text';
-import { useRouter } from 'expo-router';
+import { useSafeRouter } from '@/hooks/use-safe-router';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ChevronLeft, Calendar, Pencil } from 'lucide-react-native';
@@ -59,7 +59,7 @@ function splitName(source?: {
 
 export default function EditProfileScreen() {
   const { insets, stackScrollPadding } = useDynamicLayout();
-  const router = useRouter();
+  const router = useSafeRouter();
   const { data: profile } = useProfile();
   const { mutateAsync: updateProfile, isPending } = useUpdateProfile();
 

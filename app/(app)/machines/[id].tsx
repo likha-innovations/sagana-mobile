@@ -6,7 +6,8 @@ import {
   useWindowDimensions,
 } from "react-native";
 import { Text } from "@/components/ui/text";
-import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import { useFocusEffect, useLocalSearchParams } from "expo-router";
+import { useSafeRouter } from "@/hooks/use-safe-router";
 import {
   ChevronLeft,
   ChevronRight,
@@ -131,7 +132,7 @@ let lastScrolledSensorKey = "";
 
 export default function MachineDetailsDashboard() {
   const { id, section } = useLocalSearchParams<{ id: string; section?: string }>();
-  const router = useRouter();
+  const router = useSafeRouter();
   const scrollKey = `${id}:${section ?? ""}`;
   if (section !== "sensors") {
     lastScrolledSensorKey = "";

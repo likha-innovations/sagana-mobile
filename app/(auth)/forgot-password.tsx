@@ -14,7 +14,8 @@ import {
 } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useRouter, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
+import { useSafeRouter } from '@/hooks/use-safe-router';
 import * as Haptics from 'expo-haptics';
 import Animated, {
   useSharedValue,
@@ -38,7 +39,7 @@ type FlowStep = 'email' | 'otp' | 'password' | 'success' | 'no_email_access';
 
 export default function ForgotPasswordScreen() {
   const insets = useSafeAreaInsets();
-  const router = useRouter();
+  const router = useSafeRouter();
   const params = useLocalSearchParams<{ email?: string; step?: FlowStep }>();
   const { requestPasswordReset, verifyPasswordResetCode, resetPassword, isLoaded } = useAuthContext();
 

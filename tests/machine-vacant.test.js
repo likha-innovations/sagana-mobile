@@ -83,6 +83,12 @@ function renderDetail(completed, activeBatch = null, offline = false) {
         back: jestMock.fn(),
       }),
     },
+    "@/hooks/use-safe-router": {
+      useSafeRouter: () => ({
+        push: (route) => pushes.push(route),
+        back: jestMock.fn(),
+      }),
+    },
     "lucide-react-native": icons,
     "expo-linear-gradient": { LinearGradient: "LinearGradient" },
     "@/hooks/use-machines": {
@@ -305,6 +311,7 @@ test("machine cards show sensor readings and a fallback for an empty phase", () 
       getMachineState: (_, batch) => ({ vacant: !batch, disconnected: false }),
     },
     "@/lib/utils": { formatTimeAgo: () => "recently" },
+    "@/hooks/use-press-guard": { usePressGuard: () => (fn) => fn },
   });
   const tree = nodes(
     MachineCard({ machine, activeBatch: null, onPress: jestMock.fn() }),
