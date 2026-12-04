@@ -80,6 +80,14 @@
           "icon": "./assets/sagana_logo.png",
           "color": "#718619"
         }
+      ],
+      [
+        "@sentry/react-native/expo",
+        {
+          "url": "https://sentry.io/",
+          "organization": "likha-innovations",
+          "project": "sagana-mobile"
+        }
       ]
     ],
     "experiments": {
