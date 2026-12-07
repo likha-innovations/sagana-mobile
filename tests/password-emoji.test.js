@@ -27,23 +27,39 @@ function loadUtils() {
   return module.exports;
 }
 
-describe("password emoji validation (#130)", () => {
+describe("input emoji validation (#130)", () => {
   const { hasEmoji, stripEmojis } = loadUtils();
 
-  test("allows standard ASCII letters, numbers, and password symbols", () => {
-    const valid = 'StrongPass123!@#$%^&*(),.?":{}|<>';
-    expect(hasEmoji(valid)).toBe(false);
-    expect(stripEmojis(valid)).toBe(valid);
+  test("removes stripEmojis so emojis are rejected rather than stripped", () => {
+    expect(stripEmojis).toBeUndefined();
   });
 
-  test("detects and strips standard emojis", () => {
+  test("allows standard ASCII letters, numbers, symbols, and Filipino accented names", () => {
+    expect(hasEmoji('StrongPass123!@#$%^&*(),.?":{}|<>')).toBe(false);
+    expect(hasEmoji("Niño Peña")).toBe(false);
+  });
+
+  test("detects standard emojis, ZWJ sequences, flags, keycaps, and skin tone modifiers", () => {
     expect(hasEmoji("Pass🔑123!🔥")).toBe(true);
-    expect(stripEmojis("Pass🔑123!🔥")).toBe("Pass123!");
+    expect(hasEmoji("Abc👨‍👩‍👧‍👦❤️123!")).toBe(true);
+    expect(hasEmoji("PH🇵🇭")).toBe(true);
+    expect(hasEmoji("1️⃣")).toBe(true);
+    expect(hasEmoji("🏻")).toBe(true);
   });
 
-  test("strips ZWJ family sequences and variation selectors cleanly", () => {
-    const withZwj = "Abc👨‍👩‍👧‍👦❤️123!";
-    expect(hasEmoji(withZwj)).toBe(true);
-    expect(stripEmojis(withZwj)).toBe("Abc123!");
+  test("shared input components reject emojis across all fields without stripping", () => {
+    const inputFiles = [
+      "src/components/auth/floating-input.tsx",
+      "src/components/ui/floating-input.tsx",
+      "src/components/ui/input.tsx",
+    ];
+    for (const relPath of inputFiles) {
+      const source = fs.readFileSync(
+        path.join(__dirname, "..", relPath),
+        "utf8",
+      );
+      expect(source).not.toContain("stripEmojis");
+      expect(source).toContain("if (hasEmoji(text)) return;");
+    }
   });
 });

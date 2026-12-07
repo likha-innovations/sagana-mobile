@@ -26,6 +26,7 @@ import { userApi } from "@/api/user.api";
 import { ConfirmModal } from "@/components/ui/confirm-modal";
 import { useAuthContext } from "@/context/auth-context";
 import { ApiError } from "@/types";
+import { hasEmoji } from "@/lib/utils";
 import type { Barangay } from "@/types/barangay";
 import {
   changeBarangayCode,
@@ -139,6 +140,7 @@ export default function BarangayCodeScreen() {
   };
 
   const changeCharacter = (text: string, index: number) => {
+    if (hasEmoji(text)) return;
     const cleaned = text.toUpperCase().replace(/[^A-Z0-9]/g, "");
     const nextCode = changeBarangayCode(code, text, index, selections.current[index]);
     setError("");

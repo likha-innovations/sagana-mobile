@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { hasEmoji } from '@/lib/utils';
 
 export const publishCommandSchema = z.object({
   action: z.string().min(1, 'Action is required'),
@@ -26,13 +27,20 @@ export interface RealtimeEventLog {
 
 
 export const machineRegistrationSchema = z.object({
-  ssid: z.string().min(1, 'Please enter required field'),
-  password: z.string().min(1, 'Please enter required field'),
+  ssid: z
+    .string()
+    .min(1, 'Please enter required field')
+    .refine((v) => !hasEmoji(v), 'Emojis are not allowed'),
+  password: z
+    .string()
+    .min(1, 'Please enter required field')
+    .refine((v) => !hasEmoji(v), 'Emojis are not allowed'),
   machineName: z
     .string()
     .trim()
     .min(1, 'Please enter required field')
-    .max(30, 'Machine name must be 30 characters or fewer'),
+    .max(30, 'Machine name must be 30 characters or fewer')
+    .refine((v) => !hasEmoji(v), 'Emojis are not allowed'),
 });
 export type MachineRegistrationInput = z.infer<typeof machineRegistrationSchema>;
 

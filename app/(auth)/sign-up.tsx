@@ -55,6 +55,7 @@ function OtpInputGroup({ code, onChangeCode, hasError = false }: OtpInputGroupPr
   const selections = useRef<({ start: number; end: number } | undefined)[]>([]);
 
   const handleCharChange = (text: string, index: number) => {
+    if (hasEmoji(text)) return;
     const cleaned = text.replace(/[^0-9]/g, '');
     if (cleaned.length > 0) {
       onChangeCode(changeOtpCode(code, text, index, selections.current[index]));

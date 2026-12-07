@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { View, TextInput } from 'react-native';
-import { cn } from '@/lib/utils';
+import { cn, hasEmoji } from '@/lib/utils';
 import { changeOtpCode } from '@/lib/otp-input';
 
 interface OtpInputGroupProps {
@@ -15,6 +15,7 @@ export function OtpInputGroup({ code, onChangeCode, hasError = false }: OtpInput
   const [focusedIndex, setFocusedIndex] = useState<number | null>(null);
 
   const handleCharChange = (text: string, index: number) => {
+    if (hasEmoji(text)) return;
     const cleaned = text.replace(/[^0-9]/g, '');
     if (cleaned.length > 0) {
       onChangeCode(changeOtpCode(code, text, index, selections.current[index]));
