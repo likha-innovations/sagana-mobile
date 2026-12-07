@@ -4,6 +4,7 @@ import type { Tabs } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
 import { createLogger } from "@/lib/logger";
+import { navigationGuard } from "@/lib/navigation-guard";
 import { useTabBarHeight } from "@/hooks/use-tab-bar-height";
 import { colors } from "@/constants";
 
@@ -51,11 +52,11 @@ export function BottomTabBar({
               canPreventDefault: true,
             });
 
-            if (Platform.OS !== "web") {
-              void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-            }
-
             if (!isFocused && !event.defaultPrevented) {
+              if (!navigationGuard.tryAcquire(250)) return;
+              if (Platform.OS !== "web") {
+                void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              }
               logger.screen(route.name);
               navigation.navigate(route.name, route.params);
             }

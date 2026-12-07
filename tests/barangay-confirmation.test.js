@@ -42,6 +42,9 @@ function setup(signedIn = false, code = "ABC123") {
       useLocalSearchParams: () => ({}),
       useRouter: () => router,
     },
+    "@/hooks/use-safe-router": {
+      useSafeRouter: () => router,
+    },
     "@/hooks/use-layout": {
       useDynamicLayout: () => ({
         insets: { top: 0, bottom: 0 },

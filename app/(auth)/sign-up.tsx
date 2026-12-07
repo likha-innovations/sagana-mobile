@@ -17,7 +17,8 @@ import {
 } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect } from 'expo-router';
+import { useSafeRouter } from '@/hooks/use-safe-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import * as Haptics from 'expo-haptics';
 import Animated, {
@@ -315,7 +316,7 @@ const SIGN_UP_STEP_INDEX: Record<Exclude<SignUpStep, 'success'>, number> = {
 
 export default function SignUpScreen() {
   const insets = useSafeAreaInsets();
-  const router = useRouter();
+  const router = useSafeRouter();
   const queryClient = useQueryClient();
   const { height: screenHeight } = useWindowDimensions();
   const isCompact = screenHeight < 720;

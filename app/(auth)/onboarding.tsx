@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View, Pressable, useWindowDimensions } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useSafeRouter } from '@/hooks/use-safe-router';
 import { ChevronLeft } from 'lucide-react-native';
 import LottieView from 'lottie-react-native';
 import { Text } from '@/components/ui/text';
@@ -90,7 +90,7 @@ const SLIDES: Slide[] = [
 ];
 
 export default function OnboardingScreen() {
-  const router = useRouter();
+  const router = useSafeRouter();
   const [index, setIndex] = useState(0);
   const [stepDirection, setStepDirection] = useState<StepDirection>('forward');
   const { width, height } = useWindowDimensions();

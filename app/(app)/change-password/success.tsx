@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { useRouter } from 'expo-router';
+import { useSafeRouter } from '@/hooks/use-safe-router';
 import { useAuthContext } from '@/context/auth-context';
 import { SuccessScreen } from '@/components/ui/success-screen';
 
 export default function ChangePasswordSuccessScreen() {
-  const router = useRouter();
+  const router = useSafeRouter();
   const { signOut } = useAuthContext();
   const [loading, setLoading] = useState(false);
 

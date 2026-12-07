@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { View, Pressable, Image, ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useSafeRouter } from '@/hooks/use-safe-router';
 import LottieView from 'lottie-react-native';
 import { Text } from '@/components/ui/text';
 
 export default function UhOhScreen() {
   const insets = useSafeAreaInsets();
-  const router = useRouter();
+  const router = useSafeRouter();
   const [lottieError, setLottieError] = useState(false);
 
   const handleGoBack = () => {
