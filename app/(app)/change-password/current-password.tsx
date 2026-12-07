@@ -188,6 +188,7 @@ export default function CurrentPasswordScreen() {
                   }}
                   hasError={currentPasswordError}
                   isPassword
+                  maxLength={64}
                   returnKeyType="next"
                   inputRef={inputRef}
                   onSubmitEditing={handleNext}

@@ -25,6 +25,7 @@ export interface FloatingInputFieldProps {
   onSubmitEditing?: () => void;
   inputRef?: RefObject<TextInput | null>;
   editable?: boolean;
+  maxLength?: number;
   onPress?: () => void;
   trailingIcon?: ReactNode;
   onTrailingPress?: () => void;
@@ -44,6 +45,7 @@ export function FloatingInputField({
   onSubmitEditing,
   inputRef,
   editable = true,
+  maxLength = 100,
   onPress,
   trailingIcon,
   onTrailingPress,
@@ -139,6 +141,7 @@ export function FloatingInputField({
           onFocus={() => setIsFocused(true)}
           onBlur={() => setIsFocused(false)}
           editable={editable}
+          maxLength={maxLength}
           pointerEvents={editable ? 'auto' : 'none'}
           style={{
             paddingTop: isFloating ? 14 : 0,

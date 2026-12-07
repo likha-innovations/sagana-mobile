@@ -40,9 +40,13 @@ export function CompletedBatchCard({
             { Icon: Weight, text: batch.finalWeight == null ? "Weight unavailable" : `${batch.finalWeight} kg` },
             { Icon: Box, text: batch.machineName },
           ].map(({ Icon, text }) => (
-            <View key={text} className="flex-row items-center gap-1.5">
+            <View key={text} className="flex-row items-center gap-1.5 max-w-full">
               <Icon size={12} color={colors.semantic.foreground} />
-              <Text className="text-xs font-sans text-foreground">
+              <Text
+                numberOfLines={1}
+                ellipsizeMode="tail"
+                className="text-xs font-sans text-foreground shrink"
+              >
                 {text}
               </Text>
             </View>

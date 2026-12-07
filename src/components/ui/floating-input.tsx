@@ -45,7 +45,7 @@ export function FloatingInput({
   hasError = false,
   error,
   editable = true,
-  maxLength,
+  maxLength = 100,
   keyboardType = 'default',
   autoCapitalize = 'none',
   returnKeyType,

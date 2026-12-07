@@ -832,6 +832,7 @@ export default function SignUpScreen() {
                       }}
                       hasError={passwordError}
                       isPassword
+                      maxLength={64}
                       returnKeyType="next"
                       inputRef={passwordRef}
                       onSubmitEditing={() => confirmPasswordRef.current?.focus()}
@@ -847,6 +848,7 @@ export default function SignUpScreen() {
                       }}
                       hasError={confirmPasswordError}
                       isPassword
+                      maxLength={64}
                       returnKeyType="done"
                       inputRef={confirmPasswordRef}
                       onSubmitEditing={handleNextPassword}
@@ -887,6 +889,7 @@ export default function SignUpScreen() {
                         if (nameErrorMessage) setNameErrorMessage(null);
                       }}
                       clearable
+                      maxLength={50}
                       hasError={nameError}
                       autoCapitalize="words"
                       returnKeyType="next"
@@ -903,6 +906,7 @@ export default function SignUpScreen() {
                         if (nameErrorMessage) setNameErrorMessage(null);
                       }}
                       clearable
+                      maxLength={50}
                       hasError={nameError}
                       autoCapitalize="words"
                       returnKeyType="next"

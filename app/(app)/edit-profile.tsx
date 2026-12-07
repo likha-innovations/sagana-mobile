@@ -205,6 +205,7 @@ export default function EditProfileScreen() {
                   <Input
                     label="First Name"
                     placeholder="Enter first name"
+                    maxLength={50}
                     onBlur={onBlur}
                     onChangeText={onChange}
                     value={value}
@@ -221,6 +222,7 @@ export default function EditProfileScreen() {
                   <Input
                     label="Last Name"
                     placeholder="Enter last name"
+                    maxLength={50}
                     onBlur={onBlur}
                     onChangeText={onChange}
                     value={value}

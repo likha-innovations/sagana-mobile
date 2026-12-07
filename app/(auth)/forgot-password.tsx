@@ -515,6 +515,7 @@ export default function ForgotPasswordScreen() {
                       }}
                       hasError={newPasswordError}
                       isPassword
+                      maxLength={64}
                       returnKeyType="next"
                       inputRef={newPasswordRef}
                       onSubmitEditing={() => confirmPasswordRef.current?.focus()}
@@ -531,6 +532,7 @@ export default function ForgotPasswordScreen() {
                       }}
                       hasError={confirmPasswordError}
                       isPassword
+                      maxLength={64}
                       returnKeyType="done"
                       inputRef={confirmPasswordRef}
                       onSubmitEditing={handleFinishReset}
