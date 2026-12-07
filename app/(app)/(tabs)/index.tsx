@@ -26,6 +26,7 @@ import {
 } from "@/components/dashboard";
 import { CompletedBatchCard } from "@/components/dashboard/completed-batch-card";
 import { MachineCard } from "@/components/devices/machine-card";
+import { EmptyState } from "@/components/ui/empty-state";
 import { HistoryState } from "@/components/history/history-state";
 import { colors } from "@/constants";
 import { getBarangayName } from "@/lib/utils";
@@ -196,9 +197,7 @@ export default function DashboardScreen() {
                 ))}
               </View>
             ) : (
-              <Text className="text-sm font-sans text-foreground">
-                No completed batches yet. Finished batches will appear here.
-              </Text>
+              <EmptyState message="You have no batches yet." />
             )}
           </View>
           <View className="gap-4">
@@ -252,9 +251,7 @@ export default function DashboardScreen() {
                 ))}
               </View>
             ) : (
-              <Text className="text-sm font-sans text-foreground">
-                No machines yet. Use "Add new SAGANA Machine" to get started.
-              </Text>
+              <EmptyState message="You have no machines yet." />
             )}
           </View>
         </View>
