@@ -8,7 +8,7 @@ import {
 import { Text } from "@/components/ui/text";
 import { Eye, EyeOff } from "lucide-react-native";
 import { colors } from "@/constants";
-import { cn } from "@/lib/utils";
+import { cn, hasEmoji, stripEmojis } from "@/lib/utils";
 
 export interface InputProps extends TextInputProps {
   label?: string;
@@ -36,6 +36,7 @@ export const Input = forwardRef<TextInput, InputProps>(
       className,
       onFocus,
       onBlur,
+      onChangeText,
       ...props
     },
     ref,
@@ -44,6 +45,7 @@ export const Input = forwardRef<TextInput, InputProps>(
     const [isFocused, setIsFocused] = useState(false);
 
     const isSecure = isPassword ? !showPassword : secureTextEntry;
+    const blockEmoji = Boolean(isPassword || secureTextEntry);
 
     return (
       <View className={cn("w-full mb-3.5", containerClassName)}>
@@ -70,6 +72,14 @@ export const Input = forwardRef<TextInput, InputProps>(
               ref={ref}
               placeholderTextColor={colors.gray.textIcon}
               secureTextEntry={isSecure}
+              onChangeText={
+                onChangeText
+                  ? (text) => {
+                      // ponytail: only strip when emoji present so normal Android typing doesn't reset cursor
+                      onChangeText(blockEmoji && hasEmoji(text) ? stripEmojis(text) : text);
+                    }
+                  : undefined
+              }
               onFocus={(e) => {
                 setIsFocused(true);
                 onFocus?.(e);

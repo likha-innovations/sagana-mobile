@@ -19,6 +19,7 @@ import { useDynamicLayout } from '@/hooks';
 import { FloatingInputField, PasswordRequirements } from '@/components/auth';
 import { ProgressBar } from '@/components/ui/progress-bar';
 import { getPendingCurrentPassword, clearPendingCurrentPassword } from '@/lib/password-flow-store';
+import { hasEmoji } from '@/lib/utils';
 import { createLogger } from '@/lib/logger';
 
 const logger = createLogger('ChangePasswordNew');
@@ -59,6 +60,14 @@ export default function ChangePasswordNewScreen() {
       if (!newPassword) setNewPasswordError(true);
       if (!confirmPassword) setConfirmPasswordError(true);
       setPasswordErrorMessage('Please enter and confirm your new password');
+      if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      return;
+    }
+
+    if (hasEmoji(newPassword) || hasEmoji(confirmPassword)) {
+      setNewPasswordError(hasEmoji(newPassword));
+      setConfirmPasswordError(hasEmoji(confirmPassword));
+      setPasswordErrorMessage('Password cannot contain emojis');
       if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       return;
     }

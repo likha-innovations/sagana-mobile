@@ -32,6 +32,7 @@ import { formatOtpResendError } from '@/lib/otp-input';
 
 import { FloatingInputField, OtpInputGroup, PasswordRequirements } from '@/components/auth';
 import { ProgressBar } from '@/components/ui/progress-bar';
+import { hasEmoji } from '@/lib/utils';
 import { StepTransition, type StepDirection } from '@/components/ui/step-transition';
 import { SuccessScreen } from '@/components/ui/success-screen';
 
@@ -224,6 +225,15 @@ export default function ForgotPasswordScreen() {
       if (!newPassword) setNewPasswordError(true);
       if (!confirmPassword) setConfirmPasswordError(true);
       setPasswordErrorMessage('Please enter and confirm your new password');
+      setFailedRequirements([]);
+      if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      return;
+    }
+
+    if (hasEmoji(newPassword) || hasEmoji(confirmPassword)) {
+      setNewPasswordError(hasEmoji(newPassword));
+      setConfirmPasswordError(hasEmoji(confirmPassword));
+      setPasswordErrorMessage('Password cannot contain emojis');
       setFailedRequirements([]);
       if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       return;
