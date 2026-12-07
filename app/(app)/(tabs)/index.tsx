@@ -29,6 +29,7 @@ import { MachineCard } from "@/components/devices/machine-card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { HistoryState } from "@/components/history/history-state";
 import { colors } from "@/constants";
+import { getActiveDashboardMachines } from "@/lib/dashboard";
 import { getBarangayName } from "@/lib/utils";
 import { createLogger } from "@/lib/logger";
 
@@ -57,9 +58,10 @@ export default function DashboardScreen() {
   const user = profileData || authUser;
   const firstName = user?.firstName || user?.fullName?.split(" ")[0] || "Operator";
   const metrics = dashboard.data;
-  const dashboardMachines = (machines.data ?? [])
-    .filter((machine) => !machine.removedAt)
-    .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
+  const dashboardMachines = getActiveDashboardMachines(
+    machines.data ?? [],
+    activeBatches.data ?? [],
+  );
 
   return (
     <View className="flex-1 bg-background">

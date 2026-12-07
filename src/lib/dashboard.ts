@@ -41,10 +41,44 @@ export function getDashboardMetrics(
   };
 }
 
+function parseTime(value?: string | null): number {
+  if (!value) return 0;
+  const ms = Date.parse(value);
+  return Number.isNaN(ms) ? 0 : ms;
+}
+
 export function getRecentCompletedBatches(batches: CompletedBatch[]) {
   return [...batches]
     .sort(
-      (a, b) => Date.parse(b.completionDate) - Date.parse(a.completionDate),
+      (a, b) => parseTime(b.completionDate) - parseTime(a.completionDate),
     )
     .slice(0, 3);
+}
+
+export function getActiveDashboardMachines(
+  machines: Machine[],
+  batches: CompostBatch[] = [],
+): Machine[] {
+  const activeBatchByMachine = new Map<string, CompostBatch>();
+  for (const batch of batches) {
+    if (batch.status !== "active") continue;
+    const prev = activeBatchByMachine.get(batch.machineId);
+    if (!prev || parseTime(batch.startDate) > parseTime(prev.startDate)) {
+      activeBatchByMachine.set(batch.machineId, batch);
+    }
+  }
+
+  const latestActivity = (machine: Machine) =>
+    Math.max(
+      parseTime(machine.latestReadings?.updatedAt),
+      parseTime(machine.lastSeen),
+      parseTime(activeBatchByMachine.get(machine.id)?.startDate),
+      parseTime(machine.createdAt),
+    );
+
+  return machines
+    .filter(
+      (machine) => !machine.removedAt && machine.status === "active",
+    )
+    .sort((a, b) => latestActivity(b) - latestActivity(a));
 }
