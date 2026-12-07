@@ -1,0 +1,71 @@
+name: Release Please & Production OTA
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release-please:
+    name: Release Please & OTA
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run Release Please
+        id: release
+        uses: googleapis/release-please-action@v4
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+      - name: Check EXPO_TOKEN for Production OTA
+        id: check-token
+        if: steps.release.outputs.release_created == 'true'
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "Skipping production OTA: EXPO_TOKEN secret is not configured yet." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.release.outputs.release_created == 'true' && steps.check-token.outputs.enabled == 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.release.outputs.release_created == 'true' && steps.check-token.outputs.enabled == 'true'
+        with:
+          node-version: '24.13.0'
+
+      - uses: pnpm/action-setup@v6
+        if: steps.release.outputs.release_created == 'true' && steps.check-token.outputs.enabled == 'true'
+        with:
+          version: '12.11.2'
+          run_install: false
+          cache: true
+
+      - name: Install dependencies
+        if: steps.release.outputs.release_created == 'true' && steps.check-token.outputs.enabled == 'true'
+        run: pnpm install --frozen-lockfile
+
+      - uses: expo/expo-github-action@v8
+        if: steps.release.outputs.release_created == 'true' && steps.check-token.outputs.enabled == 'true'
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Check native fingerprint & publish Production OTA
+        if: steps.release.outputs.release_created == 'true' && steps.check-token.outputs.enabled == 'true'
+        run: |
+          FINGERPRINT=$(pnpm dlx @expo/fingerprint fingerprint:generate | jq -r '.hash')
+          echo "Computed native fingerprint: $FINGERPRINT"
+          BUILD_COUNT=$(eas build:list --platform android --profile production --runtimeVersion "$FINGERPRINT" --status finished --limit 1 --json --non-interactive | jq 'length')
+          if [ "$BUILD_COUNT" -gt 0 ]; then
+            eas update --branch production --environment production --auto --non-interactive
+          else
+            echo "Native fingerprint changed ($FINGERPRINT). No matching production build found; run 'eas build --platform android --profile production' before shipping OTA." >> "$GITHUB_STEP_SUMMARY"
+          fi

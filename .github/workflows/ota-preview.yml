@@ -1,0 +1,62 @@
+name: EAS OTA Preview
+
+on:
+  push:
+    branches: [dev]
+
+permissions:
+  contents: read
+
+jobs:
+  ota-preview:
+    name: Publish Preview OTA
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check EXPO_TOKEN
+        id: check-token
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "Skipping preview OTA: EXPO_TOKEN secret is not configured yet." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.check-token.outputs.enabled == 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.check-token.outputs.enabled == 'true'
+        with:
+          node-version: '24.13.0'
+
+      - uses: pnpm/action-setup@v6
+        if: steps.check-token.outputs.enabled == 'true'
+        with:
+          version: '12.11.2'
+          run_install: false
+          cache: true
+
+      - name: Install dependencies
+        if: steps.check-token.outputs.enabled == 'true'
+        run: pnpm install --frozen-lockfile
+
+      - uses: expo/expo-github-action@v8
+        if: steps.check-token.outputs.enabled == 'true'
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Check native fingerprint & publish OTA
+        if: steps.check-token.outputs.enabled == 'true'
+        run: |
+          FINGERPRINT=$(pnpm dlx @expo/fingerprint fingerprint:generate | jq -r '.hash')
+          echo "Computed native fingerprint: $FINGERPRINT"
+          BUILD_COUNT=$(eas build:list --platform android --profile preview --runtimeVersion "$FINGERPRINT" --status finished --limit 1 --json --non-interactive | jq 'length')
+          if [ "$BUILD_COUNT" -gt 0 ]; then
+            eas update --branch preview --environment preview --auto --non-interactive
+          else
+            echo "Native fingerprint changed ($FINGERPRINT). No matching preview build found; run 'eas build --platform android --profile preview' before shipping OTA." >> "$GITHUB_STEP_SUMMARY"
+          fi
