@@ -17,7 +17,6 @@ import {
 import { Text } from "@/components/ui/text";
 import { Image } from "expo-image";
 import * as Haptics from "expo-haptics";
-import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import { toast } from "burnt";
 import { useQueryClient } from "@tanstack/react-query";
 import { useDynamicLayout } from "@/hooks/use-layout";
@@ -148,9 +147,24 @@ export default function LinearActuatorCollectScreen() {
   // Keep screen awake while floor is moving or raised so auto-lock doesn't pause the 5s heartbeat
   useEffect(() => {
     if (!isFloorRaised && !isMoving) return;
-    void activateKeepAwakeAsync("collection-floor").catch(() => {});
+    let active = true;
+    let keepAwakeMod: typeof import("expo-keep-awake") | null = null;
+
+    void import("expo-keep-awake")
+      .then((mod) => {
+        if (!active) return;
+        keepAwakeMod = mod;
+        return mod.activateKeepAwakeAsync("collection-floor");
+      })
+      .catch(() => {
+        // Native module unavailable in older dev clients until rebuilt
+      });
+
     return () => {
-      void deactivateKeepAwake("collection-floor").catch(() => {});
+      active = false;
+      if (keepAwakeMod) {
+        void keepAwakeMod.deactivateKeepAwake("collection-floor").catch(() => {});
+      }
     };
   }, [isFloorRaised, isMoving]);
 
