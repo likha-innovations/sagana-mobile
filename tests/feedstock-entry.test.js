@@ -35,6 +35,9 @@ function render(step, weights, options = {}) {
       useLocalSearchParams: () => ({}),
       useFocusEffect: () => {},
     },
+    "@/hooks/use-safe-router": {
+      useSafeRouter: () => ({}),
+    },
     "lucide-react-native": new Proxy({}, { get: (_, key) => key }),
     "expo-image": { Image: "Image" },
     "lottie-react-native": new Proxy({}, { get: () => "LottieView" }),

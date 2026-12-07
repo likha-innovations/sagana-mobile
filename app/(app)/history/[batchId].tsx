@@ -7,7 +7,8 @@ import {
   useWindowDimensions,
 } from "react-native";
 import { Text } from "@/components/ui/text";
-import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import { useFocusEffect, useLocalSearchParams } from "expo-router";
+import { useSafeRouter } from "@/hooks/use-safe-router";
 import { differenceInCalendarDays, format, parseISO } from "date-fns";
 import { LinearGradient } from "expo-linear-gradient";
 import { ChartSpline, ListClock } from "lucide-react-native";
@@ -28,7 +29,7 @@ export default function CompletedBatchScreen() {
       logger.screen("Completed Batch", { batchId });
     }, [batchId]),
   );
-  const router = useRouter();
+  const router = useSafeRouter();
   const query = useCompletedBatches();
   const batch = query.data?.find((item) => item.id === batchId);
   const { scrollPaddingBottom } = useDynamicLayout();

@@ -8,6 +8,8 @@ import {
 import { Text } from '@/components/ui/text';
 import { cva, type VariantProps } from 'class-variance-authority';
 import * as Haptics from 'expo-haptics';
+import { usePressGuard } from '@/hooks/use-press-guard';
+import { DEFAULT_PRESS_COOLDOWN_MS } from '@/lib/press-guard';
 import { cn } from '@/lib/utils';
 
 export const buttonVariants = cva(
@@ -69,6 +71,7 @@ export interface ButtonProps
   className?: string;
   textClassName?: string;
   maxFontSizeMultiplier?: number | null;
+  cooldownMs?: number;
 }
 
 export const Button = forwardRef<ElementRef<typeof Pressable>, ButtonProps>(
@@ -84,17 +87,23 @@ export const Button = forwardRef<ElementRef<typeof Pressable>, ButtonProps>(
       className,
       textClassName,
       maxFontSizeMultiplier = 1.3,
+      cooldownMs = DEFAULT_PRESS_COOLDOWN_MS,
       onPress,
       ...props
     },
     ref
   ) => {
-    const handlePress = (e: any) => {
-      if (loading || disabled) return;
+    const guardPress = usePressGuard(cooldownMs);
+    const guardedPress = guardPress((e: any) => {
       if (haptic && Platform.OS !== 'web') {
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       }
-      onPress?.(e);
+      return onPress?.(e);
+    });
+
+    const handlePress = (e: any) => {
+      if (loading || disabled) return;
+      guardedPress(e);
     };
 
     return (

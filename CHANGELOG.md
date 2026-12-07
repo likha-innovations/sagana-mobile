@@ -5,6 +5,34 @@ All notable changes to the SAGANA Mobile application will be documented in this 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- **Linear Actuator & Collection Flow (#73, #77)**: Added manual linear actuator override, middle-door safety interlock, uninterruptible 18s stroke lock, hardware floor-state sync, 4s command acknowledgment timeout, and live `COLLECTION_MODE` firmware sync.
+- **Aeration Settings & Live Countdown (#73)**: Added aeration settings screen and custom cycle modal with `AERATION_CONFIG` firmware dispatch, device twin sync, 5s overview polling, server-time clock-skew compensation, and offline pause state.
+- **Wi-Fi QR Code Scanner (#73, #77)**: Added QR scanner to machine registration and Wi-Fi settings supporting standard, router-sticker (`<SSID> <PASSWORD>`), JSON, and multiline formats with auto-submit.
+- **Directional Navigation Transitions (#117)**: Added directional back/next transitions across navigation stacks and multi-step wizards.
+- **Reusable UI & Mascot States (#73, #101, #114)**: Added reusable `SuccessScreen`, mascot illustrations for empty/milestone/hardware prompts, `FloatingInput` in registration, Turn off Bluetooth prompt, active-batch remove warning, and tap-to-scroll from `MachineCard` sensor tiles.
+- **User First & Last Name Support (#121)**: Added `firstName` and `lastName` to `User` schema, auth context, edit-profile, and greetings.
+
+### Changed
+- **BREAKING (#120, #122, #124)**: Removed `userId` from batch and notification contracts and dropped legacy `fullName` from Clerk `unsafeMetadata`.
+- **Navigation Architecture (#66, #73)**: Hoisted detail screens out of `(tabs)` and flattened tab roots.
+- **Design System & Typography (#73, #76, #116)**: Migrated arbitrary pixel classes to 100% native Tailwind semantic tokens, enforced `Spotify Mix` font across inputs and placeholders, and aligned machine cards, collect screen, aeration modal, and Wi-Fi QR layouts with Figma.
+- **Machine Registration & Sorting (#114)**: Registered machine immediately after the Wi-Fi step (renaming on the name step), sorted newest machines first, and prioritized online available machines in the batch picker.
+- **Notification Filtering (#73)**: Isolated routine automation logs to the machine settings view with updated icons.
+- **Android Config (#126)**: Dropped unused `RECORD_AUDIO` permission and gitignored `google-services.json`.
+- **Documentation (#118, #123)**: Synced VitePress docs with hoisted navigation, auth profile (`firstName`/`lastName`), and updated backend contracts.
+
+### Fixed
+- **Navigation & Tap Spam Prevention (#125)**: Guarded stack navigation and action buttons against rapid duplicate taps.
+- **Auth & OTP Flows (#73, #101, #115)**: Fixed OTP resend, enforced numeric dialpad and autofill on OTP fields, aligned sign-up password rules with change-password, wrapped change-password screens in `ScrollView`, decoupled signed-in auth guard from onboarding check, and prevented premature redirect from sign-up success.
+- **BLE & Wi-Fi Provisioning (#73, #114)**: Added `NEARBY_WIFI_DEVICES` for Android 13+ SSID reading, 10s GATT connect timeout, auto-scan on Bluetooth enable/drop, retry on scan errors, disconnect redirect back to Connect step, and cleared stale connected state.
+- **Batch & Telemetry State (#114, #115)**: Enforced 40–70 kg feedstock cap, cleared cached `latestReadings` when a batch finishes, reset floor state immediately on `actuator_stopped`, and prevented telemetry from clobbering lowered floor state.
+- **UI & Input Polish (#114)**: Fixed `FloatingInput` focus/blur state, Android keyboard-avoiding padding on aeration modal, offline sensor dimming/warning styles, and first onboarding Lottie asset.
+
+---
+
 ## [1.4.0] - 2026-11-18
 
 ### Added

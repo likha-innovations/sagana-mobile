@@ -54,3 +54,5 @@ graphify-out/
 
 # local task tracking
 tasks/
+
+google-services.json

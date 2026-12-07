@@ -2,7 +2,9 @@ import type { ReactNode } from "react";
 import { View, Pressable, useWindowDimensions } from "react-native";
 import { Text } from "@/components/ui/text";
 import { ChevronLeft } from "lucide-react-native";
-import { useRouter, type Href } from "expo-router";
+import { type Href } from "expo-router";
+import { useSafeRouter } from "@/hooks/use-safe-router";
+import { usePressGuard } from "@/hooks/use-press-guard";
 import { useDynamicLayout } from "@/hooks/use-layout";
 import { colors } from "@/constants";
 
@@ -19,12 +21,13 @@ export function HistoryHeader({
   onBack?: () => void;
   fallbackHref?: Href;
 }) {
-  const router = useRouter();
+  const router = useSafeRouter();
+  const guardPress = usePressGuard();
   const { width, fontScale } = useWindowDimensions();
   const stack = width < 360 || fontScale > 1.2;
   const { headerPaddingTop } = useDynamicLayout();
 
-  const handleBack = () => {
+  const handleBack = guardPress(() => {
     if (onBack) {
       onBack();
       return;
@@ -34,7 +37,7 @@ export function HistoryHeader({
     } else {
       router.replace(fallbackHref ?? "/(app)/(tabs)/history");
     }
-  };
+  });
 
   return (
     <View

@@ -11,7 +11,7 @@ import {
   type TextInput,
 } from 'react-native';
 import { Text } from '@/components/ui/text';
-import { useRouter } from 'expo-router';
+import { useSafeRouter } from '@/hooks/use-safe-router';
 import * as Haptics from 'expo-haptics';
 import { ChevronLeft } from 'lucide-react-native';
 import { useAuthContext } from '@/context/auth-context';
@@ -25,7 +25,7 @@ const logger = createLogger('ChangePasswordNew');
 
 export default function ChangePasswordNewScreen() {
   const { insets } = useDynamicLayout();
-  const router = useRouter();
+  const router = useSafeRouter();
   const { updatePassword } = useAuthContext();
 
   useEffect(() => {

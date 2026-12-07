@@ -190,6 +190,7 @@ describe("notifications lib & routing", () => {
         addNotificationResponseReceivedListener: jest.fn(),
       },
       "expo-router": { router: routerMock },
+      "@/lib/navigation-guard": { guardRouter: (r) => r },
       "@/types/notification": {},
       "@/lib/logger": {
         createLogger: () => ({ info: jest.fn(), warn: jest.fn() }),
@@ -246,6 +247,7 @@ describe("notifications lib & routing", () => {
         addNotificationResponseReceivedListener: jest.fn(),
       },
       "expo-router": { router: {} },
+      "@/lib/navigation-guard": { guardRouter: (r) => r },
       "@/types/notification": {},
       "@/lib/logger": {
         createLogger: () => ({ info: jest.fn(), warn: jest.fn() }),
@@ -308,6 +310,7 @@ describe("notifications lib & routing", () => {
           },
         },
       },
+      "@/lib/navigation-guard": { guardRouter: (r) => r },
       "@/types/notification": {},
       "@/lib/logger": {
         createLogger: () => ({ info: jest.fn(), warn: jest.fn() }),

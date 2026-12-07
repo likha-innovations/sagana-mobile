@@ -13,46 +13,64 @@ src/
 ├── api/                  # 🌐 STRICTLY REST API & HTTP CALLS
 │   ├── client.ts         # Typed apiFetch wrapper around native fetch
 │   ├── user.api.ts       # getProfile(), updateProfile()
-│   ├── device.api.ts     # (Phase 4) getDevices(), getTelemetry()
+│   ├── machine.api.ts    # Machine CRUD, telemetry & command endpoints
+│   ├── batch.api.ts      # Compost batch lifecycle endpoints
+│   ├── notifications.api.ts # Notification list, unread count & mark-read
+│   ├── barangays.api.ts  # Barangay lookup & code validation
 │   └── index.ts          # Barrel export for API endpoints
 │
 ├── hooks/                # 🎣 ALL TANSTACK & REACT HOOKS
 │   ├── use-profile.ts    # TanStack useQuery / useMutation calling userApi
-│   ├── use-devices.ts    # (Phase 4) TanStack useQuery calling deviceApi
-│   ├── use-socket.ts     # (Phase 4) WebSocket telemetry subscription hook
-│   ├── use-bluetooth.ts  # (Phase 4) BLE scanning & pairing hook
+│   ├── use-machines.ts   # TanStack useQuery / useMutation calling machineApi
+│   ├── use-batches.ts    # Compost batch queries & mutations
+│   ├── use-notifications.ts # Notification queries & mutations
+│   ├── use-socket.ts     # WebSocket telemetry & notification subscription hook
+│   ├── use-bluetooth.ts  # BLE scanning & pairing hook
+│   ├── use-safe-router.ts # Guarded Expo Router wrapper (prevents stack spam)
+│   ├── use-press-guard.ts # Cooldown + async in-flight lock for custom pressables
+│   ├── use-layout.ts     # Dynamic safe-area, header, and tab-bar clearance metrics
+│   ├── use-network.ts    # NetInfo connectivity state wrapper
 │   └── index.ts          # Barrel export for hooks
 │
 ├── components/           # 🎨 ALL VISUAL UI
-│   ├── ui/               # Base primitives (@rn-primitives: button, input, card)
-│   ├── auth/             # Auth UI (auth-header.tsx, oauth-buttons.tsx)
+│   ├── ui/               # Base primitives & shared screen/wizard components (Button, Input, Card, ConfirmModal, ErrorModal, EmptyState, LoadingScreen, SuccessScreen, StepTransition, ProgressBar, Skeleton)
+│   ├── auth/             # Auth UI (floating-input, otp-input, password-requirements, policy-bottom-sheet)
+│   ├── dashboard/        # Dashboard cards, quick actions & notification bell
+│   ├── devices/          # Machine cards, sensor stats, trend graphs & Wi-Fi/BLE modals
+│   ├── history/          # Shared HistoryHeader, HistoryState, date filters & history views
 │   ├── navigation/       # App navigation (bottom-tab-bar.tsx)
-│   └── devices/          # (Phase 4) Device UI cards & telemetry charts
+│   └── notifications/    # Notification card items
 │
 ├── context/              # 🔐 GLOBAL APP STATE MACHINES
 │   └── auth-context.tsx  # Centralized AuthProvider & useAuthContext
 │
+├── dev/                  # 🛠️ DEV-ONLY UTILITIES
+│   └── dev-shortcuts.ts  # useDevShortcuts() for __DEV__ deep-link route jumping (wired in app/_layout.tsx)
+│
 ├── lib/                  # 🔌 HARDWARE DRIVERS, NATIVE SDKs & UTILITIES
 │   ├── token-cache.ts    # SecureStore hardware persistence
-│   ├── socket.ts         # (Phase 4) Socket.IO client instance
-│   ├── bluetooth.ts      # (Phase 4) BLE manager (scanning/GATT)
+│   ├── socket.ts         # Socket.IO client instance
+│   ├── bluetooth.ts      # BLE manager (scanning/GATT)
+│   ├── navigation-guard.ts # Pure navigation cooldown & guardRouter()
+│   ├── press-guard.ts    # Pure press cooldown & async in-flight lock
 │   ├── logger.ts         # Centralized scoped Logger (createLogger)
 │   └── utils.ts          # cn() class helper
 │
 └── types/                # 📦 CENTRALIZED SCHEMAS & CONTRACTS
     ├── auth.ts           # Prisma User schema & form validators
     ├── api.ts            # ApiResponse<T>, ApiError
-    ├── device.ts         # (Phase 4) IoT device models
+    ├── machine.ts        # IoT machine & telemetry models
     └── index.ts          # Barrel export: export * from '@/types'
 ```
 
 ## 2. Routing Hierarchy & Layout Groups
 - Always use Expo Router layout groups:
   - `(auth)` for public authentication flows (`sign-in`, `sign-up`, `forgot-password`).
-  - `(app)` for protected application routes (`(tabs)`: `index`, `devices`, `analytics`, `profile`).
+  - `(app)` for protected application routes (`(tabs)`: `index`, `machines`, `history`, `profile`).
 - The root layout (`app/_layout.tsx`) must wrap all global providers in the following order:
   `GestureHandlerRootView` -> `ClerkProvider` -> `ClerkLoaded` -> `AuthProvider` -> `QueryClientProvider`.
 - Use the route guard in `app/_layout.tsx` to automatically redirect unauthenticated users to `(auth)/sign-in` and authenticated users to `(app)/(tabs)`.
+- Use `useSafeRouter()` from `@/hooks/use-safe-router` (or `guardRouter()` outside React) instead of raw `useRouter()`/`router` from `expo-router` for all interactive navigation, and use `router.navigate()` for tab switches.
 
 ## 3. Centralized Authentication (`AuthContext`)
 - All authentication actions (`signIn`, `signUp`, `verifyEmail`, `signInWithGoogle`, `resetPassword`, `signOut`) must be consumed via `useAuthContext()` from `@/context/auth-context`.

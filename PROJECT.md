@@ -4,29 +4,31 @@ Mobile client for Sagana platform built with Expo SDK 57, React 19, React Native
 
 ## Commands
 
-- `npm run dev` or `npm run start:app` — Start Expo development server
-- `npm start` — Start Expo and VitePress documentation concurrently
-- `npm run android` — Launch on Android emulator/device
-- `npm run ios` — Launch on iOS simulator/device
-- `npm run web` — Run web preview
-- `npm run typecheck` — TypeScript type checking (`tsc --noEmit`)
-- `npm run lint` — ESLint validation and autofix
-- `npm run format` — Prettier formatting across codebase
-- `npm run docs:dev` — VitePress documentation dev server
-- `npx expo-doctor` — Verify native SDK package compatibility and peer dependencies
+- `pnpm start` — Start Expo development server (`expo start`)
+- `pnpm run start:dev` — Start Expo and VitePress documentation concurrently
+- `pnpm run android` — Launch on Android emulator/device
+- `pnpm run ios` — Launch on iOS simulator/device
+- `pnpm run web` — Run web preview
+- `pnpm test` — Run Jest test suite
+- `pnpm run typecheck` — TypeScript type checking (`tsc --noEmit`)
+- `pnpm run lint` — ESLint validation and autofix
+- `pnpm run format` — Prettier formatting across codebase
+- `pnpm run docs:dev` — VitePress documentation dev server
+- `pnpm exec expo-doctor` — Verify native SDK package compatibility and peer dependencies
 
 ## Architecture & Conventions
 
 - **Flat-Layered Architecture (`src/`)**:
   - `src/api/`: Typed REST endpoints (`apiFetch<T>`) — native fetch wrapper, unwraps `{ success, data }`, handles Clerk JWT injection. Modules: `user.api.ts`, `barangays.api.ts`, `machine.api.ts`, `notifications.api.ts`.
   - `src/hooks/`: TanStack Query v5 query/mutation hooks (`use-profile.ts`, `use-machines.ts`, `use-socket.ts`, `use-notifications.ts`).
-  - `src/components/`: UI primitives (`@rn-primitives` + `cva`), auth widgets, navigation elements (`notification-bell.tsx`).
+  - `src/components/`: UI primitives (`@rn-primitives` + `cva`), auth widgets, dashboard/machine/history components, navigation elements (`notification-bell.tsx`), and shared screen/wizard primitives (`ConfirmModal`, `ErrorModal`, `EmptyState`, `LoadingScreen`, `SuccessScreen`, `StepTransition`, `ProgressBar`, `HistoryState`, `HistoryHeader`, `Skeleton`).
   - `src/context/`: Centralized state machines (`auth-context.tsx` wrapping Clerk Core).
+  - `src/dev/`: Dev-only utilities (`dev-shortcuts.ts` via `useDevShortcuts()` for `__DEV__` deep-link route jumping).
   - `src/lib/`: Native hardware persistence (`token-cache.ts` using `expo-secure-store`), `socket.ts`, `notifications.ts` (Expo local push alerts & cold launch), logger (`createLogger` / `Logger`), and `cn()` utility.
   - `src/types/`: Single source of truth schemas (`auth.ts`, `api.ts`, `device.ts`) using Zod-first validation and inferred TypeScript types.
 - **Routing Hierarchy (`app/`)**:
   - `(auth)`: Public authentication screens (`sign-in`, `sign-up`, `forgot-password`).
-  - `(app)`: Protected app layouts and tabs (`(tabs)`: `index`, `profile`, `notifications.tsx`).
+  - `(app)`: Protected app layouts and tabs (`(tabs)`: `index`, `machines`, `history`, `profile`).
   - `_layout.tsx`: Provider pipeline: `GestureHandlerRootView` → `ClerkProvider` → `ClerkLoaded` → `AuthProvider` → `QueryClientProvider`.
   - AuthGate: Redirects unauthenticated users to `/(auth)/sign-in` and authenticated users to `/(app)/(tabs)`.
 - **UI & Styling**:
@@ -38,11 +40,12 @@ Mobile client for Sagana platform built with Expo SDK 57, React 19, React Native
   - Tactile feedback with `expo-haptics` and toast notifications via `burnt`.
   - **Bottom Sheets**: Use `@gorhom/bottom-sheet` (via `BottomSheetModal`) for all bottom sheet modals to ensure smooth animations and native-like physics.
   - **Bottom Tab Bar**: Use `useDynamicLayout()` for `scrollPaddingBottom`, `floatingBottom`, and `stackScrollPadding`. Do not copy fixed tab-clearance values. The maintained UI workflow is `.agents/skills/ui-craftsman/SKILL.md`.
+  - **Responsive Narrow-Screen / Large-Text Breakpoint**: Stack/wrap dense layouts using `width < 360 || fontScale > 1.2` via `useWindowDimensions()`.
 - **Telemetry & Logging**:
   - Centralized logger (`src/lib/logger.ts`) formatted in `Asia/Manila` timezone. No raw `console.log` in production.
 - **Git & Commits**:
   - Conventional Commits format (`feat`, `fix`, `docs`, `refactor`, `chore`).
-  - Pre-commit verification enforced via Husky (`.husky/pre-commit` runs `npm run lint` and `npm run typecheck`).
+  - Pre-commit verification enforced via Husky (`.husky/pre-commit` runs `pnpm run lint` and `pnpm run typecheck`).
 
 ## Current Features & Routes
 

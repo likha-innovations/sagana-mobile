@@ -1,5 +1,6 @@
 import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
+import { guardRouter } from '@/lib/navigation-guard';
 import type { NotificationItem } from '@/types/notification';
 import { createLogger } from '@/lib/logger';
 
@@ -78,15 +79,16 @@ export function handleNotificationResponse(
     | undefined;
 
   logger.info('User responded to notification banner', data);
+  const safeRouter = guardRouter(router);
 
   if (data?.route && typeof data.route === 'string') {
-    router.push(data.route as any);
+    safeRouter.push(data.route as any);
   } else if (data?.batchId) {
-    router.push(`/history/${data.batchId}` as any);
+    safeRouter.push(`/history/${data.batchId}` as any);
   } else if (data?.machineId) {
-    router.push(`/machines/${data.machineId}` as any);
+    safeRouter.push(`/machines/${data.machineId}` as any);
   } else {
-    router.push('/notifications' as any);
+    safeRouter.push('/notifications' as any);
   }
 }
 

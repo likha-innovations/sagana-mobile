@@ -1,12 +1,12 @@
 import { View, Pressable } from "react-native";
 import { Text } from "@/components/ui/text";
-import { useRouter } from "expo-router";
+import { useSafeRouter } from "@/hooks/use-safe-router";
 import { Bell } from "lucide-react-native";
 import { colors } from "@/constants";
 import { useUnreadNotificationsCount } from "@/hooks/use-notifications";
 
 export function NotificationBell() {
-  const router = useRouter();
+  const router = useSafeRouter();
   const { data: unreadCount = 0 } = useUnreadNotificationsCount();
   const hasUnread = unreadCount > 0;
 
