@@ -259,6 +259,13 @@ export default function MachineSettingsScreen() {
       if (Platform.OS !== "web") {
         void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       }
+      if (
+        err instanceof Error &&
+        (err.message.includes("disconnected") ||
+          err.message.includes("Bluetooth was turned off"))
+      ) {
+        return;
+      }
       const msg =
         err instanceof Error
           ? err.message

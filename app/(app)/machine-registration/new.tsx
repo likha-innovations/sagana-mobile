@@ -434,8 +434,8 @@ export default function AddMachineScreen() {
               <WifiCredentialsStep
                 control={control}
                 setValue={setValue}
-                isConnecting={isConnectingWifi}
-                errorMessage={provisioningError}
+                isConnecting={!connectionLost && isConnectingWifi}
+                errorMessage={connectionLost ? null : provisioningError}
                 onDismissError={clearProvisioningError}
                 onQrAutoSubmit={() => void handleNext()}
               />

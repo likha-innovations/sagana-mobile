@@ -262,12 +262,15 @@ export function useBluetooth(): BluetoothState {
       disconnectSubscriptionRef.current = connected.onDisconnected((disconnectErr) => {
         if (isRegistrationCompleteRef.current) return;
         logger.warn('BLE device disconnected unexpectedly', { message: disconnectErr?.message });
+        clearProvisioningTimeout();
         cleanupNotificationSubscription();
         cleanupDisconnectSubscription();
         deviceRef.current = null;
         setConnectedDevice(null);
         setConnectingDeviceId(null);
         setFailedDeviceId(null);
+        setProvisioningStatus('idle');
+        setProvisioningError(null);
         setConnectionLost(true);
         setStatus('error');
         setErrorMessage('Machine disconnected. Please reconnect via Bluetooth.');
@@ -502,6 +505,8 @@ export function useBluetooth(): BluetoothState {
         if (wasConnected) {
           setConnectionLost(true);
         }
+        setProvisioningStatus('idle');
+        setProvisioningError(null);
         setStatus((prev) => {
           if (prev === 'idle') return prev;
           autoScanOnBtOnRef.current = true;
