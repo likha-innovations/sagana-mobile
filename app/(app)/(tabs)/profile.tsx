@@ -73,10 +73,18 @@ export default function ProfileScreen() {
             </LinearGradient>
             
             <View className="flex-1 gap-1">
-              <Text className="text-sm font-bold text-foreground">
+              <Text
+                numberOfLines={1}
+                ellipsizeMode="tail"
+                className="text-sm font-bold text-foreground"
+              >
                 {user?.fullName || 'Neo Isaiah D. Nimo'}
               </Text>
-              <Text className="text-sm text-foreground font-sans">
+              <Text
+                numberOfLines={1}
+                ellipsizeMode="tail"
+                className="text-sm text-foreground font-sans"
+              >
                 {barangayName}
               </Text>
             </View>

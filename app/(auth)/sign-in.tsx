@@ -210,6 +210,7 @@ export default function SignInScreen() {
                     onChangeText={handlePasswordChange}
                     hasError={passwordError}
                     isPassword
+                    maxLength={64}
                     returnKeyType="done"
                     inputRef={passwordInputRef}
                     onSubmitEditing={handleLoginPress}

@@ -33,6 +33,7 @@ export const Input = forwardRef<TextInput, InputProps>(
       containerClassName,
       controlClassName,
       secureTextEntry,
+      maxLength = 100,
       className,
       onFocus,
       onBlur,
@@ -71,6 +72,7 @@ export const Input = forwardRef<TextInput, InputProps>(
               ref={ref}
               placeholderTextColor={colors.gray.textIcon}
               secureTextEntry={isSecure}
+              maxLength={maxLength}
               onChangeText={
                 onChangeText
                   ? (text) => {

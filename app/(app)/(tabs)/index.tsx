@@ -76,12 +76,20 @@ export default function DashboardScreen() {
         <View className="gap-8 px-4">
           <View className="flex-row items-center justify-between">
             <View className="flex-1 gap-2 pr-2">
-              <Text className="text-xl font-bold text-foreground">
+              <Text
+                numberOfLines={1}
+                ellipsizeMode="tail"
+                className="text-xl font-bold text-foreground"
+              >
                 Hello, {firstName}!
               </Text>
               <View className="flex-row items-center gap-1.5">
                 <MapPin size={16} color={colors.semantic.foreground} />
-                <Text className="flex-1 text-sm font-sans text-foreground">
+                <Text
+                  numberOfLines={1}
+                  ellipsizeMode="tail"
+                  className="flex-1 text-sm font-sans text-foreground"
+                >
                   {getBarangayName(user, barangays)}
                 </Text>
               </View>
