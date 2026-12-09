@@ -8,7 +8,7 @@ import {
 import { Text } from "@/components/ui/text";
 import { Eye, EyeOff } from "lucide-react-native";
 import { colors } from "@/constants";
-import { cn } from "@/lib/utils";
+import { cn, hasEmoji } from "@/lib/utils";
 
 export interface InputProps extends TextInputProps {
   label?: string;
@@ -36,6 +36,7 @@ export const Input = forwardRef<TextInput, InputProps>(
       className,
       onFocus,
       onBlur,
+      onChangeText,
       ...props
     },
     ref,
@@ -70,6 +71,14 @@ export const Input = forwardRef<TextInput, InputProps>(
               ref={ref}
               placeholderTextColor={colors.gray.textIcon}
               secureTextEntry={isSecure}
+              onChangeText={
+                onChangeText
+                  ? (text) => {
+                      if (hasEmoji(text)) return;
+                      onChangeText(text);
+                    }
+                  : undefined
+              }
               onFocus={(e) => {
                 setIsFocused(true);
                 onFocus?.(e);

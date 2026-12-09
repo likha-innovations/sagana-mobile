@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback, type RefObject } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import {
   View,
   ScrollView,
@@ -11,7 +11,6 @@ import {
   ActivityIndicator,
   BackHandler,
   useWindowDimensions,
-  type TextInputProps,
   type NativeSyntheticEvent,
   type TextInputKeyPressEventData,
 } from 'react-native';
@@ -21,15 +20,8 @@ import { useFocusEffect } from 'expo-router';
 import { useSafeRouter } from '@/hooks/use-safe-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import * as Haptics from 'expo-haptics';
-import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withTiming,
-  interpolate,
-  Easing,
-} from 'react-native-reanimated';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { ChevronLeft, Eye, EyeOff, X, Calendar } from 'lucide-react-native';
+import { ChevronLeft, Calendar } from 'lucide-react-native';
 import { GoogleIcon } from '@/components/icons';
 import { ErrorModal } from '@/components/ui/error-modal';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
@@ -37,6 +29,7 @@ import { SuccessScreen } from '@/components/ui/success-screen';
 import { ProgressBar } from '@/components/ui/progress-bar';
 import { StepTransition, type StepDirection } from '@/components/ui/step-transition';
 import {
+  FloatingInputField,
   PolicyBottomSheet,
   BirthdayBottomSheet,
   PasswordRequirements,
@@ -46,182 +39,10 @@ import { useAuthContext, InvalidBarangayCodeError, MissingSignupRequirementsErro
 import { barangayApi } from '@/api/barangays.api';
 import { userApi } from '@/api/user.api';
 import { createLogger } from '@/lib/logger';
-import { cn } from '@/lib/utils';
+import { cn, hasEmoji } from '@/lib/utils';
 import { changeOtpCode, formatOtpResendError } from '@/lib/otp-input';
 
 const logger = createLogger('SignUpScreen');
-
-// --- Figma Component: Floating Label Input Field (58px height, rounded-2xl) ---
-interface FloatingInputFieldProps {
-  label: string;
-  value: string;
-  onChangeText: (text: string) => void;
-  placeholder?: string;
-  isPassword?: boolean;
-  clearable?: boolean;
-  hasError?: boolean;
-  keyboardType?: TextInputProps['keyboardType'];
-  autoCapitalize?: TextInputProps['autoCapitalize'];
-  returnKeyType?: TextInputProps['returnKeyType'];
-  onSubmitEditing?: () => void;
-  inputRef?: RefObject<TextInput | null>;
-  trailingIcon?: React.ReactNode;
-  onTrailingPress?: () => void;
-  editable?: boolean;
-  onPress?: () => void;
-}
-
-function FloatingInputField({
-  label,
-  value,
-  onChangeText,
-  placeholder,
-  isPassword = false,
-  clearable = false,
-  hasError = false,
-  keyboardType = 'default',
-  autoCapitalize = 'none',
-  returnKeyType,
-  onSubmitEditing,
-  inputRef,
-  trailingIcon,
-  onTrailingPress,
-  editable = true,
-  onPress,
-}: FloatingInputFieldProps) {
-  const [isFocused, setIsFocused] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
-
-  const hasValue = value.length > 0;
-  const isFloating = isFocused || hasValue;
-
-  const floatProgress = useSharedValue(hasValue ? 1 : 0);
-
-  useEffect(() => {
-    floatProgress.value = withTiming(isFloating ? 1 : 0, {
-      duration: 170,
-      easing: Easing.bezier(0.25, 0.1, 0.25, 1),
-    });
-  }, [isFloating, floatProgress]);
-
-  const animatedLabelStyle = useAnimatedStyle(() => {
-    const translateY = interpolate(floatProgress.value, [0, 1], [0, -10]);
-    const scale = interpolate(floatProgress.value, [0, 1], [1, 0.78]);
-
-    return {
-      transform: [{ translateY }, { scale }],
-      transformOrigin: 'left center',
-    };
-  });
-
-  return (
-    <Pressable
-      onPress={() => {
-        if (onPress) {
-          onPress();
-          return;
-        }
-        if (editable) {
-          inputRef?.current?.focus();
-        }
-      }}
-      className={cn(
-        'w-full h-14.5 rounded-2xl border-[1.5px] px-5 flex-row items-center justify-between bg-background transition-colors',
-        hasError
-          ? 'border-destructive bg-destructive/[0.03]'
-          : isFocused
-            ? 'border-foreground/40'
-            : 'border-input',
-        !editable && 'opacity-60',
-      )}
-    >
-      <View className="flex-1 justify-center h-full relative">
-        <Animated.View
-          pointerEvents="none"
-          style={[
-            {
-              position: 'absolute',
-              left: 0,
-              top: 19,
-            },
-            animatedLabelStyle,
-          ]}
-        >
-          <Text
-            className={cn(
-              'text-sm select-none',
-              hasError
-                ? 'text-destructive font-medium'
-                : 'text-muted-foreground font-sans'
-            )}
-          >
-            {label}
-          </Text>
-        </Animated.View>
-
-        <TextInput
-          ref={inputRef}
-          value={value}
-          onChangeText={onChangeText}
-          placeholder={isFloating ? placeholder : undefined}
-          placeholderTextColor="#96958F"
-          secureTextEntry={isPassword && !showPassword}
-          keyboardType={keyboardType}
-          autoCapitalize={autoCapitalize}
-          returnKeyType={returnKeyType}
-          onSubmitEditing={onSubmitEditing}
-          onFocus={() => setIsFocused(true)}
-          onBlur={() => setIsFocused(false)}
-          editable={editable}
-          pointerEvents={editable ? 'auto' : 'none'}
-          style={{
-            paddingTop: isFloating ? 14 : 0,
-          }}
-          className="text-sm font-sans text-foreground p-0 m-0 w-full h-full"
-        />
-      </View>
-
-      {isPassword && hasValue && (
-        <Pressable
-          onPress={() => setShowPassword((prev) => !prev)}
-          hitSlop={8}
-          className="p-1 -mr-1"
-          accessibilityRole="button"
-          accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
-        >
-          {showPassword ? (
-            <EyeOff size={18} color={hasError ? '#E84C4C' : '#414141'} />
-          ) : (
-            <Eye size={18} color={hasError ? '#E84C4C' : '#414141'} />
-          )}
-        </Pressable>
-      )}
-
-      {clearable && hasValue && isFocused && editable && (
-        <Pressable
-          onPress={() => onChangeText('')}
-          hitSlop={8}
-          className="p-1 -mr-1"
-          accessibilityRole="button"
-          accessibilityLabel="Clear input"
-        >
-          <X size={16} color="#414141" />
-        </Pressable>
-      )}
-
-      {trailingIcon && (!clearable || !hasValue || !isFocused) && (
-        <Pressable
-          onPress={onTrailingPress}
-          hitSlop={8}
-          className="p-1 -mr-1"
-          accessibilityRole="button"
-        >
-          {trailingIcon}
-        </Pressable>
-      )}
-    </Pressable>
-  );
-}
 
 // --- Figma Component: Fluid 6-Box OTP Input Field ---
 interface OtpInputGroupProps {
@@ -235,6 +56,7 @@ function OtpInputGroup({ code, onChangeCode, hasError = false }: OtpInputGroupPr
   const selections = useRef<({ start: number; end: number } | undefined)[]>([]);
 
   const handleCharChange = (text: string, index: number) => {
+    if (hasEmoji(text)) return;
     const cleaned = text.replace(/[^0-9]/g, '');
     if (cleaned.length > 0) {
       onChangeCode(changeOtpCode(code, text, index, selections.current[index]));
@@ -589,6 +411,14 @@ export default function SignUpScreen() {
       if (!password) setPasswordError(true);
       if (!confirmPassword) setConfirmPasswordError(true);
       setPasswordErrorMessage('Please enter and confirm your password');
+      if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      return;
+    }
+
+    if (hasEmoji(password) || hasEmoji(confirmPassword)) {
+      setPasswordError(hasEmoji(password));
+      setConfirmPasswordError(hasEmoji(confirmPassword));
+      setPasswordErrorMessage('Password cannot contain emojis');
       if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       return;
     }

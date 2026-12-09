@@ -8,14 +8,16 @@ import Animated, {
   interpolate,
   Easing,
 } from 'react-native-reanimated';
-import { Eye, EyeOff, CircleAlert } from 'lucide-react-native';
-import { cn } from '@/lib/utils';
+import { Eye, EyeOff, CircleAlert, X } from 'lucide-react-native';
+import { cn, hasEmoji } from '@/lib/utils';
 
 export interface FloatingInputFieldProps {
   label: string;
   value: string;
   onChangeText: (text: string) => void;
+  placeholder?: string;
   isPassword?: boolean;
+  clearable?: boolean;
   hasError?: boolean;
   keyboardType?: TextInputProps['keyboardType'];
   autoCapitalize?: TextInputProps['autoCapitalize'];
@@ -25,13 +27,16 @@ export interface FloatingInputFieldProps {
   editable?: boolean;
   onPress?: () => void;
   trailingIcon?: ReactNode;
+  onTrailingPress?: () => void;
 }
 
 export function FloatingInputField({
   label,
   value,
   onChangeText,
+  placeholder,
   isPassword = false,
+  clearable = false,
   hasError = false,
   keyboardType = 'default',
   autoCapitalize = 'none',
@@ -41,6 +46,7 @@ export function FloatingInputField({
   editable = true,
   onPress,
   trailingIcon,
+  onTrailingPress,
 }: FloatingInputFieldProps) {
   const [isFocused, setIsFocused] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -77,6 +83,11 @@ export function FloatingInputField({
     }
   };
 
+  const handleChangeText = (text: string) => {
+    if (hasEmoji(text)) return;
+    onChangeText(text);
+  };
+
   return (
     <Pressable
       onPress={handleContainerPress}
@@ -86,7 +97,8 @@ export function FloatingInputField({
           ? 'border-destructive bg-destructive/[0.03]'
           : isFocused
             ? 'border-foreground/50'
-            : 'border-input'
+            : 'border-input',
+        !editable && 'opacity-60',
       )}
     >
       <View className="flex-1 justify-center h-full relative">
@@ -116,7 +128,9 @@ export function FloatingInputField({
         <TextInput
           ref={inputRef}
           value={value}
-          onChangeText={onChangeText}
+          onChangeText={handleChangeText}
+          placeholder={isFloating ? placeholder : undefined}
+          placeholderTextColor="#96958F"
           secureTextEntry={isPassword && !showPassword}
           keyboardType={keyboardType}
           autoCapitalize={autoCapitalize}
@@ -135,10 +149,33 @@ export function FloatingInputField({
 
       {/* Trailing Icons */}
       <View className="flex-row items-center gap-1 -mr-1">
-        {trailingIcon && !isPassword && (
-          <View className="p-1 pointer-events-none">
-            {trailingIcon}
-          </View>
+        {clearable && hasValue && isFocused && editable && (
+          <Pressable
+            onPress={() => onChangeText('')}
+            hitSlop={8}
+            className="p-1"
+            accessibilityRole="button"
+            accessibilityLabel="Clear input"
+          >
+            <X size={16} color="#414141" />
+          </Pressable>
+        )}
+
+        {trailingIcon && !isPassword && (!clearable || !hasValue || !isFocused || !editable) && (
+          onTrailingPress ? (
+            <Pressable
+              onPress={onTrailingPress}
+              hitSlop={8}
+              className="p-1"
+              accessibilityRole="button"
+            >
+              {trailingIcon}
+            </Pressable>
+          ) : (
+            <View className="p-1 pointer-events-none">
+              {trailingIcon}
+            </View>
+          )
         )}
 
         {isPassword && hasValue && (

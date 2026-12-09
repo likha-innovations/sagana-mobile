@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, type RefObject } from 'react';
+import { useState, useRef } from 'react';
 import {
   View,
   Image,
@@ -10,174 +10,18 @@ import {
   Keyboard,
   TextInput,
   ActivityIndicator,
-  type TextInputProps,
 } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSafeRouter } from '@/hooks/use-safe-router';
 import * as Haptics from 'expo-haptics';
-import Animated, {
-  useSharedValue,
-  useAnimatedStyle,
-  withTiming,
-  interpolate,
-  Easing,
-} from 'react-native-reanimated';
-import { Eye, EyeOff, X, CircleAlert } from 'lucide-react-native';
+import { FloatingInputField } from '@/components/auth';
 import { GoogleIcon } from '@/components/icons';
 import { ErrorModal } from '@/components/ui/error-modal';
 import { useAuthContext } from '@/context/auth-context';
 import { createLogger } from '@/lib/logger';
-import { cn } from '@/lib/utils';
 
 const logger = createLogger('SignInScreen');
-
-interface AuthInputFieldProps {
-  label: string;
-  value: string;
-  onChangeText: (text: string) => void;
-  isPassword?: boolean;
-  clearable?: boolean;
-  hasError?: boolean;
-  keyboardType?: TextInputProps['keyboardType'];
-  autoCapitalize?: TextInputProps['autoCapitalize'];
-  returnKeyType?: TextInputProps['returnKeyType'];
-  onSubmitEditing?: () => void;
-  inputRef?: RefObject<TextInput | null>;
-}
-
-function AuthInputField({
-  label,
-  value,
-  onChangeText,
-  isPassword = false,
-  clearable = false,
-  hasError = false,
-  keyboardType = 'default',
-  autoCapitalize = 'none',
-  returnKeyType,
-  onSubmitEditing,
-  inputRef,
-}: AuthInputFieldProps) {
-  const [isFocused, setIsFocused] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
-
-  const hasValue = value.length > 0;
-  const isFloating = isFocused || hasValue;
-
-  const floatProgress = useSharedValue(hasValue ? 1 : 0);
-
-  useEffect(() => {
-    floatProgress.value = withTiming(isFloating ? 1 : 0, {
-      duration: 170,
-      easing: Easing.bezier(0.25, 0.1, 0.25, 1),
-    });
-  }, [isFloating, floatProgress]);
-
-  const animatedLabelStyle = useAnimatedStyle(() => {
-    const translateY = interpolate(floatProgress.value, [0, 1], [0, -10]);
-    const scale = interpolate(floatProgress.value, [0, 1], [1, 0.78]);
-
-    return {
-      transform: [{ translateY }, { scale }],
-      transformOrigin: 'left center',
-    };
-  });
-
-  return (
-    <Pressable
-      onPress={() => inputRef?.current?.focus()}
-      className={cn(
-        'w-full h-14.5 rounded-2xl border-[1.5px] px-5 flex-row items-center justify-between bg-background transition-colors',
-        hasError
-          ? 'border-destructive bg-destructive/[0.03]'
-          : isFocused
-            ? 'border-foreground'
-            : 'border-input'
-      )}
-    >
-      <View className="flex-1 justify-center h-full relative">
-        <Animated.View
-          pointerEvents="none"
-          style={[
-            {
-              position: 'absolute',
-              left: 0,
-              top: 19,
-            },
-            animatedLabelStyle,
-          ]}
-        >
-          <Text
-            className={cn(
-              'text-sm select-none',
-              hasError
-                ? 'text-destructive font-medium'
-                : 'text-muted-foreground font-sans'
-            )}
-          >
-            {label}
-          </Text>
-        </Animated.View>
-
-        <TextInput
-          ref={inputRef}
-          value={value}
-          onChangeText={onChangeText}
-          placeholderTextColor={hasError ? '#E84C4C' : '#96958F'}
-          secureTextEntry={isPassword && !showPassword}
-          keyboardType={keyboardType}
-          autoCapitalize={autoCapitalize}
-          returnKeyType={returnKeyType}
-          onSubmitEditing={onSubmitEditing}
-          onFocus={() => setIsFocused(true)}
-          onBlur={() => setIsFocused(false)}
-          style={{
-            paddingTop: isFloating ? 14 : 0,
-          }}
-          className="text-sm font-sans text-foreground p-0 m-0 w-full h-full"
-        />
-      </View>
-
-      {/* Trailing Icons */}
-      <View className="flex-row items-center gap-1 -mr-1">
-        {clearable && hasValue && isFocused && (
-          <Pressable
-            onPress={() => onChangeText('')}
-            hitSlop={8}
-            className="p-1"
-            accessibilityRole="button"
-            accessibilityLabel="Clear input"
-          >
-            <X size={16} color="#414141" />
-          </Pressable>
-        )}
-
-        {isPassword && hasValue && (
-          <Pressable
-            onPress={() => setShowPassword((prev) => !prev)}
-            hitSlop={8}
-            className="p-1"
-            accessibilityRole="button"
-            accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
-          >
-            {showPassword ? (
-              <EyeOff size={18} color="#414141" />
-            ) : (
-              <Eye size={18} color="#414141" />
-            )}
-          </Pressable>
-        )}
-
-        {hasError && (
-          <View className="p-1">
-            <CircleAlert size={18} color="#E84C4C" />
-          </View>
-        )}
-      </View>
-    </Pressable>
-  );
-}
 
 export default function SignInScreen() {
   const insets = useSafeAreaInsets();
@@ -348,7 +192,7 @@ export default function SignInScreen() {
               <View className="w-full">
                 {/* Input Fields */}
                 <View className="w-full gap-3">
-                  <AuthInputField
+                  <FloatingInputField
                     label="Email address"
                     value={emailAddress}
                     onChangeText={handleEmailChange}
@@ -360,7 +204,7 @@ export default function SignInScreen() {
                     onSubmitEditing={() => passwordInputRef.current?.focus()}
                   />
 
-                  <AuthInputField
+                  <FloatingInputField
                     label="Password"
                     value={password}
                     onChangeText={handlePasswordChange}
