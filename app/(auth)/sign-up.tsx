@@ -16,7 +16,8 @@ import {
 } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect } from 'expo-router';
+import { useSafeRouter } from '@/hooks/use-safe-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import * as Haptics from 'expo-haptics';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
@@ -138,7 +139,7 @@ const SIGN_UP_STEP_INDEX: Record<Exclude<SignUpStep, 'success'>, number> = {
 
 export default function SignUpScreen() {
   const insets = useSafeAreaInsets();
-  const router = useRouter();
+  const router = useSafeRouter();
   const queryClient = useQueryClient();
   const { height: screenHeight } = useWindowDimensions();
   const isCompact = screenHeight < 720;
@@ -201,12 +202,14 @@ export default function SignUpScreen() {
   const [birthdayInput, setBirthdayInput] = useState('');
   const [birthdayError, setBirthdayError] = useState(false);
   const [birthdayErrorMessage, setBirthdayErrorMessage] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
   const birthdaySheetRef = useRef<BirthdayBottomSheetRef>(null);
 
   const handleOpenBirthdayPicker = useCallback(() => {
+    if (loading) return;
     Keyboard.dismiss();
     birthdaySheetRef.current?.present();
-  }, []);
+  }, [loading]);
 
   const [barangayError, setBarangayError] = useState(false);
   const [barangayErrorMessage, setBarangayErrorMessage] = useState<string | null>(null);
@@ -217,7 +220,6 @@ export default function SignUpScreen() {
   const selectedBarangayName = signupBarangay?.name || profileBarangayName || barangayLookup.data?.find((item) => item.id === profile?.barangayId)?.name || '';
 
   // Modals
-  const [loading, setLoading] = useState(false);
   const policySheetRef = useRef<BottomSheetModal>(null);
   const [policyType, setPolicyType] = useState<'tos' | 'privacy' | null>(null);
   const [emailTakenModal, setEmailTakenModal] = useState(false);
@@ -552,6 +554,7 @@ export default function SignUpScreen() {
     }
 
     const formattedBirthday = `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4, 8)}`;
+    Keyboard.dismiss();
     setLoading(true);
 
     try {
@@ -888,11 +891,14 @@ export default function SignUpScreen() {
                         if (nameErrorMessage) setNameErrorMessage(null);
                       }}
                       clearable
+                      editable={!loading}
                       hasError={nameError}
                       autoCapitalize="words"
                       returnKeyType="next"
                       inputRef={firstNameRef}
-                      onSubmitEditing={() => lastNameRef.current?.focus()}
+                      onSubmitEditing={() => {
+                        if (!loading) lastNameRef.current?.focus();
+                      }}
                     />
 
                     <FloatingInputField
@@ -904,6 +910,7 @@ export default function SignUpScreen() {
                         if (nameErrorMessage) setNameErrorMessage(null);
                       }}
                       clearable
+                      editable={!loading}
                       hasError={nameError}
                       autoCapitalize="words"
                       returnKeyType="next"
@@ -919,6 +926,7 @@ export default function SignUpScreen() {
 
                     <Pressable
                       onPress={handleOpenBirthdayPicker}
+                      disabled={loading}
                       className="w-full"
                     >
                       <View pointerEvents="none">

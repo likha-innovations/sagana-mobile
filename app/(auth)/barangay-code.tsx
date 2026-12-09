@@ -11,7 +11,8 @@ import {
   View,
 } from "react-native";
 import { Text } from "@/components/ui/text";
-import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import { useFocusEffect, useLocalSearchParams } from "expo-router";
+import { useSafeRouter } from "@/hooks/use-safe-router";
 import { useDynamicLayout } from "@/hooks/use-layout";
 import { useQueryClient } from "@tanstack/react-query";
 import { ChevronLeft } from "lucide-react-native";
@@ -34,7 +35,7 @@ import {
 } from "@/lib/barangay-code";
 
 export default function BarangayCodeScreen() {
-  const router = useRouter();
+  const router = useSafeRouter();
   const { invalid } = useLocalSearchParams<{ invalid?: string }>();
   const { insets, stackScrollPadding } = useDynamicLayout();
   const { height } = useWindowDimensions();

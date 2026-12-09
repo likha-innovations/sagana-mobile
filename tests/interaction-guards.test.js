@@ -128,9 +128,16 @@ describe("createPressGuard", () => {
 });
 
 describe("createNavigationGuard and guardRouter", () => {
-  const { createNavigationGuard, guardRouter } = loadSource(
-    "src/lib/navigation-guard.ts",
-  );
+  const {
+    createNavigationGuard,
+    guardRouter,
+    DEFAULT_NAVIGATION_COOLDOWN_MS,
+    resolveHrefKey,
+  } = loadSource("src/lib/navigation-guard.ts");
+
+  test("defaults navigation cooldown to 800ms", () => {
+    expect(DEFAULT_NAVIGATION_COOLDOWN_MS).toBe(800);
+  });
 
   test("blocks rapid duplicate push and cross-route push within 500ms, allows after 500ms", () => {
     let clock = 0;
@@ -204,5 +211,29 @@ describe("createNavigationGuard and guardRouter", () => {
     clock = 600;
     router.push("/(app)/batch/new");
     expect(rawRouter.push).toHaveBeenCalledTimes(2);
+  });
+
+  test("dedupes push to active href while allowing distinct dynamic params", () => {
+    let clock = 0;
+    let currentHref = "/(app)/machines/1";
+    const guard = createNavigationGuard(800, () => clock);
+    const rawRouter = {
+      push: mock.fn(),
+      back: mock.fn(),
+    };
+    const router = guardRouter(rawRouter, guard, 800, () => currentHref);
+
+    // Same route as current screen is ignored even after cooldown
+    router.push({ pathname: "/(app)/machines/[id]", params: { id: "1" } });
+    clock = 2000;
+    router.push("/(app)/machines/1");
+    expect(rawRouter.push).toHaveBeenCalledTimes(0);
+
+    // Different dynamic param is allowed
+    router.push({ pathname: "/(app)/machines/[id]", params: { id: "2" } });
+    expect(rawRouter.push).toHaveBeenCalledTimes(1);
+    expect(
+      resolveHrefKey({ pathname: "/(app)/machines/[id]", params: { id: "2" } }),
+    ).toBe("/(app)/machines/2");
   });
 });
