@@ -26,8 +26,10 @@ import {
 } from "@/components/dashboard";
 import { CompletedBatchCard } from "@/components/dashboard/completed-batch-card";
 import { MachineCard } from "@/components/devices/machine-card";
+import { EmptyState } from "@/components/ui/empty-state";
 import { HistoryState } from "@/components/history/history-state";
 import { colors } from "@/constants";
+import { getActiveDashboardMachines } from "@/lib/dashboard";
 import { getBarangayName } from "@/lib/utils";
 import { createLogger } from "@/lib/logger";
 
@@ -56,9 +58,10 @@ export default function DashboardScreen() {
   const user = profileData || authUser;
   const firstName = user?.firstName || user?.fullName?.split(" ")[0] || "Operator";
   const metrics = dashboard.data;
-  const dashboardMachines = (machines.data ?? [])
-    .filter((machine) => !machine.removedAt)
-    .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
+  const dashboardMachines = getActiveDashboardMachines(
+    machines.data ?? [],
+    activeBatches.data ?? [],
+  );
 
   return (
     <View className="flex-1 bg-background">
@@ -196,9 +199,7 @@ export default function DashboardScreen() {
                 ))}
               </View>
             ) : (
-              <Text className="text-sm font-sans text-foreground">
-                No completed batches yet. Finished batches will appear here.
-              </Text>
+              <EmptyState message="You have no batches yet." />
             )}
           </View>
           <View className="gap-4">
@@ -252,9 +253,7 @@ export default function DashboardScreen() {
                 ))}
               </View>
             ) : (
-              <Text className="text-sm font-sans text-foreground">
-                No machines yet. Use "Add new SAGANA Machine" to get started.
-              </Text>
+              <EmptyState message="You have no machines yet." />
             )}
           </View>
         </View>

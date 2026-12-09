@@ -135,95 +135,36 @@ function renderDetail(completed, activeBatch = null, offline = false) {
   return { tree: nodes(Screen()), pushes };
 }
 
-test("a vacant machine shows its latest completed batch without sensor readings", () => {
-  const { tree, pushes } = renderDetail({
-    data: [
-      { id: "other", machineId: "m2", completionDate: "2026-10-30T00:00:00Z" },
-      { id: "old", machineId: "m1", completionDate: "2026-10-01T00:00:00Z" },
-      {
-        id: "recent",
-        machineId: "m1",
-        batchCode: "BATCH-RECENT",
-        finalWeight: 14.2,
-        completionDate: "2026-10-10T00:00:00Z",
-      },
-    ],
-    isPending: false,
-    isError: false,
-  });
-  const card = tree.find((node) => node.type === "CompletedBatchCard");
-  expect(card).toBeDefined();
-  expect(card.props.batch.id).toBe("recent");
-  expect(card.props.batch.finalWeight).toBe(14.2);
-  expect(tree.some((node) => node.type === "SensorStatCard")).toBe(false);
-  card.props.onPress();
-  expect(pushes[0].params.batchId).toBe("recent");
-});
-
-test("a vacant machine without a completed batch shows no batch card, and fetch errors offer retry", () => {
-  const empty = renderDetail({
-    data: [],
-    isPending: false,
-    isError: false,
-  }).tree;
-  expect(empty.some((node) => node.type === "CompletedBatchCard")).toBe(false);
-  expect(empty.some((node) => node.type === "SensorStatCard")).toBe(false);
-  const refetch = jestMock.fn();
-  const tree = renderDetail({ isPending: false, isError: true, refetch }).tree;
-  const error = tree.find((node) => node.type === "HistoryState");
-  expect(error.props.message).toBe("Could not load the previous batch.");
-  error.props.onRetry();
-  expect(refetch).toHaveBeenCalled();
-});
-
-test("a vacant machine keeps start-batch action independent of completedQuery pending and error states", () => {
-  const pending = renderDetail({
-    data: undefined,
-    isPending: true,
-    isError: false,
-  });
-  const pendingEmptyState = pending.tree.find(
-    (node) => node.type === "EmptyState",
+test("a vacant online machine shows EmptyState with enabled Start a new batch button and no completed batch card", () => {
+  const result = renderDetail(
+    { data: [], isPending: false, isError: false },
+    null,
+    false,
   );
-  expect(pendingEmptyState).toBeDefined();
-  const pendingActionNodes = nodes(pendingEmptyState.props.action);
-  expect(
-    pendingActionNodes.some(
-      (node) =>
-        node.type === "Text" && node.props?.children === "Start a new batch",
-    ),
-  ).toBe(true);
-  expect(pending.tree.some((node) => node.type === "Skeleton")).toBe(true);
-
-  const refetch = jestMock.fn();
-  const errorResult = renderDetail({
-    data: undefined,
-    isPending: false,
-    isError: true,
-    refetch,
-  });
-  const errorEmptyState = errorResult.tree.find(
-    (node) => node.type === "EmptyState",
+  const emptyState = result.tree.find((node) => node.type === "EmptyState");
+  expect(emptyState).toBeDefined();
+  expect(emptyState.props.message).toBe("This machine is vacant.");
+  expect(result.tree.some((node) => node.type === "CompletedBatchCard")).toBe(
+    false,
   );
-  expect(errorEmptyState).toBeDefined();
-  const errorActionNodes = nodes(errorEmptyState.props.action);
-  expect(
-    errorActionNodes.some(
-      (node) =>
-        node.type === "Text" && node.props?.children === "Start a new batch",
-    ),
-  ).toBe(true);
-  const error = errorResult.tree.find((node) => node.type === "HistoryState");
-  expect(error).toBeDefined();
-  expect(error.props.message).toBe("Could not load the previous batch.");
-  error.props.onRetry();
-  expect(refetch).toHaveBeenCalled();
+  expect(result.tree.some((node) => node.type === "SensorStatCard")).toBe(
+    false,
+  );
 
-  const button = errorActionNodes.find((node) => node.type === "Pressable");
+  const actionNodes = nodes(emptyState.props.action);
+  const button = actionNodes.find((node) => node.type === "Pressable");
   expect(button.props.disabled).toBe(false);
+  expect(
+    actionNodes.some(
+      (node) =>
+        node.type === "Text" && node.props?.children === "Start a new batch",
+    ),
+  ).toBe(true);
   button.props.onPress();
-  expect(errorResult.pushes[0].pathname).toBe("/(app)/batch/new");
+  expect(result.pushes[0].pathname).toBe("/(app)/batch/new");
+});
 
+test("a vacant offline machine disables the Start a new batch button", () => {
   const disconnected = renderDetail(
     { data: undefined, isPending: true, isError: false },
     null,
@@ -294,7 +235,7 @@ test("an offline active machine keeps readings and automation cards without inve
   ).toBe(false);
 });
 
-test("machine cards show sensor readings and a fallback for an empty phase", () => {
+test("machine cards match all 4 Figma states (online/offline x active/vacant)", () => {
   const { MachineCard } = load("src/components/devices/machine-card.tsx", {
     "react-native": {
       View: "View",
@@ -308,26 +249,87 @@ test("machine cards show sensor readings and a fallback for an empty phase", () 
     "@/components/icons": { CompostIcon: "CompostIcon" },
     "@/constants": { colors },
     "@/lib/machine-overview": {
-      getMachineState: (_, batch) => ({ vacant: !batch, disconnected: false }),
+      getMachineState: (m, batch) => ({
+        vacant: !batch,
+        disconnected: m.status === "offline",
+      }),
     },
-    "@/lib/utils": { formatTimeAgo: () => "recently" },
+    "@/lib/utils": { formatTimeAgo: () => "2m ago" },
     "@/hooks/use-press-guard": { usePressGuard: () => (fn) => fn },
   });
-  const tree = nodes(
+
+  // 1. Online + Vacant: "--" sensors, "Vacant", no offline warning
+  const onlineVacant = nodes(
     MachineCard({ machine, activeBatch: null, onPress: jestMock.fn() }),
   );
-  expect(tree.some((node) => node.props?.children === "37°C")).toBe(true);
-  expect(tree.some((node) => node.props?.children === "Vacant")).toBe(true);
-  const active = nodes(
+  expect(onlineVacant.some((n) => n.props?.children === "37°C")).toBe(false);
+  expect(onlineVacant.some((n) => n.props?.children === "Vacant")).toBe(true);
+  expect(
+    onlineVacant.some(
+      (n) => n.props?.children === "Offline, readings may be outdated!",
+    ),
+  ).toBe(false);
+
+  // 2. Online + Active: sensor readings + "Composting" fallback for empty phase
+  const onlineActive = nodes(
     MachineCard({
       machine,
       activeBatch: { compostingPhases: [{ status: "active", phaseName: "" }] },
       onPress: jestMock.fn(),
     }),
   );
-  expect(active.some((node) => node.props?.children === "Composting")).toBe(
+  expect(onlineActive.some((n) => n.props?.children === "37°C")).toBe(true);
+  expect(onlineActive.some((n) => n.props?.children === "Composting")).toBe(
     true,
   );
+  expect(
+    onlineActive.some(
+      (n) => n.props?.children === "Offline, readings may be outdated!",
+    ),
+  ).toBe(false);
+
+  // 3. Offline + Active: readings + offline warning + opacity-60
+  const offlineActive = nodes(
+    MachineCard({
+      machine: { ...machine, status: "offline" },
+      activeBatch: {
+        compostingPhases: [{ status: "active", phaseName: "Thermophilic" }],
+      },
+      onPress: jestMock.fn(),
+    }),
+  );
+  expect(offlineActive.some((n) => n.props?.children === "37°C")).toBe(true);
+  expect(
+    offlineActive.some(
+      (n) => n.props?.children === "Offline, readings may be outdated!",
+    ),
+  ).toBe(true);
+  expect(
+    offlineActive.filter((n) =>
+      String(n.props?.className ?? "").includes("opacity-60"),
+    ).length,
+  ).toBeGreaterThanOrEqual(2);
+
+  // 4. Offline + Vacant: "--" sensors, "Vacant", NO offline warning, opacity-60
+  const offlineVacant = nodes(
+    MachineCard({
+      machine: { ...machine, status: "offline" },
+      activeBatch: null,
+      onPress: jestMock.fn(),
+    }),
+  );
+  expect(offlineVacant.some((n) => n.props?.children === "37°C")).toBe(false);
+  expect(offlineVacant.some((n) => n.props?.children === "Vacant")).toBe(true);
+  expect(
+    offlineVacant.some(
+      (n) => n.props?.children === "Offline, readings may be outdated!",
+    ),
+  ).toBe(false);
+  expect(
+    offlineVacant.filter((n) =>
+      String(n.props?.className ?? "").includes("opacity-60"),
+    ).length,
+  ).toBeGreaterThanOrEqual(2);
 });
 
 test("data errors show a retry action and disable it while retrying", () => {

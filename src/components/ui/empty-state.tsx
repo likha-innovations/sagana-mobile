@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { View, Text, Image } from "react-native";
+import { View, Image } from "react-native";
+import { Text } from "@/components/ui/text";
 import { cn } from "@/lib/utils";
 
 export function EmptyState({
