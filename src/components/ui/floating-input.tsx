@@ -14,7 +14,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { CircleAlert, Eye, EyeOff, X } from 'lucide-react-native';
 import { Text } from '@/components/ui/text';
-import { cn, hasEmoji, stripEmojis } from '@/lib/utils';
+import { cn, hasEmoji } from '@/lib/utils';
 
 export interface FloatingInputProps {
   label: string;
@@ -125,8 +125,8 @@ export function FloatingInput({
             ref={resolvedRef}
             value={value}
             onChangeText={(text) => {
-              // ponytail: only strip when emoji present so normal Android typing doesn't reset cursor
-              onChangeText(isPassword && hasEmoji(text) ? stripEmojis(text) : text);
+              if (hasEmoji(text)) return;
+              onChangeText(text);
             }}
             editable={editable}
             maxLength={maxLength}

@@ -199,3 +199,103 @@ test("compostBatchSchema validates batches containing finalWeight, machineName, 
   expect(parsed.machineName).toBe("SAGANA-1");
   expect(parsed.compostingPhases[0].timestamp).toBe("2026-11-10T01:00:00Z");
 });
+
+test("dashboard machines keep active machines only and sort by latest activity", () => {
+  const base = fixtures.machines[0];
+  const machines = [
+    {
+      ...base,
+      id: "m-removed",
+      status: "active",
+      removedAt: "2026-12-01T00:00:00Z",
+      lastSeen: "2026-12-07T12:00:00Z",
+    },
+    {
+      ...base,
+      id: "m-offline",
+      status: "offline",
+      lastSeen: "2026-12-07T12:00:00Z",
+      latestReadings: undefined,
+    },
+    {
+      ...base,
+      id: "m-available",
+      status: "available",
+      lastSeen: "2026-12-07T12:00:00Z",
+      latestReadings: undefined,
+    },
+    {
+      ...base,
+      id: "m-older",
+      status: "active",
+      createdAt: "2026-11-01T00:00:00Z",
+      lastSeen: "2026-12-05T08:00:00Z",
+      latestReadings: undefined,
+    },
+    {
+      ...base,
+      id: "m-offline-with-batch",
+      status: "offline",
+      createdAt: "2026-11-01T00:00:00Z",
+      lastSeen: "2026-12-07T12:00:00Z",
+      latestReadings: undefined,
+    },
+    {
+      ...base,
+      id: "m-batch-active",
+      status: "active",
+      createdAt: "2026-11-01T00:00:00Z",
+      lastSeen: "2026-12-04T00:00:00Z",
+      latestReadings: undefined,
+    },
+    {
+      ...base,
+      id: "m-newest-reading",
+      status: "active",
+      createdAt: "2026-10-01T00:00:00Z",
+      lastSeen: "2026-12-01T00:00:00Z",
+      latestReadings: {
+        temperature: 45,
+        moisture: 55,
+        oxygen: 18,
+        co2: 400,
+        updatedAt: "2026-12-07T10:00:00Z",
+      },
+    },
+  ];
+  const batches = [
+    {
+      id: "b-offline",
+      machineId: "m-offline-with-batch",
+      status: "active",
+      startDate: "2026-12-07T11:30:00Z",
+      totalWeight: 50,
+      feedstocks: [],
+    },
+    {
+      id: "b-active",
+      machineId: "m-batch-active",
+      status: "active",
+      startDate: "2026-12-06T09:00:00Z",
+      totalWeight: 50,
+      feedstocks: [],
+    },
+    {
+      id: "b-completed",
+      machineId: "m-available",
+      status: "completed",
+      startDate: "2026-12-07T11:00:00Z",
+      totalWeight: 50,
+      feedstocks: [],
+    },
+  ];
+  const snapshot = machines.map((m) => m.id).join(",");
+
+  const result = helpers.getActiveDashboardMachines(machines, batches);
+  expect(result.map((m) => m.id)).toEqual([
+    "m-newest-reading",
+    "m-batch-active",
+    "m-older",
+  ]);
+  expect(machines.map((m) => m.id).join(",")).toBe(snapshot);
+});

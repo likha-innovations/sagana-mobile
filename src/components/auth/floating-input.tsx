@@ -9,7 +9,7 @@ import Animated, {
   Easing,
 } from 'react-native-reanimated';
 import { Eye, EyeOff, CircleAlert, X } from 'lucide-react-native';
-import { cn, hasEmoji, stripEmojis } from '@/lib/utils';
+import { cn, hasEmoji } from '@/lib/utils';
 
 export interface FloatingInputFieldProps {
   label: string;
@@ -86,8 +86,8 @@ export function FloatingInputField({
   };
 
   const handleChangeText = (text: string) => {
-    // ponytail: only strip when emoji present so normal Android typing doesn't reset cursor
-    onChangeText(isPassword && hasEmoji(text) ? stripEmojis(text) : text);
+    if (hasEmoji(text)) return;
+    onChangeText(text);
   };
 
   return (

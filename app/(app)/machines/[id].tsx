@@ -25,7 +25,7 @@ import {
 import { LinearGradient } from "expo-linear-gradient";
 import { format, parseISO } from "date-fns";
 import { useMachine, useMachineOverview } from "@/hooks/use-machines";
-import { useActiveBatch, useCompletedBatches } from "@/hooks/use-batches";
+import { useActiveBatch } from "@/hooks/use-batches";
 import { useDynamicLayout } from "@/hooks";
 import { colors } from "@/constants";
 import { formatTimeAgo } from "@/lib/utils";
@@ -37,9 +37,7 @@ import { FeedstockGrid } from "@/components/history/feedstock-grid";
 import { HistoryState } from "@/components/history/history-state";
 import { QuickActionButton } from "@/components/dashboard";
 import { Skeleton } from "@/components/ui/skeleton";
-import { CompletedBatchCard } from "@/components/dashboard/completed-batch-card";
 import { SensorStatCard } from "@/components/devices/sensor-stat-card";
-import { getRecentCompletedBatches } from "@/lib/dashboard";
 
 const logger = createLogger("MachineDetailsScreen");
 
@@ -150,10 +148,6 @@ export default function MachineDetailsDashboard() {
   );
   const machine = machineQuery.data;
   const batch = batchQuery.data ?? null;
-  const completedQuery = useCompletedBatches(!!machine && !batch && !batchQuery.isPending && !batchQuery.isError);
-  const lastCompleted = completedQuery.data
-    ? getRecentCompletedBatches(completedQuery.data.filter((item) => item.machineId === id))[0]
-    : undefined;
   const overview =
     overviewQuery.data?.batchId === batch?.id
       ? overviewQuery.data
@@ -286,7 +280,7 @@ export default function MachineDetailsDashboard() {
           machine &&
           batchQuery.data !== undefined &&
           (state.vacant ? (
-            <>
+            <View className="flex-1 items-center justify-center">
               <EmptyState
                 message="This machine is vacant."
                 action={
@@ -308,21 +302,7 @@ export default function MachineDetailsDashboard() {
                   </Pressable>
                 }
               />
-              {completedQuery.isPending ? (
-                <Skeleton className="h-24 rounded-2xl" />
-              ) : completedQuery.isError ? (
-                <HistoryState
-                  message="Could not load the previous batch."
-                  onRetry={() => void completedQuery.refetch()}
-                  retrying={completedQuery.isFetching}
-                />
-              ) : lastCompleted ? (
-                <View className="gap-3">
-                  <Text className="text-base font-bold text-foreground">Last completed batch</Text>
-                  <CompletedBatchCard batch={lastCompleted} onPress={() => router.push({ pathname: "/(app)/history/[batchId]", params: { batchId: lastCompleted.id } })} />
-                </View>
-              ) : null}
-            </>
+            </View>
           ) : (
             batch && (
               <>

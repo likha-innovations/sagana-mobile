@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { hasEmoji } from '@/lib/utils';
 
 /**
  * Prisma User Schema Definition
@@ -35,11 +36,13 @@ export const updateProfileSchema = z.object({
     .string()
     .trim()
     .min(2, 'First name must be at least 2 characters')
+    .refine((v) => !hasEmoji(v), 'Emojis are not allowed')
     .optional(),
   lastName: z
     .string()
     .trim()
     .min(2, 'Last name must be at least 2 characters')
+    .refine((v) => !hasEmoji(v), 'Emojis are not allowed')
     .optional(),
   birthday: z
     .string()

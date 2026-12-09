@@ -33,7 +33,6 @@ export function getBarangayName(
   return 'Unknown Location';
 }
 
-// ponytail: native Unicode property escape covers modern emoji without a dep
-const EMOJI_RE = /\p{Extended_Pictographic}|\uFE0F|\u200D/gu;
-export const hasEmoji = (value: string): boolean => /\p{Extended_Pictographic}/u.test(value);
-export const stripEmojis = (value: string): string => value.replace(EMOJI_RE, '');
+// Native Unicode property + regional/keycap/skin-tone/joiner ranges cover all emoji sequences without a dep
+const EMOJI_RE = /\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}]|[\u{1F3FB}-\u{1F3FF}]|\u20E3|\uFE0F|\u200D/u;
+export const hasEmoji = (value: string): boolean => EMOJI_RE.test(value);

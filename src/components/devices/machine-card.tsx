@@ -40,20 +40,21 @@ export function MachineCard({
     machine,
     activeBatch,
   );
+  const showOfflineWarning = isOffline && !isVacant;
   const temp =
-    machine.latestReadings?.temperature == null
+    isVacant || machine.latestReadings?.temperature == null
       ? "--"
       : `${machine.latestReadings.temperature}°C`;
   const moisture =
-    machine.latestReadings?.moisture == null
+    isVacant || machine.latestReadings?.moisture == null
       ? "--"
       : `${machine.latestReadings.moisture}%`;
   const o2 =
-    machine.latestReadings?.oxygen == null
+    isVacant || machine.latestReadings?.oxygen == null
       ? "--"
       : `${machine.latestReadings.oxygen}%`;
   const co2 =
-    machine.latestReadings?.co2 == null
+    isVacant || machine.latestReadings?.co2 == null
       ? "--"
       : `${machine.latestReadings.co2} ppm`;
 
@@ -74,7 +75,7 @@ export function MachineCard({
     : phaseName || "Composting";
   const phaseColorClass = isVacant ? "text-muted-foreground" : "text-primary";
   const phaseIconColor = isVacant ? colors.gray.textIcon : colors.brand[500];
-  const timeAgo = formatTimeAgo(machine.latestReadings?.updatedAt);
+  const timeAgo = isVacant ? "--" : formatTimeAgo(machine.latestReadings?.updatedAt);
   const SensorTile = onSensorPress ? Pressable : View;
 
   return (
@@ -109,7 +110,7 @@ export function MachineCard({
 
       {/* Sensor Grid */}
       <View
-        className={`flex-row flex-wrap justify-between mb-4 gap-2 ${isOffline ? "opacity-65" : ""}`}
+        className={`flex-row flex-wrap justify-between mb-4 gap-2 ${isOffline ? "opacity-60" : ""}`}
       >
         {/* Temp */}
         <SensorTile
@@ -210,14 +211,16 @@ export function MachineCard({
         </SensorTile>
       </View>
 
-      {isOffline && (
-        <Text className="mb-3 text-sm font-sans text-destructive text-center">
+      {showOfflineWarning && (
+        <Text className="mb-3 text-sm font-sans text-destructive text-left">
           Offline, readings may be outdated!
         </Text>
       )}
 
       {/* Footer */}
-      <View className="flex-row flex-wrap items-center justify-between gap-3 pt-1">
+      <View
+        className={`flex-row flex-wrap items-center justify-between gap-3 pt-1 ${isOffline ? "opacity-60" : ""}`}
+      >
         <View className="flex-row items-center gap-2">
           <CompostIcon size={18} color={phaseIconColor} />
           <Text className={`text-sm font-sans ${phaseColorClass}`}>
@@ -228,11 +231,11 @@ export function MachineCard({
         <View className="flex-row items-center gap-1.5 shrink-0">
           <History
             size={14}
-            color={isOffline ? colors.red[500] : colors.gray.textIcon}
+            color={showOfflineWarning ? colors.red[500] : colors.gray.textIcon}
           />
           <Text
             numberOfLines={1}
-            className={`text-sm font-sans ${isOffline ? "text-destructive" : "text-muted-foreground"}`}
+            className={`text-sm font-sans ${showOfflineWarning ? "text-destructive" : "text-muted-foreground"}`}
           >
             {timeAgo}
           </Text>
