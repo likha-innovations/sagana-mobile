@@ -188,3 +188,16 @@ test("verifyPasswordResetCode calls attemptFirstFactor after a valid requestPass
     code: "123456",
   });
 });
+
+test("verifyPasswordResetCode maps Clerk form_code_incorrect to the same message as missing accounts", async () => {
+  const { context } = loadAuthContext(undefined, {
+    attemptFirstFactor: mock.fn().mockRejectedValue({
+      errors: [{ code: "form_code_incorrect", longMessage: "Incorrect code" }],
+    }),
+  });
+
+  await context.requestPasswordReset("op@barangay.ph");
+  await expect(context.verifyPasswordResetCode("000000")).rejects.toThrow(
+    "Incorrect one-time code",
+  );
+});

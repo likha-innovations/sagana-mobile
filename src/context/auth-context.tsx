@@ -233,10 +233,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         throw new Error('Incorrect one-time code');
       }
 
-      const result = await clerkSignIn.attemptFirstFactor({
-        strategy: 'reset_password_email_code',
-        code: validated.code,
-      });
+      let result;
+      try {
+        result = await clerkSignIn.attemptFirstFactor({
+          strategy: 'reset_password_email_code',
+          code: validated.code,
+        });
+      } catch (err: unknown) {
+        const errCode = (err as { errors?: Array<{ code?: string }> })?.errors?.[0]?.code;
+        if (errCode === 'form_code_incorrect') {
+          throw new Error('Incorrect one-time code');
+        }
+        throw err;
+      }
 
       if (result.status !== 'needs_new_password' && result.status !== 'complete') {
         logger.warn('Password reset code verification returned unexpected status', result.status);
