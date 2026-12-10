@@ -13,7 +13,6 @@ export const userSchema = z.object({
   email: z.string().email('Invalid email address'),
   contactNumber: z.string().nullable().optional(),
   barangayId: z.string().nullable().optional(),
-  verificationStatus: z.enum(['verified', 'unverified', 'rejected']).optional(),
   status: z.enum(['active', 'suspended']).or(z.string()).optional(),
   role: z.string().optional(),
   barangay: z.union([
