@@ -136,9 +136,14 @@ export default function ForgotPasswordScreen() {
       }
       setResendCooldown(60);
       navigateStep('otp', 'forward');
-    } catch {
+    } catch (err: unknown) {
       setEmailError(true);
-      setEmailErrorMessage('Unable to find account with this email address');
+      const clerkCode = (err as { errors?: Array<{ code?: string }> })?.errors?.[0]?.code;
+      setEmailErrorMessage(
+        clerkCode === 'too_many_requests'
+          ? 'Too many requests. Please wait a moment and try again.'
+          : 'Unable to send OTP. Please try again.'
+      );
       if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
     } finally {
       setLoading(false);

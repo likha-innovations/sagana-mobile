@@ -67,6 +67,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const { signUp: clerkSignUp, setActive: setSignUpActive, isLoaded: signUpLoaded } = useSignUp();
   const { startSSOFlow } = useSSO();
   const [signupBarangay, setSignupBarangay] = useState<{ id: string; name: string; code: string } | null>(null);
+  const hasPasswordResetAttemptRef = useRef(false);
 
   // Warm up browser engine for fast OAuth presentation
   useEffect(() => {
@@ -198,12 +199,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       // Zod validation
       const validated = resetPasswordRequestSchema.parse({ email });
+      hasPasswordResetAttemptRef.current = false;
 
-      await clerkSignIn.create({
-        strategy: 'reset_password_email_code',
-        identifier: validated.email,
-      });
-      logger.info('Password reset email sent');
+      try {
+        await clerkSignIn.create({
+          strategy: 'reset_password_email_code',
+          identifier: validated.email,
+        });
+        hasPasswordResetAttemptRef.current = true;
+        logger.info('Password reset email sent');
+      } catch (err: unknown) {
+        const code = (err as { errors?: Array<{ code?: string }> })?.errors?.[0]?.code;
+        // ponytail: anti-enumeration—no Clerk account, no OTP sent, still advance UI
+        if (code === 'form_identifier_not_found') {
+          logger.info('Password reset skipped for non-existent account');
+          return;
+        }
+        throw err;
+      }
     },
     [clerkSignIn]
   );
@@ -215,10 +228,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Zod validation
       const validated = verifyCodeSchema.parse({ code });
 
-      const result = await clerkSignIn.attemptFirstFactor({
-        strategy: 'reset_password_email_code',
-        code: validated.code,
-      });
+      // ponytail: no active Clerk reset attempt (non-existent email) -> uniform error
+      if (!hasPasswordResetAttemptRef.current) {
+        throw new Error('Incorrect one-time code');
+      }
+
+      let result;
+      try {
+        result = await clerkSignIn.attemptFirstFactor({
+          strategy: 'reset_password_email_code',
+          code: validated.code,
+        });
+      } catch (err: unknown) {
+        const errCode = (err as { errors?: Array<{ code?: string }> })?.errors?.[0]?.code;
+        if (errCode === 'form_code_incorrect') {
+          throw new Error('Incorrect one-time code');
+        }
+        throw err;
+      }
 
       if (result.status !== 'needs_new_password' && result.status !== 'complete') {
         logger.warn('Password reset code verification returned unexpected status', result.status);
@@ -266,6 +293,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       if (result.status === 'complete') {
+        hasPasswordResetAttemptRef.current = false;
         logger.info('Password reset complete');
         await setSignInActive({ session: result.createdSessionId });
         router.replace('/(app)/(tabs)');
