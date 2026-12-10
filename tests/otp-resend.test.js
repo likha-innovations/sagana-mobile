@@ -4,11 +4,18 @@ const vm = require("node:vm");
 const ts = require("typescript");
 const { jest: mock, test, expect } = require("@jest/globals");
 
-function loadAuthContext(signUpState) {
+function loadAuthContext(signUpState, signInState) {
   const clerkSignUp = {
     create: mock.fn().mockResolvedValue({}),
     prepareEmailAddressVerification: mock.fn().mockResolvedValue({}),
     ...signUpState,
+  };
+  const clerkSignIn = {
+    create: mock.fn().mockResolvedValue({}),
+    attemptFirstFactor: mock
+      .fn()
+      .mockResolvedValue({ status: "needs_new_password" }),
+    ...signInState,
   };
   const deps = {
     react: {
@@ -36,7 +43,7 @@ function loadAuthContext(signUpState) {
     },
     "@clerk/expo/legacy": {
       useSignIn: () => ({
-        signIn: { create: mock.fn() },
+        signIn: clerkSignIn,
         setActive: mock.fn(),
         isLoaded: true,
       }),
@@ -53,7 +60,11 @@ function loadAuthContext(signUpState) {
     },
     "expo-linking": {},
     "expo-router": { useRouter: () => ({ replace: mock.fn() }) },
-    "@/types": { ApiError: class ApiError extends Error {} },
+    "@/types": {
+      ApiError: class ApiError extends Error {},
+      resetPasswordRequestSchema: { parse: (v) => v },
+      verifyCodeSchema: { parse: (v) => v },
+    },
     "@/lib/auth-token": { setAuthTokenGetter: mock.fn() },
     "@/api/client": { setUnauthorizedHandler: mock.fn() },
     "@/lib/socket": { disconnectSocket: mock.fn() },
@@ -87,6 +98,7 @@ function loadAuthContext(signUpState) {
   return {
     context: mod.exports.AuthProvider({ children: null }).props.value,
     clerkSignUp,
+    clerkSignIn,
   };
 }
 
@@ -136,4 +148,43 @@ test("formatOtpResendError translates rate limits and surfaces Clerk messages", 
   expect(formatOtpResendError({})).toBe(
     "Unable to resend OTP. Please try again.",
   );
+});
+
+test("requestPasswordReset swallows form_identifier_not_found and verifyPasswordResetCode rejects uniformly", async () => {
+  const { context, clerkSignIn } = loadAuthContext(undefined, {
+    create: mock
+      .fn()
+      .mockRejectedValue({ errors: [{ code: "form_identifier_not_found" }] }),
+  });
+
+  await expect(
+    context.requestPasswordReset("missing@barangay.ph"),
+  ).resolves.toBeUndefined();
+  await expect(context.verifyPasswordResetCode("123456")).rejects.toThrow(
+    "Incorrect one-time code",
+  );
+  expect(clerkSignIn.attemptFirstFactor).not.toHaveBeenCalled();
+});
+
+test("requestPasswordReset rethrows non-enumeration errors like too_many_requests", async () => {
+  const rateLimitErr = { errors: [{ code: "too_many_requests" }] };
+  const { context } = loadAuthContext(undefined, {
+    create: mock.fn().mockRejectedValue(rateLimitErr),
+  });
+
+  await expect(context.requestPasswordReset("op@barangay.ph")).rejects.toBe(
+    rateLimitErr,
+  );
+});
+
+test("verifyPasswordResetCode calls attemptFirstFactor after a valid requestPasswordReset", async () => {
+  const { context, clerkSignIn } = loadAuthContext();
+
+  await context.requestPasswordReset("op@barangay.ph");
+  await context.verifyPasswordResetCode("123456");
+
+  expect(clerkSignIn.attemptFirstFactor).toHaveBeenCalledWith({
+    strategy: "reset_password_email_code",
+    code: "123456",
+  });
 });
