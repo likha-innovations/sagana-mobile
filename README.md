@@ -85,6 +85,29 @@ Open the development client and connect it to Metro. Native dependency or config
 
 For CI, dependency checks, and EAS development builds, see [team setup](docs/guide/team-setup.md).
 
+## Releases, OTA & Conventional Commits
+
+`sagana-mobile` uses **Conventional Commits**, **`release-please`**, and **fingerprint-gated EAS `preview` delivery** (`preview` is the live internal APK channel):
+
+- **Collaborator workflow (`*` → `dev`):** Write Conventional Commits (`fix:` = patch, `feat:` = minor, `feat!:` / `BREAKING CHANGE:` = major), enforced locally by `.husky/commit-msg` and in CI by `mobile-quality.yml`. **Never** manually edit `CHANGELOG.md` or version numbers in feature PRs.
+- **Next-release preview on `dev`:** Pushes to `dev` run `dev-changelog-preview.yml` (read-only) to show the projected SemVer and draft changelog in GitHub Actions without committing to `dev`.
+- **Releasing to `main` (`dev` → `main` via Merge Commit):**
+  1. `release-please.yml` opens/updates a Release PR bumping `package.json`, `app.json`, and `CHANGELOG.md`.
+  2. Merging the Release PR creates tag `vX.Y.Z` and a GitHub Release, then checks `@expo/fingerprint`:
+     - **Fingerprint matches existing `preview` APK (JS-only):** publishes `eas update --branch preview --environment preview` and titles the GitHub Release `vX.Y.Z (OTA)`.
+     - **Fingerprint changed / no matching APK (native change):** runs `eas build --platform android --profile preview`, attaches `sagana-mobile-vX.Y.Z.apk` to the GitHub Release, and titles it `vX.Y.Z (APK)`.
+  3. Syncs the release commit from `main` back to `dev`.
+
+### One-Time Setup Checklist
+
+1. Push `.env.prod` variables (and `google-services.json` if needed) to the EAS `preview` environment:
+   ```sh
+   eas env:push --environment preview --path .env.prod
+   ```
+2. Add `EXPO_TOKEN` in **GitHub Repo → Settings → Secrets and variables → Actions**.
+3. Enable **"Allow GitHub Actions to create and approve pull requests"** in **Settings → Actions → General**.
+4. Fast-forward `dev` to `main` and always use **Merge Commit** (not Squash Merge) when merging `dev` → `main`.
+
 ## Sagana ecosystem
 
 - **sagana-mobile:** Operator mobile application.
