@@ -1,6 +1,8 @@
 packages:
   - '.'
 
+nodeLinker: hoisted
+
 # Disable the supply-chain release age policy
 minimumReleaseAge: 0
 
