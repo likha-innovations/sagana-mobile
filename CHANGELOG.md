@@ -7,7 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+---
+
+## [1.5.0] - 2026-12-11
+
 ### Added
+- **Sentry Monitoring (#128, #135)**: Integrated `@sentry/react-native` for Expo crash and performance monitoring and allowed the `@sentry/cli` build script in `pnpm-workspace`.
+- **Automation Log Pagination & Batch Filtering (#150)**: Added 25-item infinite-scroll pagination for machine and batch automation logs with date and batch query filters.
+- **Collection Offline Safety & Keep-Awake (#150)**: Disabled Finish/Collect and Reject Batch actions when a machine is offline, added lazy-loaded `expo-keep-awake` while the floor is moving or raised, enforced floor-lowered gating before batch completion, and added 5s collection heartbeats.
 - **Linear Actuator & Collection Flow (#73, #77)**: Added manual linear actuator override, middle-door safety interlock, uninterruptible 18s stroke lock, hardware floor-state sync, 4s command acknowledgment timeout, and live `COLLECTION_MODE` firmware sync.
 - **Aeration Settings & Live Countdown (#73)**: Added aeration settings screen and custom cycle modal with `AERATION_CONFIG` firmware dispatch, device twin sync, 5s overview polling, server-time clock-skew compensation, and offline pause state.
 - **Wi-Fi QR Code Scanner (#73, #77)**: Added QR scanner to machine registration and Wi-Fi settings supporting standard, router-sticker (`<SSID> <PASSWORD>`), JSON, and multiline formats with auto-submit.
@@ -23,6 +30,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Notification Filtering (#73)**: Isolated routine automation logs to the machine settings view with updated icons.
 - **Android Config (#126)**: Dropped unused `RECORD_AUDIO` permission and gitignored `google-services.json`.
 - **Documentation (#118, #123)**: Synced VitePress docs with hoisted navigation, auth profile (`firstName`/`lastName`), and updated backend contracts.
+- **Dashboard Filtering & Card Sorting (#135, #140)**: Filtered active machines, prioritized important batch and machine cards on the dashboard, and aligned vacant/offline machine cards and empty states with Figma.
+- **User Schema Cleanup (#151)**: Removed unused `verificationStatus` from `userSchema`.
 
 ### Fixed
 - **Navigation & Tap Spam Prevention (#125)**: Guarded stack navigation and action buttons against rapid duplicate taps.
@@ -30,6 +39,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **BLE & Wi-Fi Provisioning (#73, #114)**: Added `NEARBY_WIFI_DEVICES` for Android 13+ SSID reading, 10s GATT connect timeout, auto-scan on Bluetooth enable/drop, retry on scan errors, disconnect redirect back to Connect step, and cleared stale connected state.
 - **Batch & Telemetry State (#114, #115)**: Enforced 40–70 kg feedstock cap, cleared cached `latestReadings` when a batch finishes, reset floor state immediately on `actuator_stopped`, and prevented telemetry from clobbering lowered floor state.
 - **UI & Input Polish (#114)**: Fixed `FloatingInput` focus/blur state, Android keyboard-avoiding padding on aeration modal, offline sensor dimming/warning styles, and first onboarding Lottie asset.
+- **Auth & Input Guards (#136, #137, #138, #149)**: Locked sign-up fields while submitting, blocked emojis in password fields, enforced text input `maxLength` and label ellipsis, prevented account enumeration on forgot-password, and normalized wrong OTP error messages.
+- **Navigation, BLE & Telemetry Recovery (#139, #150)**: Prevented spammable navigation stacking across screens, closed `WifiConnectingModal` cleanly on mid-provisioning BLE disconnect, added machine-scoped telemetry/door socket caching, and switched live temperature averaging to probe-only readings.
 
 ---
 
