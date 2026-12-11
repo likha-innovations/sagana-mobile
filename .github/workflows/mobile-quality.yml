@@ -3,6 +3,7 @@ name: Mobile quality
 on:
   pull_request:
     branches: [main, dev]
+    types: [opened, synchronize, reopened, edited]
 
 concurrency:
   group: mobile-quality-${{ github.event.pull_request.number }}
@@ -68,7 +69,7 @@ jobs:
   conventional-commits:
     name: Conventional PR & commits
     runs-on: ubuntu-latest
-    if: ${{ !startsWith(github.head_ref, 'release-please--') }}
+    if: ${{ !(github.event.pull_request.user.login == 'github-actions[bot]' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'release-please--')) }}
     steps:
       - name: Validate PR title
         uses: amannn/action-semantic-pull-request@v5
