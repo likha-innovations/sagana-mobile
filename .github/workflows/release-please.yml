@@ -1,0 +1,178 @@
+name: Release Please & Preview Delivery
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: release-please-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release-please:
+    name: Release Please
+    runs-on: ubuntu-latest
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+      version: ${{ steps.release.outputs.version }}
+    steps:
+      - name: Run Release Please
+        id: release
+        uses: googleapis/release-please-action@v4
+        with:
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  deliver-preview-release:
+    name: Deliver Preview OTA or APK
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check EXPO_TOKEN
+        id: check-token
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "Skipping preview OTA/APK delivery: EXPO_TOKEN secret is not configured yet." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v7
+        if: steps.check-token.outputs.enabled == 'true'
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v7
+        if: steps.check-token.outputs.enabled == 'true'
+        with:
+          node-version: '24.13.0'
+
+      - uses: pnpm/action-setup@v6
+        if: steps.check-token.outputs.enabled == 'true'
+        with:
+          version: '12.11.2'
+          run_install: false
+          cache: true
+
+      - name: Install dependencies
+        if: steps.check-token.outputs.enabled == 'true'
+        run: pnpm install --frozen-lockfile
+
+      - uses: expo/expo-github-action@v8
+        if: steps.check-token.outputs.enabled == 'true'
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Deliver OTA or rebuild APK and update GitHub Release
+        if: steps.check-token.outputs.enabled == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ needs.release-please.outputs.tag_name }}
+        run: |
+          TAG_NAME="$RELEASE_TAG"
+          if [ -z "$TAG_NAME" ]; then
+            TAG_NAME="v$(node -p "require('./app.json').expo.version")"
+          fi
+          echo "Processing release tag: $TAG_NAME"
+
+          FINGERPRINT=$(pnpm dlx @expo/fingerprint fingerprint:generate | jq -r '.hash')
+          echo "Computed native fingerprint: $FINGERPRINT"
+
+          BUILD_COUNT=$(eas build:list --platform android --profile preview --runtimeVersion "$FINGERPRINT" --status finished --limit 1 --json --non-interactive | jq 'length')
+
+          HAS_RELEASE=false
+          if gh release view "$TAG_NAME" >/dev/null 2>&1; then
+            HAS_RELEASE=true
+          fi
+
+          if [ "$BUILD_COUNT" -gt 0 ]; then
+            echo "Matching preview APK found for fingerprint $FINGERPRINT — publishing OTA."
+            eas update --branch preview --environment preview --message "${TAG_NAME} — OTA release" --non-interactive
+
+            if [ "$HAS_RELEASE" = "true" ]; then
+              APK_RELEASE_URL=$(gh api "repos/${{ github.repository }}/releases?per_page=20" \
+                --jq '[.[] | select(.assets | any(.name | endswith(".apk")))] | .[0].html_url // ""')
+              BODY=$(gh release view "$TAG_NAME" --json body --jq '.body')
+              OTA_NOTE="---
+**Delivery Type:** Over-The-Air (OTA) update on \`preview\` channel (fingerprint \`${FINGERPRINT}\`). Existing compatible APKs receive this update automatically on launch."
+              if [ -n "$APK_RELEASE_URL" ]; then
+                OTA_NOTE="${OTA_NOTE}
+**Latest downloadable APK:** ${APK_RELEASE_URL}"
+              fi
+              printf "%s\n\n%s\n" "$BODY" "$OTA_NOTE" > release-body.md
+              gh release edit "$TAG_NAME" --title "${TAG_NAME} (OTA)" --notes-file release-body.md
+            fi
+
+            echo "Published preview OTA for ${TAG_NAME} (fingerprint: ${FINGERPRINT})." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No matching preview APK for fingerprint $FINGERPRINT — building new APK."
+            eas build --platform android --profile preview --non-interactive --json > eas-build.json
+            APK_URL=$(jq -r 'if type == "array" then .[0].artifacts.buildUrl else .artifacts.buildUrl end' eas-build.json)
+            if [ -z "$APK_URL" ] || [ "$APK_URL" = "null" ]; then
+              echo "Failed to resolve APK download URL from EAS build output."
+              cat eas-build.json
+              exit 1
+            fi
+
+            APK_FILE="sagana-mobile-${TAG_NAME}.apk"
+            curl -fsSL "$APK_URL" -o "$APK_FILE"
+
+            if [ "$HAS_RELEASE" = "true" ]; then
+              gh release upload "$TAG_NAME" "$APK_FILE" --clobber
+              gh release edit "$TAG_NAME" --title "${TAG_NAME} (APK)"
+            fi
+
+            echo "Built and uploaded ${APK_FILE} for ${TAG_NAME} (fingerprint: ${FINGERPRINT})." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  sync-dev:
+    name: Sync release commit to dev
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
+
+      - name: Fast-forward dev or open sync PR
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ needs.release-please.outputs.tag_name }}
+        run: |
+          git fetch origin main dev || true
+          if ! git show-ref --verify --quiet refs/remotes/origin/dev; then
+            echo "Remote branch 'dev' not found; skipping sync." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          if git push origin origin/main:refs/heads/dev; then
+            echo "Fast-forwarded dev to main (${RELEASE_TAG})." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Direct fast-forward failed (dev has newer commits); opening sync PR."
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git checkout -B chore/sync-main-to-dev origin/main
+            git push -f origin chore/sync-main-to-dev
+
+            OPEN_PRS=$(gh pr list --base dev --head chore/sync-main-to-dev --state open --json number --jq 'length')
+            if [ "$OPEN_PRS" -eq 0 ]; then
+              gh pr create --base dev --head chore/sync-main-to-dev \
+                --title "chore(release): sync ${RELEASE_TAG} from main to dev" \
+                --body "Automated sync of release commit (${RELEASE_TAG}) from \`main\` back to \`dev\` so \`CHANGELOG.md\` and version files stay aligned."
+            fi
+          fi

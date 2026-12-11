@@ -10,6 +10,7 @@ concurrency:
 
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
   quality:
@@ -64,13 +65,54 @@ jobs:
         if: github.base_ref == 'main'
         run: pnpm exec expo-doctor
 
+  conventional-commits:
+    name: Conventional PR & commits
+    runs-on: ubuntu-latest
+    if: ${{ !startsWith(github.head_ref, 'release-please--') }}
+    steps:
+      - name: Validate PR title
+        uses: amannn/action-semantic-pull-request@v5
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          types: |
+            feat
+            fix
+            docs
+            refactor
+            perf
+            test
+            chore
+            ci
+            build
+            style
+            revert
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24.13.0'
+      - uses: pnpm/action-setup@v6
+        with:
+          version: '12.11.2'
+          run_install: false
+          cache: true
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Validate PR commit messages
+        run: pnpm exec commitlint --from "${{ github.event.pull_request.base.sha }}" --to "${{ github.event.pull_request.head.sha }}" --verbose
+
   merge-ready:
     name: Mobile merge ready
-    needs: quality
+    needs: [quality, conventional-commits]
     if: always()
     runs-on: ubuntu-latest
     steps:
       - name: Require all applicable checks
         env:
           QUALITY: ${{ needs.quality.result }}
-        run: test "$QUALITY" = success
+          CONVENTIONAL: ${{ needs.conventional-commits.result }}
+        run: |
+          test "$QUALITY" = success
+          test "$CONVENTIONAL" = success -o "$CONVENTIONAL" = skipped
