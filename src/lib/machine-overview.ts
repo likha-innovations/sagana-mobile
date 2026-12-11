@@ -19,6 +19,13 @@ export const machineOverviewSchema = z.object({
     }),
   ),
   configuration: z.record(z.string(), z.unknown()).optional(),
+  doors: z
+    .object({
+      topLidClosed: z.boolean().nullable().optional(),
+      middleDoorClosed: z.boolean().nullable().optional(),
+    })
+    .nullable()
+    .optional(),
 });
 export type MachineOverview = z.infer<typeof machineOverviewSchema>;
 

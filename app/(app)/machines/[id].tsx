@@ -419,17 +419,29 @@ export default function MachineDetailsDashboard() {
                     disabled={state.disconnected}
                     accessibilityRole="button"
                     accessibilityState={{ disabled: state.disconnected }}
+                    accessibilityLabel={
+                      state.disconnected
+                        ? "Finish and collect compost batch (disabled while machine is offline)"
+                        : "Finish and collect compost batch"
+                    }
                     onPress={() =>
                       router.push({
                         pathname: "/(app)/machines/[id]/collect",
                         params: { id, mode: "collect" },
                       })
                     }
-                    className="min-h-12 rounded-full bg-secondary px-5 py-3 items-center justify-center"
+                    className={`min-h-12 rounded-full bg-secondary px-5 py-3 items-center justify-center ${
+                      state.disconnected ? "opacity-50" : "active:opacity-85"
+                    }`}
                   >
                     <Text className="text-sm text-center font-bold text-foreground">
                       Finish and collect compost batch
                     </Text>
+                    {state.disconnected && (
+                      <Text className="text-xs text-center font-sans text-muted-foreground mt-0.5">
+                        Machine is offline — must be online to collect
+                      </Text>
+                    )}
                   </Pressable>
                 </View>
                 <View

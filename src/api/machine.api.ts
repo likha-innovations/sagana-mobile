@@ -54,6 +54,7 @@ export const machineApi = {
   getAutomationLogs: async (
     id: string,
     params?: {
+      batchId?: string;
       startDate?: string;
       endDate?: string;
       type?: string;
@@ -63,11 +64,12 @@ export const machineApi = {
     signal?: AbortSignal,
   ): Promise<HistoryEvent[]> => {
     const searchParams = new URLSearchParams();
+    if (params?.batchId) searchParams.set("batchId", params.batchId);
     if (params?.startDate) searchParams.set("startDate", params.startDate);
     if (params?.endDate) searchParams.set("endDate", params.endDate);
     if (params?.type) searchParams.set("type", params.type);
-    if (params?.limit) searchParams.set("limit", String(params.limit));
-    if (params?.offset) searchParams.set("offset", String(params.offset));
+    if (params?.limit !== undefined) searchParams.set("limit", String(params.limit));
+    if (params?.offset !== undefined) searchParams.set("offset", String(params.offset));
 
     const queryString = searchParams.toString();
     const endpoint = `/machines/${encodeURIComponent(id)}/automation-logs${queryString ? `?${queryString}` : ""}`;

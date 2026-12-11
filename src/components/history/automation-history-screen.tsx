@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { View, SectionList } from "react-native";
+import { useMemo, useState } from "react";
+import { ActivityIndicator, View, SectionList } from "react-native";
 import { Text } from "@/components/ui/text";
 import { format, parseISO } from "date-fns";
 import { Fan, ShowerHead, AlertTriangle, Wind } from "lucide-react-native";
@@ -59,11 +59,18 @@ function getLogVisuals(type: HistoryEvent["type"], message?: string) {
 }
 
 export function AutomationHistoryScreen({ scope }: { scope: HistoryScope }) {
-  const query = useHistory(scope);
   const { scrollPaddingBottom } = useDynamicLayout();
   const [filter, setFilter] = useState("All time");
   const [range, setRange] = useState<DateRange>();
-  const sections = groupHistoryEvents(query.logs, historyRange(filter, range));
+  const activeRange = useMemo(
+    () => historyRange(filter, range),
+    [filter, range],
+  );
+  const query = useHistory(scope, undefined, activeRange);
+  const sections = useMemo(
+    () => groupHistoryEvents(query.logs, activeRange),
+    [query.logs, activeRange],
+  );
   return (
     <View className="flex-1 bg-background">
       <HistoryHeader
@@ -137,6 +144,19 @@ export function AutomationHistoryScreen({ scope }: { scope: HistoryScope }) {
             </Text>
           )}
           renderSectionFooter={() => <View className="h-5" />}
+          onEndReached={() => {
+            if (query.hasNextPage && !query.isFetchingNextPage) {
+              void query.fetchNextPage();
+            }
+          }}
+          onEndReachedThreshold={0.5}
+          ListFooterComponent={
+            query.isFetchingNextPage ? (
+              <View className="py-4 items-center">
+                <ActivityIndicator size="small" color={colors.brand[500]} />
+              </View>
+            ) : null
+          }
           renderItem={({ item }) => {
             const visuals = getLogVisuals(item.type, item.message);
             return (

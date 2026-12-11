@@ -1,5 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
-import { type HistoryScope } from "@/types/history";
+import { useMemo } from "react";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { type HistoryEvent, type HistoryScope } from "@/types/history";
 import { batchApi } from "@/api/batch.api";
 import { machineApi } from "@/api/machine.api";
 import { useBatch } from "./use-batches";
@@ -9,9 +10,12 @@ import { useProfile } from "./use-profile";
 import { dateBounds, sensorRange } from "@/lib/history";
 import type { DateRange, SensorPeriod } from "@/types/history";
 
+const AUTOMATION_LOGS_PAGE_SIZE = 25;
+
 export function useHistory(
   scope: HistoryScope,
   filter?: { period: SensorPeriod; anchor?: Date; custom?: DateRange },
+  logRange?: DateRange,
 ) {
   const { user } = useAuthContext();
   const profile = useProfile();
@@ -61,40 +65,64 @@ export function useHistory(
     },
   });
 
-  const automationLogsQuery = useQuery({
+  const logBounds = logRange ? dateBounds(logRange) : undefined;
+  const logStart = logBounds?.start.toISOString();
+  const logEnd = logBounds?.end.toISOString();
+  const targetMachineId =
+    scope.kind === "machine" ? scope.machineId : batch?.machineId;
+
+  const automationLogsQuery = useInfiniteQuery({
     queryKey: [
       "automation-logs",
       user?.id,
       profile.data?.barangayId,
       scope.kind,
       id,
+      logStart,
+      logEnd,
     ],
-    enabled: !!entity,
+    initialPageParam: 0,
+    enabled: !!entity && !filter && !!targetMachineId,
     staleTime: 30_000,
-    queryFn: async ({ signal }) => {
-      if (scope.kind === "machine") {
-        return machineApi.getAutomationLogs(
-          scope.machineId,
-          undefined,
-          signal,
-        );
-      }
-      if (batch?.machineId) {
-        const logs = await machineApi.getAutomationLogs(
-          batch.machineId,
-          undefined,
-          signal,
-        );
-        return logs.filter((log) => log.batchId === batch.id);
-      }
-      return [];
+    queryFn: async ({ pageParam, signal }) => {
+      if (!targetMachineId) return [];
+      return machineApi.getAutomationLogs(
+        targetMachineId,
+        {
+          batchId: scope.kind === "batch" ? scope.batchId : undefined,
+          startDate: logStart,
+          endDate: logEnd,
+          limit: AUTOMATION_LOGS_PAGE_SIZE,
+          offset: pageParam * AUTOMATION_LOGS_PAGE_SIZE,
+        },
+        signal,
+      );
     },
+    getNextPageParam: (lastPage, _allPages, lastPageParam) =>
+      lastPage.length < AUTOMATION_LOGS_PAGE_SIZE
+        ? undefined
+        : lastPageParam + 1,
   });
+
+  const logs = useMemo(() => {
+    if (!entity || !automationLogsQuery.data?.pages) return [];
+    const seen = new Set<string>();
+    const merged: HistoryEvent[] = [];
+    for (const page of automationLogsQuery.data.pages) {
+      for (const item of page) {
+        if (!seen.has(item.id)) {
+          seen.add(item.id);
+          merged.push(item);
+        }
+      }
+    }
+    return merged;
+  }, [entity, automationLogsQuery.data?.pages]);
 
   const isPending =
     metadata.isPending ||
     (!!entity && !!filter && history.isPending) ||
-    (!!entity && !filter && automationLogsQuery.isPending);
+    (!!entity && !filter && !!targetMachineId && automationLogsQuery.isPending);
   const isError =
     metadata.isError ||
     (!!entity && !!filter && history.isError) ||
@@ -110,7 +138,10 @@ export function useHistory(
     endDate,
     sensors: history.data?.sensors ?? [],
     readings: entity ? (history.data?.readings ?? []) : [],
-    logs: entity ? (automationLogsQuery.data ?? []) : [],
+    logs,
+    hasNextPage: Boolean(automationLogsQuery.hasNextPage),
+    isFetchingNextPage: automationLogsQuery.isFetchingNextPage,
+    fetchNextPage: automationLogsQuery.fetchNextPage,
     isPending,
     isError,
     isFetching,
@@ -118,7 +149,9 @@ export function useHistory(
       Promise.all([
         metadata.refetch(),
         ...(entity && filter ? [history.refetch()] : []),
-        ...(entity ? [automationLogsQuery.refetch()] : []),
+        ...(entity && !filter && targetMachineId
+          ? [automationLogsQuery.refetch()]
+          : []),
       ]),
   };
 }

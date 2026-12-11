@@ -259,6 +259,13 @@ export default function MachineSettingsScreen() {
       if (Platform.OS !== "web") {
         void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       }
+      if (
+        err instanceof Error &&
+        (err.message.includes("disconnected") ||
+          err.message.includes("Bluetooth was turned off"))
+      ) {
+        return;
+      }
       const msg =
         err instanceof Error
           ? err.message
@@ -383,13 +390,15 @@ export default function MachineSettingsScreen() {
                   </Pressable>
 
                   <Pressable
-                    disabled={!activeBatch}
+                    disabled={!activeBatch || disconnected}
                     accessibilityRole="button"
-                    accessibilityState={{ disabled: !activeBatch }}
+                    accessibilityState={{ disabled: !activeBatch || disconnected }}
                     accessibilityLabel={
-                      activeBatch
-                        ? "Reject current batch"
-                        : "No active batch to reject"
+                      !activeBatch
+                        ? "No active batch to reject"
+                        : disconnected
+                          ? "Machine is offline. Connect machine to reject batch."
+                          : "Reject current batch"
                     }
                     onPress={() =>
                       router.push({
@@ -398,7 +407,7 @@ export default function MachineSettingsScreen() {
                       })
                     }
                     className={`min-h-15 rounded-lg border border-border px-4 py-4 flex-row items-center gap-4 bg-card ${
-                      activeBatch ? "active:bg-muted" : "opacity-50"
+                      activeBatch && !disconnected ? "active:bg-muted" : "opacity-50"
                     }`}
                   >
                     <AlertTriangle size={24} color={colors.red[500]} />
@@ -406,9 +415,11 @@ export default function MachineSettingsScreen() {
                       <Text className="text-sm font-sans text-destructive">
                         Reject current batch
                       </Text>
-                      {!activeBatch && (
+                      {(!activeBatch || disconnected) && (
                         <Text className="text-xs font-sans text-muted-foreground mt-0.5">
-                          No active batch in machine
+                          {!activeBatch
+                            ? "No active batch in machine"
+                            : "Machine is offline — must be online to reject"}
                         </Text>
                       )}
                     </View>

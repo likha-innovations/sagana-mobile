@@ -435,6 +435,7 @@ test("history queries separate scope caches, load only relevant metadata and han
   const requests = [];
   const enabled = [];
   const { useHistory } = load("src/hooks/use-history.ts", {
+    react: { useMemo: (fn) => fn() },
     "@/data/data.json": fixtures,
     "@/context/auth-context": {
       useAuthContext: () => ({ user: { id: "user" } }),
@@ -478,6 +479,33 @@ test("history queries separate scope caches, load only relevant metadata and han
         return {
           data: cache.get(key),
           isPending: !cache.has(key),
+          refetch() {},
+        };
+      },
+      useInfiniteQuery: (options) => {
+        const key = options.queryKey.join("/");
+        if (options.enabled && !cache.has(key))
+          requests.push(
+            options
+              .queryFn({
+                pageParam: options.initialPageParam ?? 0,
+                signal: new AbortController().signal,
+              })
+              .then((page) =>
+                cache.set(key, {
+                  pages: [page],
+                  pageParams: [options.initialPageParam ?? 0],
+                }),
+              ),
+          );
+        return {
+          data: cache.get(key),
+          isPending: !cache.has(key),
+          isError: false,
+          isFetching: false,
+          hasNextPage: false,
+          isFetchingNextPage: false,
+          fetchNextPage: async () => {},
           refetch() {},
         };
       },

@@ -22,7 +22,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useDynamicLayout } from "@/hooks/use-layout";
 import { useMachine, useMachineOverview } from "@/hooks/use-machines";
 import { useActiveBatch, useFinishCompostBatch } from "@/hooks/use-batches";
-import { useSocket } from "@/hooks/use-socket";
+import { getCachedDoorOpen, getCachedTelemetry, useSocket } from "@/hooks/use-socket";
 import { getSocket } from "@/lib/socket";
 import { deviceApi } from "@/api/device.api";
 import {
@@ -57,13 +57,18 @@ export default function LinearActuatorCollectScreen() {
   const overview = overviewQuery.data;
   const { latestTelemetry } = useSocket();
 
-  const telemObj = latestTelemetry as Record<string, unknown> | null;
-  const isTelemForThisMachine =
-    telemObj != null &&
-    ((typeof telemObj.machineId === "string" && telemObj.machineId === id) ||
-      (typeof telemObj.macAddress === "string" &&
-        machine?.macAddress &&
-        telemObj.macAddress === machine.macAddress));
+  const matchesMachine = (obj: Record<string, unknown> | null) =>
+    obj != null &&
+    ((typeof obj.machineId === "string" && obj.machineId === id) ||
+      (typeof obj.macAddress === "string" &&
+        Boolean(machine?.macAddress) &&
+        obj.macAddress === machine?.macAddress));
+
+  const liveTelemObj = latestTelemetry as Record<string, unknown> | null;
+  const telemObj = matchesMachine(liveTelemObj)
+    ? liveTelemObj
+    : (getCachedTelemetry(id, machine?.macAddress) as Record<string, unknown> | null);
+  const isTelemForThisMachine = matchesMachine(telemObj);
 
   const cachedFloorPos = getCachedFloorPosition(id);
   const actObj = isTelemForThisMachine
@@ -85,9 +90,24 @@ export default function LinearActuatorCollectScreen() {
   const [hasEmptied, setHasEmptied] = useState(() => isInitiallyRaised);
   const [isSuccess, setIsSuccess] = useState(false);
 
+  const cachedDoorOpen = getCachedDoorOpen(id, machine?.macAddress);
+  const overviewDoorOpen =
+    typeof overview?.doors?.middleDoorClosed === "boolean"
+      ? !overview.doors.middleDoorClosed
+      : undefined;
   const initialMiddleDoorOpen =
-    doorsObj?.middle_door_closed !== undefined ? !doorsObj.middle_door_closed : false;
+    doorsObj?.middle_door_closed !== undefined
+      ? !doorsObj.middle_door_closed
+      : (cachedDoorOpen ?? overviewDoorOpen ?? false);
   const [isMiddleDoorOpen, setIsMiddleDoorOpen] = useState(initialMiddleDoorOpen);
+
+  useEffect(() => {
+    if (cachedDoorOpen !== undefined) {
+      setIsMiddleDoorOpen(cachedDoorOpen);
+    } else if (overviewDoorOpen !== undefined) {
+      setIsMiddleDoorOpen(overviewDoorOpen);
+    }
+  }, [cachedDoorOpen, overviewDoorOpen]);
 
   const initialWeight = overview?.currentWeight ?? activeBatch?.totalWeight ?? null;
   const [snapshotWeight, setSnapshotWeight] = useState<number | null>(() => {
@@ -129,6 +149,30 @@ export default function LinearActuatorCollectScreen() {
   // acting on a stale rejection from an earlier overlapping sendCommand call.
   const cmdSeqRef = useRef<number>(0);
 
+  // Keep screen awake while floor is moving or raised so auto-lock doesn't pause the 5s heartbeat
+  useEffect(() => {
+    if (!isFloorRaised && !isMoving) return;
+    let active = true;
+    let keepAwakeMod: typeof import("expo-keep-awake") | null = null;
+
+    void import("expo-keep-awake")
+      .then((mod) => {
+        if (!active) return;
+        keepAwakeMod = mod;
+        return mod.activateKeepAwakeAsync("collection-floor");
+      })
+      .catch(() => {
+        // Native module unavailable in older dev clients until rebuilt
+      });
+
+    return () => {
+      active = false;
+      if (keepAwakeMod) {
+        void keepAwakeMod.deactivateKeepAwake("collection-floor").catch(() => {});
+      }
+    };
+  }, [isFloorRaised, isMoving]);
+
   // Clean up acknowledgment timeout on unmount
   useEffect(() => {
     return () => {
@@ -157,7 +201,7 @@ export default function LinearActuatorCollectScreen() {
     sendCollectionMode(true);
     const heartbeat = setInterval(() => {
       sendCollectionMode(true);
-    }, 20000);
+    }, 5000);
 
     return () => {
       clearInterval(heartbeat);
@@ -415,6 +459,7 @@ export default function LinearActuatorCollectScreen() {
   const handleNext = useCallback(() => {
     if (
       !hasEmptied ||
+      isFloorRaised ||
       isMoving ||
       finishBatch.isPending ||
       batchQuery.isPending
@@ -466,6 +511,7 @@ export default function LinearActuatorCollectScreen() {
     );
   }, [
     hasEmptied,
+    isFloorRaised,
     isMoving,
     finishBatch,
     batchQuery.isPending,
@@ -501,6 +547,7 @@ export default function LinearActuatorCollectScreen() {
 
   const isReadyToFinish =
     hasEmptied &&
+    !isFloorRaised &&
     !isMoving &&
     !finishBatch.isPending &&
     !batchQuery.isPending &&
