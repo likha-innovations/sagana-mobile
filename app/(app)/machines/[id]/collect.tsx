@@ -57,13 +57,18 @@ export default function LinearActuatorCollectScreen() {
   const overview = overviewQuery.data;
   const { latestTelemetry } = useSocket();
 
-  const telemObj = (latestTelemetry ?? getCachedTelemetry(id, machine?.macAddress)) as Record<string, unknown> | null;
-  const isTelemForThisMachine =
-    telemObj != null &&
-    ((typeof telemObj.machineId === "string" && telemObj.machineId === id) ||
-      (typeof telemObj.macAddress === "string" &&
-        machine?.macAddress &&
-        telemObj.macAddress === machine.macAddress));
+  const matchesMachine = (obj: Record<string, unknown> | null) =>
+    obj != null &&
+    ((typeof obj.machineId === "string" && obj.machineId === id) ||
+      (typeof obj.macAddress === "string" &&
+        Boolean(machine?.macAddress) &&
+        obj.macAddress === machine?.macAddress));
+
+  const liveTelemObj = latestTelemetry as Record<string, unknown> | null;
+  const telemObj = matchesMachine(liveTelemObj)
+    ? liveTelemObj
+    : (getCachedTelemetry(id, machine?.macAddress) as Record<string, unknown> | null);
+  const isTelemForThisMachine = matchesMachine(telemObj);
 
   const cachedFloorPos = getCachedFloorPosition(id);
   const actObj = isTelemForThisMachine
