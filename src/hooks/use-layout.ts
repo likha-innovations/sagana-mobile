@@ -1,9 +1,11 @@
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTabBarHeight } from "./use-tab-bar-height";
+import { useOfflineBannerState } from "@/components/ui/offline-banner";
 import { layout } from "@/constants";
 
 export function useDynamicLayout() {
   const insets = useSafeAreaInsets();
+  const isBannerVisible = useOfflineBannerState((state) => state.visible);
 
   // The floating tab bar overlays the screen. To prevent content from being trapped underneath,
   // we dynamically calculate its height based on the device's bottom inset (safe area).
@@ -23,7 +25,8 @@ export function useDynamicLayout() {
   const stackScrollPadding = Math.max(insets.bottom, 24) + 16;
 
   // Standard top padding for custom screen headers
-  const headerPaddingTop = Math.max(insets.top, 16);
+  const headerPaddingTop = isBannerVisible ? 16 : Math.max(insets.top, 16);
+  const screenPaddingTop = isBannerVisible ? 16 : Math.max(insets.top, 48);
 
   return {
     insets,
@@ -32,5 +35,6 @@ export function useDynamicLayout() {
     floatingBottom,
     stackScrollPadding,
     headerPaddingTop,
+    screenPaddingTop,
   };
 }
