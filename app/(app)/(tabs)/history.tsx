@@ -12,6 +12,7 @@ import { useSafeRouter } from "@/hooks/use-safe-router";
 import { Search } from "lucide-react-native";
 import { useCompletedBatches } from "@/hooks/use-batches";
 import { useDynamicLayout } from "@/hooks/use-layout";
+import { usePullToRefresh } from "@/hooks/use-pull-to-refresh";
 import { filterCompletedBatches, historyRange } from "@/lib/history";
 import type { DateRange } from "@/types/history";
 import { colors } from "@/constants";
@@ -35,6 +36,7 @@ export default function HistoryScreen() {
   const router = useSafeRouter();
   const { reset } = useLocalSearchParams<{ reset?: string }>();
   const { isOffline } = useNetwork();
+  const { refreshControl } = usePullToRefresh();
   const { scrollPaddingBottom } = useDynamicLayout();
   const query = useCompletedBatches();
   const [search, setSearch] = useState("");
@@ -86,6 +88,7 @@ export default function HistoryScreen() {
         </View>
       ) : (
         <FlatList
+          refreshControl={refreshControl}
           data={query.isError || query.isPending ? [] : batches}
           keyExtractor={(batch) => batch.id}
           keyboardShouldPersistTaps="handled"

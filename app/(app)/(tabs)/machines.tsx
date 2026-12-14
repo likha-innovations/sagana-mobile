@@ -10,7 +10,7 @@ import { useFocusEffect } from "expo-router";
 import { useSafeRouter } from "@/hooks/use-safe-router";
 import { Box } from "lucide-react-native";
 import { colors } from "@/constants";
-import { useDynamicLayout } from "@/hooks";
+import { useDynamicLayout, usePullToRefresh } from "@/hooks";
 import { useMachines } from "@/hooks/use-machines";
 import { useCompostBatches } from "@/hooks/use-batches";
 import { MachineCard } from "@/components/devices/machine-card";
@@ -39,12 +39,14 @@ export default function MachinesListScreen() {
     }, [machines.refetch, batches.refetch]),
   );
   const { isOffline } = useNetwork();
+  const { refreshControl } = usePullToRefresh();
   const hasData = Boolean(machines.data && batches.data);
   const unavailable = isOffline || machines.isError || batches.isError;
   const stackSensors = width < 360 || fontScale > 1.2;
   return (
     <View className="flex-1 bg-background">
       <ScrollView
+        refreshControl={refreshControl}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
           flexGrow: 1,

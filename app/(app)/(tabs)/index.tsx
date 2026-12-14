@@ -15,7 +15,7 @@ import { useFocusEffect } from "expo-router";
 import { useSafeRouter } from "@/hooks/use-safe-router";
 import { MapPin, Box } from "lucide-react-native";
 import { useAuthContext } from "@/context/auth-context";
-import { useProfile, useBarangays, useDynamicLayout } from "@/hooks";
+import { useProfile, useBarangays, useDynamicLayout, usePullToRefresh } from "@/hooks";
 import { useMachines } from "@/hooks/use-machines";
 import { useCompostBatches, useDashboardMetrics } from "@/hooks/use-batches";
 import { CompostIcon } from "@/components/icons";
@@ -50,6 +50,7 @@ export default function DashboardScreen() {
   const machines = useMachines();
   const activeBatches = useCompostBatches();
   const { isOffline } = useNetwork();
+  const { refreshControl } = usePullToRefresh();
   const dashboard = useDashboardMetrics();
   useFocusEffect(
     useCallback(() => {
@@ -71,6 +72,7 @@ export default function DashboardScreen() {
   return (
     <View className="flex-1 bg-background">
       <ScrollView
+        refreshControl={refreshControl}
         contentContainerStyle={{
           paddingTop: screenPaddingTop,
           paddingBottom: scrollPaddingBottom,
