@@ -100,17 +100,15 @@ jobs:
 
           if [ "$BUILD_COUNT" -gt 0 ]; then
             echo "Matching preview APK found for fingerprint $FINGERPRINT — publishing OTA."
-            eas update --branch preview --environment preview --message "${TAG_NAME} — OTA release" --non-interactive
+            eas update --branch preview --environment production --message "${TAG_NAME} — OTA release" --non-interactive
 
             if [ "$HAS_RELEASE" = "true" ]; then
               APK_RELEASE_URL=$(gh api "repos/${{ github.repository }}/releases?per_page=20" \
                 --jq '[.[] | select(.assets | any(.name | endswith(".apk")))] | .[0].html_url // ""')
               BODY=$(gh release view "$TAG_NAME" --json body --jq '.body')
-              OTA_NOTE="---
-**Delivery Type:** Over-The-Air (OTA) update on \`preview\` channel (fingerprint \`${FINGERPRINT}\`). Existing compatible APKs receive this update automatically on launch."
+              OTA_NOTE=$(printf '%s\n%s' '---' "**Delivery Type:** Over-The-Air (OTA) update on \`preview\` channel (fingerprint \`${FINGERPRINT}\`). Existing compatible APKs receive this update automatically on launch.")
               if [ -n "$APK_RELEASE_URL" ]; then
-                OTA_NOTE="${OTA_NOTE}
-**Latest downloadable APK:** ${APK_RELEASE_URL}"
+                OTA_NOTE=$(printf '%s\n%s' "$OTA_NOTE" "**Latest downloadable APK:** ${APK_RELEASE_URL}")
               fi
               printf "%s\n\n%s\n" "$BODY" "$OTA_NOTE" > release-body.md
               gh release edit "$TAG_NAME" --title "${TAG_NAME} (OTA)" --notes-file release-body.md
