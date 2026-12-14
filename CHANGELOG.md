@@ -5,6 +5,16 @@ All notable changes to the SAGANA Mobile application will be documented in this 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.1](https://github.com/likha-innovations/sagana-mobile/compare/v1.5.0...v1.5.1) (2026-12-14)
+
+
+### Fixed
+
+* **auth:** use active app scheme for Google SSO redirect ([379f509](https://github.com/likha-innovations/sagana-mobile/commit/379f50938bfe937ead187b9b92937d67ef9dbd60))
+* **build:** hoist pnpm nodeLinker for EAS fingerprint parity ([72a41bb](https://github.com/likha-innovations/sagana-mobile/commit/72a41bb920f8180ac7250d1c148b2e2e7d692940))
+* **build:** hoist pnpm nodeLinker for EAS fingerprint parity ([80ea427](https://github.com/likha-innovations/sagana-mobile/commit/80ea4274337d3b89424b2c7790682c40f5f5a789))
+* **ci:** address CodeRabbit review comments on release workflows ([b34f45e](https://github.com/likha-innovations/sagana-mobile/commit/b34f45e386006962491d7ee19d68d7b356705a63))
+
 ## [1.5.0] - 2026-12-11
 
 ### Added
