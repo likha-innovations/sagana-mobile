@@ -99,6 +99,7 @@
   "scripts": {
     "test": "jest",
     "start": "expo start",
+    "start:dev-client": "node -e \"require('child_process').spawnSync('pnpm', ['exec', 'expo', 'start', '--dev-client'], { stdio: 'inherit', shell: true, env: { ...process.env, APP_VARIANT: 'development' } })\"",
     "start:dev": "concurrently -k -n \"expo,docs\" -c \"cyan,magenta\" \"expo start\" \"vitepress dev docs\"",
     "android": "expo run:android",
     "ios": "expo run:ios",
