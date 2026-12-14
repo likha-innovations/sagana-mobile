@@ -5,10 +5,11 @@ import * as Sentry from '@sentry/react-native';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import * as SplashScreen from 'expo-splash-screen';
-import { ClerkProvider, ClerkLoaded, ClerkLoading } from '@clerk/expo';
+import { ClerkProvider } from '@clerk/expo';
+import { resourceCache } from '@clerk/expo/resource-cache';
 import { QueryClient, QueryClientProvider, useQuery, useQueryClient, onlineManager } from '@tanstack/react-query';
 import NetInfo from '@react-native-community/netinfo';
-import { View, Pressable } from 'react-native';
+import { Platform, View, Pressable } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { WifiOff } from 'lucide-react-native';
 import { useNetwork } from '@/hooks/use-network';
@@ -293,23 +294,21 @@ function RootLayout() {
   }
 
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: '#F7F6F1' }}>
       <ClerkProvider
         publishableKey={publishableKey ?? ''}
         tokenCache={tokenCache}
+        __experimental_resourceCache={Platform.OS === 'web' ? undefined : resourceCache}
       >
-        <ClerkLoading><LoadingScreen /></ClerkLoading>
-        <ClerkLoaded>
-          <AuthProvider>
-            <QueryClientProvider client={queryClient}>
-              <BottomSheetModalProvider>
-                <StatusBar style="auto" />
-                <AuthProtectedNavigation />
-                <Toast />
-              </BottomSheetModalProvider>
-            </QueryClientProvider>
-          </AuthProvider>
-        </ClerkLoaded>
+        <AuthProvider>
+          <QueryClientProvider client={queryClient}>
+            <BottomSheetModalProvider>
+              <StatusBar style="dark" />
+              <AuthProtectedNavigation />
+              <Toast />
+            </BottomSheetModalProvider>
+          </QueryClientProvider>
+        </AuthProvider>
       </ClerkProvider>
     </GestureHandlerRootView>
   );
