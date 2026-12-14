@@ -19,7 +19,9 @@ import { Input } from "@/components/ui/input";
 import { CompletedBatchCard } from "@/components/dashboard/completed-batch-card";
 import { HistoryHeader } from "@/components/history/history-header";
 import { HistoryDateFilter } from "@/components/history/history-date-filter";
+import { useNetwork } from "@/hooks/use-network";
 import { HistoryState } from "@/components/history/history-state";
+import { OfflineCompletedBatchCard } from "@/components/ui/offline-card-placeholders";
 import { EmptyState } from "@/components/ui/empty-state";
 
 const logger = createLogger("HistoryScreen");
@@ -32,6 +34,7 @@ export default function HistoryScreen() {
   );
   const router = useSafeRouter();
   const { reset } = useLocalSearchParams<{ reset?: string }>();
+  const { isOffline } = useNetwork();
   const { scrollPaddingBottom } = useDynamicLayout();
   const query = useCompletedBatches();
   const [search, setSearch] = useState("");
@@ -125,12 +128,8 @@ export default function HistoryScreen() {
             />
           )}
           ListEmptyComponent={
-            query.isError ? (
-              <HistoryState
-                message="Could not load completed batches."
-                retrying={query.isFetching}
-                onRetry={() => void query.refetch()}
-              />
+            (isOffline || query.isError) && !query.data ? (
+              <OfflineCompletedBatchCard />
             ) : query.isPending ? (
               <HistoryState message="Loading completed batches…" />
             ) : (
