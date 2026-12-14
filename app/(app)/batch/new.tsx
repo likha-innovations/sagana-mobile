@@ -6,8 +6,6 @@ import {
   TextInput,
   KeyboardAvoidingView,
   Platform,
-  TouchableWithoutFeedback,
-  Keyboard,
   BackHandler,
   ActivityIndicator,
   useWindowDimensions,
@@ -263,8 +261,7 @@ export default function NewBatchScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       className="flex-1 bg-background"
     >
-      <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-        <View className="flex-1 px-6" style={{ paddingTop: headerPaddingTop }}>
+      <View className="flex-1 px-6" style={{ paddingTop: headerPaddingTop }}>
           {/* Header & Progress Indicator (Steps 1-4) */}
           {step < 5 && (
             <View className="flex-row items-center justify-between mb-8 relative h-10">
@@ -382,9 +379,11 @@ export default function NewBatchScreen() {
           {step === 3 && (
             <View className="flex-1">
               <ScrollView
+                className="flex-1"
                 showsVerticalScrollIndicator={false}
                 keyboardShouldPersistTaps="handled"
-                contentContainerStyle={{ paddingBottom: stackScrollPadding + 96 }}
+                keyboardDismissMode="on-drag"
+                contentContainerStyle={{ paddingBottom: 24 }}
               >
                 <Text className="text-xl font-bold text-foreground">
                   What are your feedstocks?
@@ -419,29 +418,34 @@ export default function NewBatchScreen() {
                         <View
                           key={feedstock.id}
                           style={{ width: `${100 / columns}%` }}
-                          className="items-center px-1 mb-8"
+                          className="items-center px-1.5 mb-5"
                         >
-                          <View className="h-19 w-19 items-center justify-center">
-                            {image ? (
-                              <Image source={image} style={{ width: 72, height: 72 }} contentFit="contain" accessible={false} />
-                            ) : (
-                              <Sprout size={32} color="#718619" />
-                            )}
-                          </View>
-                          <Text className="text-xs font-sans text-foreground text-center mt-2 mb-3 min-h-9">
-                            {feedstock.name}
-                          </Text>
-                          <View className="w-full max-w-27.5 min-h-12 flex-row items-center rounded-xl border border-border px-3">
-                            <TextInput
-                              accessibilityLabel={`${feedstock.name} weight in kilograms`}
-                              keyboardType="decimal-pad"
-                              value={selectedFeedstocks[feedstock.id] ?? ''}
-                              onChangeText={(text) => handleWeightChange(feedstock.id, text)}
-                              className="flex-1 min-h-12 p-0 text-sm font-sans text-foreground"
-                              placeholder="0"
-                              placeholderTextColor="#898981"
-                            />
-                            <Text className="text-sm font-sans text-muted-foreground ml-1">kg</Text>
+                          <View className="w-full items-center rounded-2xl border border-border bg-card px-2 py-3">
+                            <View className="h-14 w-14 items-center justify-center">
+                              {image ? (
+                                <Image source={image} style={{ width: 52, height: 52 }} contentFit="contain" accessible={false} />
+                              ) : (
+                                <Sprout size={30} color="#718619" />
+                              )}
+                            </View>
+                            <Text
+                              numberOfLines={2}
+                              className="text-xs font-sans text-foreground text-center mt-1.5 mb-2.5 min-h-8"
+                            >
+                              {feedstock.name}
+                            </Text>
+                            <View className="w-full min-h-11 flex-row items-center rounded-xl border border-border bg-background px-2.5">
+                              <TextInput
+                                accessibilityLabel={`${feedstock.name} weight in kilograms`}
+                                keyboardType="decimal-pad"
+                                value={selectedFeedstocks[feedstock.id] ?? ''}
+                                onChangeText={(text) => handleWeightChange(feedstock.id, text)}
+                                className="flex-1 min-h-11 p-0 text-sm font-sans text-foreground"
+                                placeholder="0"
+                                placeholderTextColor="#898981"
+                              />
+                              <Text className="text-xs font-sans text-muted-foreground ml-1">kg</Text>
+                            </View>
                           </View>
                         </View>
                       );
@@ -450,10 +454,10 @@ export default function NewBatchScreen() {
                 )}
               </ScrollView>
 
-              {/* Pinned Bottom Capacity Error & Next Button */}
+              {/* Bottom Capacity Error & Next Button in normal flex flow so it never overlaps inputs */}
               <View
-                className="absolute left-0 right-0 bg-background pt-2"
-                style={{ bottom: insets.bottom + 12 }}
+                className="bg-background pt-3 border-t border-border"
+                style={{ paddingBottom: Math.max(insets.bottom, 12) }}
               >
                 {weightError && (
                   <Text className="text-sm font-sans text-destructive mb-2 text-center">
@@ -464,7 +468,7 @@ export default function NewBatchScreen() {
                   activeOpacity={0.8}
                   disabled={!isStep3Valid}
                   onPress={handleStep3Next}
-                  className={`h-11.25 rounded-full items-center justify-center ${
+                  className={`h-12 rounded-full items-center justify-center ${
                     isStep3Valid ? 'bg-primary' : 'bg-secondary'
                   }`}
                 >
@@ -590,7 +594,6 @@ export default function NewBatchScreen() {
             </BottomSheetView>
           </BottomSheetModal>
         </View>
-      </TouchableWithoutFeedback>
     </KeyboardAvoidingView>
   );
 }
