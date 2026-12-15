@@ -5,6 +5,14 @@ All notable changes to the SAGANA Mobile application will be documented in this 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.1](https://github.com/likha-innovations/sagana-mobile/compare/v1.6.0...v1.6.1) (2026-12-15)
+
+
+### Fixed
+
+* **ci:** align EAS OTA fingerprint and add top OTA release banner ([ebed232](https://github.com/likha-innovations/sagana-mobile/commit/ebed232fe5d0e14430d33e7dd89508e5dd6f04b0))
+* **ci:** align EAS OTA fingerprint and add top OTA release banner ([d629f66](https://github.com/likha-innovations/sagana-mobile/commit/d629f666cc5dbe1ac3e08eb9c4f9e241ce8ba452))
+
 ## [1.6.0](https://github.com/likha-innovations/sagana-mobile/compare/v1.5.1...v1.6.0) (2026-12-15)
 
 
