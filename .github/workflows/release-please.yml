@@ -104,7 +104,7 @@ jobs:
           fi
           echo "Processing release tag: $TAG_NAME"
 
-          FINGERPRINT=$(pnpm dlx @expo/fingerprint fingerprint:generate | jq -r '.hash')
+          FINGERPRINT=$(eas fingerprint:generate --platform android --build-profile preview --environment production --json --non-interactive | jq -r '.hash')
           echo "Computed native fingerprint: $FINGERPRINT"
 
           BUILD_COUNT=$(eas build:list --platform android --profile preview --runtimeVersion "$FINGERPRINT" --status finished --limit 1 --json --non-interactive | jq 'length')
@@ -122,11 +122,14 @@ jobs:
               APK_RELEASE_URL=$(gh api "repos/${{ github.repository }}/releases?per_page=20" \
                 --jq '[.[] | select(.assets | any(.name | endswith(".apk")))] | .[0].html_url // ""')
               BODY=$(gh release view "$TAG_NAME" --json body --jq '.body')
-              OTA_NOTE=$(printf '%s\n%s' '---' "**Delivery Type:** Over-The-Air (OTA) update on \`preview\` channel (fingerprint \`${FINGERPRINT}\`). Existing compatible APKs receive this update automatically on launch.")
+              OTA_BANNER=$(printf '%s\n%s\n%s' \
+                "> [!NOTE]" \
+                "> **Over-The-Air (OTA) Update (${TAG_NAME})** — Already have the preview app installed? Just reopen the app to update automatically (no new APK download needed)." \
+                "> **Fingerprint:** \`${FINGERPRINT}\` (\`preview\` channel)")
               if [ -n "$APK_RELEASE_URL" ]; then
-                OTA_NOTE=$(printf '%s\n%s' "$OTA_NOTE" "**Latest downloadable APK:** ${APK_RELEASE_URL}")
+                OTA_BANNER=$(printf '%s\n%s' "$OTA_BANNER" "> **First-time install?** Download the base APK from ${APK_RELEASE_URL}, then open the app once to receive ${TAG_NAME}.")
               fi
-              printf "%s\n\n%s\n" "$BODY" "$OTA_NOTE" > release-body.md
+              printf "%s\n\n%s\n" "$OTA_BANNER" "$BODY" > release-body.md
               gh release edit "$TAG_NAME" --title "${TAG_NAME} (OTA)" --notes-file release-body.md
             fi
 
