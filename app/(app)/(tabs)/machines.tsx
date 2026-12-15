@@ -2,7 +2,6 @@ import { useCallback } from "react";
 import {
   View,
   ScrollView,
-  RefreshControl,
   useWindowDimensions,
   Pressable,
 } from "react-native";
@@ -11,19 +10,20 @@ import { useFocusEffect } from "expo-router";
 import { useSafeRouter } from "@/hooks/use-safe-router";
 import { Box } from "lucide-react-native";
 import { colors } from "@/constants";
-import { useDynamicLayout } from "@/hooks";
+import { useDynamicLayout, usePullToRefresh } from "@/hooks";
 import { useMachines } from "@/hooks/use-machines";
 import { useCompostBatches } from "@/hooks/use-batches";
 import { MachineCard } from "@/components/devices/machine-card";
 import { MachineSkeletons } from "@/components/devices/machine-skeletons";
 import { QuickActionButton } from "@/components/dashboard";
 import { EmptyState } from "@/components/ui/empty-state";
-import { HistoryState } from "@/components/history/history-state";
+import { useNetwork } from "@/hooks/use-network";
+import { OfflineMachineCard } from "@/components/ui/offline-card-placeholders";
 import { createLogger } from "@/lib/logger";
 
 const logger = createLogger("MachinesScreen");
 export default function MachinesListScreen() {
-  const { headerPaddingTop, scrollPaddingBottom } = useDynamicLayout();
+  const { screenPaddingTop, scrollPaddingBottom } = useDynamicLayout();
   const { width, fontScale } = useWindowDimensions();
   const router = useSafeRouter();
   const machines = useMachines();
@@ -38,39 +38,30 @@ export default function MachinesListScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [machines.refetch, batches.refetch]),
   );
-  const refreshing = machines.isRefetching || batches.isRefetching;
-  const refetch = () => {
-    void Promise.all([machines.refetch(), batches.refetch()]);
-  };
-  const failed = machines.isError || batches.isError;
+  const { isOffline } = useNetwork();
+  const { refreshControl } = usePullToRefresh();
+  const hasData = Boolean(machines.data && batches.data);
+  const unavailable = isOffline || machines.isError || batches.isError;
+  const stackSensors = width < 360 || fontScale > 1.2;
   return (
     <View className="flex-1 bg-background">
       <ScrollView
+        refreshControl={refreshControl}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
           flexGrow: 1,
           paddingHorizontal: 16,
-          paddingTop: Math.max(headerPaddingTop, 48),
+          paddingTop: screenPaddingTop,
           paddingBottom: scrollPaddingBottom,
         }}
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={refetch}
-            tintColor={colors.brand[500]}
-          />
-        }
       >
         <Text className="text-3xl font-bold text-foreground mb-8">Machines</Text>
-        {failed && (
-          <HistoryState
-            message="Could not load machines."
-            onRetry={refetch}
-            retrying={refreshing}
-          />
-        )}
-        {!failed && (machines.isPending || batches.isPending) ? (
-          <MachineSkeletons stacked={width < 360 || fontScale > 1.2} />
+        {!hasData ? (
+          unavailable ? (
+            <OfflineMachineCard stacked={stackSensors} />
+          ) : (
+            <MachineSkeletons stacked={stackSensors} />
+          )
         ) : (
           machines.data &&
           batches.data &&

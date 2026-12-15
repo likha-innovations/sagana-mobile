@@ -15,7 +15,7 @@ import { useFocusEffect } from "expo-router";
 import { useSafeRouter } from "@/hooks/use-safe-router";
 import { MapPin, Box } from "lucide-react-native";
 import { useAuthContext } from "@/context/auth-context";
-import { useProfile, useBarangays, useDynamicLayout } from "@/hooks";
+import { useProfile, useBarangays, useDynamicLayout, usePullToRefresh } from "@/hooks";
 import { useMachines } from "@/hooks/use-machines";
 import { useCompostBatches, useDashboardMetrics } from "@/hooks/use-batches";
 import { CompostIcon } from "@/components/icons";
@@ -27,7 +27,11 @@ import {
 import { CompletedBatchCard } from "@/components/dashboard/completed-batch-card";
 import { MachineCard } from "@/components/devices/machine-card";
 import { EmptyState } from "@/components/ui/empty-state";
-import { HistoryState } from "@/components/history/history-state";
+import { useNetwork } from "@/hooks/use-network";
+import {
+  OfflineCompletedBatchCard,
+  OfflineMachineCard,
+} from "@/components/ui/offline-card-placeholders";
 import { colors } from "@/constants";
 import { getActiveDashboardMachines } from "@/lib/dashboard";
 import { getBarangayName } from "@/lib/utils";
@@ -36,7 +40,7 @@ import { createLogger } from "@/lib/logger";
 const logger = createLogger("DashboardScreen");
 
 export default function DashboardScreen() {
-  const { headerPaddingTop, scrollPaddingBottom } = useDynamicLayout();
+  const { screenPaddingTop, scrollPaddingBottom } = useDynamicLayout();
   const { width, fontScale } = useWindowDimensions();
   const stackMetrics = width < 360 || fontScale > 1.2;
   const router = useSafeRouter();
@@ -45,6 +49,8 @@ export default function DashboardScreen() {
   const { data: barangays = [] } = useBarangays();
   const machines = useMachines();
   const activeBatches = useCompostBatches();
+  const { isOffline } = useNetwork();
+  const { refreshControl } = usePullToRefresh();
   const dashboard = useDashboardMetrics();
   useFocusEffect(
     useCallback(() => {
@@ -66,8 +72,9 @@ export default function DashboardScreen() {
   return (
     <View className="flex-1 bg-background">
       <ScrollView
+        refreshControl={refreshControl}
         contentContainerStyle={{
-          paddingTop: Math.max(headerPaddingTop, 48),
+          paddingTop: screenPaddingTop,
           paddingBottom: scrollPaddingBottom,
         }}
         showsVerticalScrollIndicator={false}
@@ -96,11 +103,7 @@ export default function DashboardScreen() {
             </View>
             <NotificationBell />
           </View>
-          {dashboard.isError ? (
-            <HistoryState message="Could not load dashboard data." onRetry={() => void dashboard.refetch()} retrying={dashboard.isFetching} />
-          ) : dashboard.isPending || !metrics ? (
-            <MetricSkeletons stacked={stackMetrics} />
-          ) : (
+          {metrics || isOffline || dashboard.isError ? (
             <View
               className={
                 stackMetrics ? "gap-3" : "flex-row items-stretch gap-3"
@@ -111,13 +114,13 @@ export default function DashboardScreen() {
                 style={stackMetrics ? undefined : { flex: 212 }}
               >
                 <GradientMetricCard
-                  value={metrics.totalCompost.value ?? "Unavailable"}
-                  unit={metrics.totalCompost.value == null ? undefined : metrics.totalCompost.unit}
+                  value={metrics ? (metrics.totalCompost.value ?? "Unavailable") : "--"}
+                  unit={metrics && metrics.totalCompost.value != null ? metrics.totalCompost.unit : undefined}
                   label="Total compost produced"
                 />
                 <GradientMetricCard
-                  value={metrics.totalFeedstock.value}
-                  unit={metrics.totalFeedstock.unit}
+                  value={metrics ? metrics.totalFeedstock.value : "--"}
+                  unit={metrics ? metrics.totalFeedstock.unit : undefined}
                   label="Total feedstock converted"
                 />
               </View>
@@ -126,19 +129,21 @@ export default function DashboardScreen() {
                 style={stackMetrics ? undefined : { flex: 156 }}
               >
                 <GradientMetricCard
-                  value={metrics.completedBatches}
+                  value={metrics ? metrics.completedBatches : "--"}
                   label="Completed batches"
                 />
                 <GradientMetricCard
-                  value={metrics.ongoingBatches}
+                  value={metrics ? metrics.ongoingBatches : "--"}
                   label="Ongoing batches"
                 />
                 <GradientMetricCard
-                  value={metrics.ownedMachines}
+                  value={metrics ? metrics.ownedMachines : "--"}
                   label="Owned machines"
                 />
               </View>
             </View>
+          ) : (
+            <MetricSkeletons stacked={stackMetrics} />
           )}
           <View className="gap-4">
             <Text className="text-base font-bold text-foreground">
@@ -185,13 +190,7 @@ export default function DashboardScreen() {
                 </Text>
               </Pressable>
             </View>
-            {dashboard.isError ? (
-              <Text className="text-sm font-sans text-foreground">
-                Batch history unavailable. Use Retry above.
-              </Text>
-            ) : dashboard.isPending ? (
-              <CompletedBatchSkeletons />
-            ) : dashboard.recentCompleted.length ? (
+            {dashboard.recentCompleted.length ? (
               <View className="gap-3">
                 {dashboard.recentCompleted.map((batch) => (
                   <CompletedBatchCard
@@ -206,6 +205,10 @@ export default function DashboardScreen() {
                   />
                 ))}
               </View>
+            ) : isOffline || dashboard.isError ? (
+              <OfflineCompletedBatchCard />
+            ) : dashboard.isPending ? (
+              <CompletedBatchSkeletons />
             ) : (
               <EmptyState message="You have no batches yet." />
             )}
@@ -226,13 +229,7 @@ export default function DashboardScreen() {
                 </Text>
               </Pressable>
             </View>
-            {machines.isError || activeBatches.isError ? (
-              <Text className="text-sm font-sans text-foreground">
-                Machines unavailable. Use Retry above.
-              </Text>
-            ) : machines.isPending || activeBatches.isPending ? (
-              <MachineSkeletons stacked={stackMetrics} />
-            ) : dashboardMachines.length ? (
+            {dashboardMachines.length ? (
               <View className="gap-3">
                 {dashboardMachines.map((machine) => (
                   <MachineCard
@@ -260,6 +257,10 @@ export default function DashboardScreen() {
                   />
                 ))}
               </View>
+            ) : isOffline || machines.isError || activeBatches.isError ? (
+              <OfflineMachineCard stacked={stackMetrics} />
+            ) : machines.isPending || activeBatches.isPending ? (
+              <MachineSkeletons stacked={stackMetrics} />
             ) : (
               <EmptyState message="You have no machines yet." />
             )}

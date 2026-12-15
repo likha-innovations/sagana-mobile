@@ -12,6 +12,7 @@ import { useSafeRouter } from "@/hooks/use-safe-router";
 import { Search } from "lucide-react-native";
 import { useCompletedBatches } from "@/hooks/use-batches";
 import { useDynamicLayout } from "@/hooks/use-layout";
+import { usePullToRefresh } from "@/hooks/use-pull-to-refresh";
 import { filterCompletedBatches, historyRange } from "@/lib/history";
 import type { DateRange } from "@/types/history";
 import { colors } from "@/constants";
@@ -19,7 +20,9 @@ import { Input } from "@/components/ui/input";
 import { CompletedBatchCard } from "@/components/dashboard/completed-batch-card";
 import { HistoryHeader } from "@/components/history/history-header";
 import { HistoryDateFilter } from "@/components/history/history-date-filter";
+import { useNetwork } from "@/hooks/use-network";
 import { HistoryState } from "@/components/history/history-state";
+import { OfflineCompletedBatchCard } from "@/components/ui/offline-card-placeholders";
 import { EmptyState } from "@/components/ui/empty-state";
 
 const logger = createLogger("HistoryScreen");
@@ -32,6 +35,8 @@ export default function HistoryScreen() {
   );
   const router = useSafeRouter();
   const { reset } = useLocalSearchParams<{ reset?: string }>();
+  const { isOffline } = useNetwork();
+  const { refreshControl } = usePullToRefresh();
   const { scrollPaddingBottom } = useDynamicLayout();
   const query = useCompletedBatches();
   const [search, setSearch] = useState("");
@@ -83,6 +88,7 @@ export default function HistoryScreen() {
         </View>
       ) : (
         <FlatList
+          refreshControl={refreshControl}
           data={query.isError || query.isPending ? [] : batches}
           keyExtractor={(batch) => batch.id}
           keyboardShouldPersistTaps="handled"
@@ -125,12 +131,8 @@ export default function HistoryScreen() {
             />
           )}
           ListEmptyComponent={
-            query.isError ? (
-              <HistoryState
-                message="Could not load completed batches."
-                retrying={query.isFetching}
-                onRetry={() => void query.refetch()}
-              />
+            (isOffline || query.isError) && !query.data ? (
+              <OfflineCompletedBatchCard />
             ) : query.isPending ? (
               <HistoryState message="Loading completed batches…" />
             ) : (

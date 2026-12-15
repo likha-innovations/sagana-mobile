@@ -25,7 +25,7 @@ export function HistoryHeader({
   const guardPress = usePressGuard();
   const { width, fontScale } = useWindowDimensions();
   const stack = width < 360 || fontScale > 1.2;
-  const { headerPaddingTop } = useDynamicLayout();
+  const { screenPaddingTop } = useDynamicLayout();
 
   const handleBack = guardPress(() => {
     if (onBack) {
@@ -41,7 +41,7 @@ export function HistoryHeader({
 
   return (
     <View
-      style={{ paddingTop: Math.max(headerPaddingTop, 48) }}
+      style={{ paddingTop: screenPaddingTop }}
       className="mb-8 flex-row flex-wrap items-center justify-between gap-x-2 px-4"
     >
       <View
