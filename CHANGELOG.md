@@ -5,6 +5,22 @@ All notable changes to the SAGANA Mobile application will be documented in this 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.0](https://github.com/likha-innovations/sagana-mobile/compare/v1.5.1...v1.6.0) (2026-12-15)
+
+
+### Added
+
+* offline banner, card placeholders, and pull-to-refresh ([6a2a519](https://github.com/likha-innovations/sagana-mobile/commit/6a2a519417784237e783146431e6932b9aa18783))
+* **ui:** add offline banner, card placeholders, and pull-to-refresh ([cc9976c](https://github.com/likha-innovations/sagana-mobile/commit/cc9976c44ef2cbfdd86e9ded5b6905b3e60c6b19))
+* **ui:** add shared pull-to-refresh across main tabs ([8504f16](https://github.com/likha-innovations/sagana-mobile/commit/8504f16b094ae7126e98aea011c8171fed1d19cf))
+* **ui:** preserve tab cards offline with -- placeholders ([f2bba80](https://github.com/likha-innovations/sagana-mobile/commit/f2bba8043e8157a90ede26e25da78fe81a3b5a65))
+* **ui:** replace blocking offline overlay with top OfflineBanner ([8c73e0c](https://github.com/likha-innovations/sagana-mobile/commit/8c73e0c8740b05d5cc9abb6de7268e11e7c91f8b))
+
+
+### Fixed
+
+* **auth:** prevent black screen on offline launch with Clerk cache ([60f7d9d](https://github.com/likha-innovations/sagana-mobile/commit/60f7d9d92280e847c07c915abaa7c5499163e3ae))
+
 ## [1.5.1](https://github.com/likha-innovations/sagana-mobile/compare/v1.5.0...v1.5.1) (2026-12-14)
 
 
