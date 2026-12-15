@@ -5,6 +5,14 @@ All notable changes to the SAGANA Mobile application will be documented in this 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.2](https://github.com/likha-innovations/sagana-mobile/compare/v1.6.1...v1.6.2) (2026-12-15)
+
+
+### Fixed
+
+* **ci:** remove conflicting --environment flag from eas fingerprint ([25e210d](https://github.com/likha-innovations/sagana-mobile/commit/25e210d5bba28e9bf6099d0d35fc4746726421cb))
+* **ci:** remove conflicting --environment flag from eas fingerprint ([4342991](https://github.com/likha-innovations/sagana-mobile/commit/434299185d7de674abe43b448a7c9f9e455d02c8))
+
 ## [1.6.1](https://github.com/likha-innovations/sagana-mobile/compare/v1.6.0...v1.6.1) (2026-12-15)
 
 
