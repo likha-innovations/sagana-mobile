@@ -5,12 +5,12 @@ import * as Sentry from '@sentry/react-native';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import * as SplashScreen from 'expo-splash-screen';
-import { ClerkProvider, ClerkLoaded, ClerkLoading } from '@clerk/expo';
+import { ClerkProvider } from '@clerk/expo';
+import { resourceCache } from '@clerk/expo/resource-cache';
 import { QueryClient, QueryClientProvider, useQuery, useQueryClient, onlineManager } from '@tanstack/react-query';
 import NetInfo from '@react-native-community/netinfo';
-import { View, Pressable } from 'react-native';
-import { Text } from '@/components/ui/text';
-import { WifiOff } from 'lucide-react-native';
+import { Platform, View } from 'react-native';
+import { OfflineBanner } from '@/components/ui/offline-banner';
 import { useNetwork } from '@/hooks/use-network';
 import { userApi } from '@/api/user.api';
 import { setForbiddenHandler } from '@/api/client';
@@ -55,12 +55,13 @@ if (!publishableKey) {
 }
 
 function AuthProtectedNavigation() {
-  const { isSignedIn, isLoaded, user, signupBarangay, signOut } = useAuthContext();
+  const { isSignedIn, isLoaded, user, signupBarangay } = useAuthContext();
   const segments = useSegments();
   const router = useRouter();
   useDevShortcuts();
   const queryClient = useQueryClient();
   const { isOffline } = useNetwork();
+  const [retrying, setRetrying] = useState(false);
   const [onboardingStatus, setOnboardingStatus] = useState<{ checked: boolean; seen: boolean }>({
     checked: false,
     seen: false,
@@ -182,60 +183,47 @@ function AuthProtectedNavigation() {
   }, [isSignedIn, isLoaded, user, segments, router, queryClient, profile.data, profile.isPending, profile.isError, signupBarangay, onboardingStatus]);
 
   const isSuspended = profile.data?.status === 'suspended';
-  const isOfflinePending = isSignedIn && profile.isPending && (profile.isPaused || isOffline);
+  const isDisconnected = isOffline || (isSignedIn && (profile.isPaused || profile.isError));
+  const handleRetry = async () => {
+    if (retrying) return;
+    setRetrying(true);
+    try {
+      const state = await NetInfo.fetch();
+      const isOnline =
+        state.isConnected === true && state.isInternetReachable !== false;
+      onlineManager.setOnline(isOnline);
+      if (isOnline) {
+        await queryClient.refetchQueries({ type: 'active' });
+      }
+    } finally {
+      setRetrying(false);
+    }
+  };
   const showLoading =
     isSignedIn &&
-    !isOfflinePending &&
+    !isDisconnected &&
     (!user ||
       profile.isPending ||
       (!isSuspended && !profile.data?.barangayId) ||
       (isSuspended && segments.at(1) !== 'suspended')) &&
     (segments[0] !== '(auth)' || (isSuspended && segments.at(1) !== 'suspended'));
-  const showError = isSignedIn && profile.isError && !isOfflinePending;
 
   return (
     <View className="flex-1">
+      {isDisconnected && (
+        <OfflineBanner
+          onRetry={() => void handleRetry()}
+          retrying={retrying}
+        />
+      )}
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(auth)" options={{ headerShown: false }} />
         <Stack.Screen name="(app)" options={{ headerShown: false }} />
         <Stack.Screen name="+not-found" options={{ title: 'Oops!' }} />
       </Stack>
-      {(showLoading || showError || isOfflinePending) && (
+      {showLoading && (
         <View className="absolute inset-0 bg-background">
-          {isOfflinePending ? (
-            <View className="flex-1 justify-center items-center px-6 gap-3">
-              <View className="w-16 h-16 rounded-full bg-muted items-center justify-center mb-2">
-                <WifiOff size={32} color="#718619" />
-              </View>
-              <Text className="text-foreground text-xl font-bold text-center">
-                You are offline
-              </Text>
-              <Text className="text-muted-foreground text-sm font-sans text-center max-w-70">
-                Please connect to the internet to load your account and continue.
-              </Text>
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => void profile.refetch()}
-                className="mt-4 px-6 py-3 rounded-full bg-primary items-center justify-center active:opacity-90 w-full max-w-70"
-              >
-                <Text className="text-primary-foreground font-bold text-sm">Try again</Text>
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => void signOut()}
-                className="py-2 active:opacity-70"
-              >
-                <Text className="text-muted-foreground text-sm font-medium">Sign out</Text>
-              </Pressable>
-            </View>
-          ) : showError ? (
-            <View className="flex-1 justify-center px-6 gap-4">
-              <Text className="text-foreground text-lg font-bold">Unable to load your profile</Text>
-              <Text className="text-muted-foreground font-sans">Check your connection and try again.</Text>
-              <Pressable accessibilityRole="button" onPress={() => void profile.refetch()}><Text className="text-primary font-bold">Try again</Text></Pressable>
-              <Pressable accessibilityRole="button" onPress={() => void signOut()}><Text className="text-foreground font-sans">Sign out</Text></Pressable>
-            </View>
-          ) : <LoadingScreen />}
+          <LoadingScreen />
         </View>
       )}
     </View>
@@ -293,23 +281,21 @@ function RootLayout() {
   }
 
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: '#F7F6F1' }}>
       <ClerkProvider
         publishableKey={publishableKey ?? ''}
         tokenCache={tokenCache}
+        __experimental_resourceCache={Platform.OS === 'web' ? undefined : resourceCache}
       >
-        <ClerkLoading><LoadingScreen /></ClerkLoading>
-        <ClerkLoaded>
-          <AuthProvider>
-            <QueryClientProvider client={queryClient}>
-              <BottomSheetModalProvider>
-                <StatusBar style="auto" />
-                <AuthProtectedNavigation />
-                <Toast />
-              </BottomSheetModalProvider>
-            </QueryClientProvider>
-          </AuthProvider>
-        </ClerkLoaded>
+        <AuthProvider>
+          <QueryClientProvider client={queryClient}>
+            <BottomSheetModalProvider>
+              <StatusBar style="dark" />
+              <AuthProtectedNavigation />
+              <Toast />
+            </BottomSheetModalProvider>
+          </QueryClientProvider>
+        </AuthProvider>
       </ClerkProvider>
     </GestureHandlerRootView>
   );

@@ -6,13 +6,14 @@ import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import { useSafeRouter } from '@/hooks/use-safe-router';
 import { useAuthContext } from '@/context/auth-context';
-import { useProfile, useBarangays, useDynamicLayout } from '@/hooks';
+import { useProfile, useBarangays, useDynamicLayout, usePullToRefresh } from '@/hooks';
 import { GoogleIcon } from '@/components/icons';
 import { colors } from '@/constants';
 import { getBarangayName } from '@/lib/utils';
 
 export default function ProfileScreen() {
-  const { insets, scrollPaddingBottom } = useDynamicLayout();
+  const { screenPaddingTop, scrollPaddingBottom } = useDynamicLayout();
+  const { refreshControl } = usePullToRefresh();
   const router = useSafeRouter();
   const { user: authUser, signOut, clerkUser } = useAuthContext();
   const { data: profileData } = useProfile();
@@ -47,8 +48,9 @@ export default function ProfileScreen() {
   return (
     <View className="flex-1 bg-background">
       <ScrollView
+        refreshControl={refreshControl}
         contentContainerStyle={{
-          paddingTop: Math.max(insets.top, 48),
+          paddingTop: screenPaddingTop,
           paddingBottom: scrollPaddingBottom,
           paddingHorizontal: 16,
         }}
