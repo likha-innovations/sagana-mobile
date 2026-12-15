@@ -439,7 +439,7 @@ export default function MachineDetailsDashboard() {
                     </Text>
                     {state.disconnected && (
                       <Text className="text-xs text-center font-sans text-muted-foreground mt-0.5">
-                        Machine is offline — must be online to collect
+                        Connect the machine to collect
                       </Text>
                     )}
                   </Pressable>

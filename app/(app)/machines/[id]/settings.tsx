@@ -419,7 +419,7 @@ export default function MachineSettingsScreen() {
                         <Text className="text-xs font-sans text-muted-foreground mt-0.5">
                           {!activeBatch
                             ? "No active batch in machine"
-                            : "Machine is offline — must be online to reject"}
+                            : "Connect the machine to reject"}
                         </Text>
                       )}
                     </View>
