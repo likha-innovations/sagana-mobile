@@ -104,7 +104,12 @@ jobs:
           fi
           echo "Processing release tag: $TAG_NAME"
 
-          FINGERPRINT=$(eas fingerprint:generate --platform android --build-profile preview --environment production --json --non-interactive | jq -r '.hash')
+          set -o pipefail
+          FINGERPRINT=$(eas fingerprint:generate --platform android --build-profile preview --json --non-interactive | jq -r '.hash')
+          if [ -z "$FINGERPRINT" ] || [ "$FINGERPRINT" = "null" ]; then
+            echo "Failed to compute native fingerprint."
+            exit 1
+          fi
           echo "Computed native fingerprint: $FINGERPRINT"
 
           BUILD_COUNT=$(eas build:list --platform android --profile preview --runtimeVersion "$FINGERPRINT" --status finished --limit 1 --json --non-interactive | jq 'length')
