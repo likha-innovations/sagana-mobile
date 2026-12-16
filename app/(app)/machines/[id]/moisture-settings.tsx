@@ -38,11 +38,13 @@ export default function MoistureSettingsScreen() {
   const sprinklerAutomation = overview?.automations.find(
     (item) => item.kind === "sprinkler",
   );
-  const isSprinklerOn = sprinklerAutomation?.enabled ?? true;
-
   const [config, setConfig] = useState<MoistureConfig>(() =>
     getCachedMoistureConfig(id),
   );
+  const isSprinklerOn =
+    config.mode === "manual"
+      ? config.manualOn === true
+      : (sprinklerAutomation?.enabled ?? true);
   const [manualConfirmVisible, setManualConfirmVisible] = useState(false);
   const [manualSubmitting, setManualSubmitting] = useState(false);
 

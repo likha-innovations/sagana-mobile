@@ -561,9 +561,17 @@ export default function MachineDetailsDashboard() {
                   </View>
                   {(["aeration", "sprinkler"] as const).map((kind) => {
                       const automation = overview?.automations.find((item) => item.kind === kind);
+                      const configSection = overview?.configuration?.[
+                        kind === "aeration" ? "aeration" : "moisture"
+                      ] as { mode?: string; manualOn?: boolean } | undefined;
+                      const isManual = configSection?.mode === "manual";
+                      const manualEnabled = configSection?.manualOn === true;
+                      const isEnabled = isManual
+                        ? manualEnabled
+                        : (automation?.enabled ?? false);
                       const Icon =
                         kind === "aeration" ? Fan : ShowerHead;
-                      const color = automation?.enabled
+                      const color = isEnabled
                         ? colors.brand[500]
                         : colors.gray.textIcon;
                       const isAeration = kind === "aeration";
@@ -606,9 +614,11 @@ export default function MachineDetailsDashboard() {
                               >
                                 {state.disconnected
                                   ? "Offline"
-                                  : automation
-                                    ? (automation.enabled ? "On" : "Off")
-                                    : "--"}
+                                  : isManual
+                                    ? (manualEnabled ? "Manual ON" : "Manual OFF")
+                                    : automation
+                                      ? (automation.enabled ? "On" : "Off")
+                                      : "--"}
                               </Text>
                             </View>
                           </View>
@@ -617,20 +627,31 @@ export default function MachineDetailsDashboard() {
                               <Text className="font-sans text-xs text-muted-foreground">
                                 {state.disconnected
                                   ? "Until"
-                                  : automation
-                                    ? (automation.enabled ? "On until" : "Off until")
-                                    : "Until"}
+                                  : isManual
+                                    ? "Mode"
+                                    : automation
+                                      ? (automation.enabled ? "On until" : "Off until")
+                                      : "Until"}
                               </Text>
-                              <View className="flex-row items-center gap-1.5">
-                                <Clock size={16} color={color} />
-                                <AutomationTimerText
-                                  targetEndTime={automation?.targetEndTime}
-                                  fallbackUntil={automation?.until}
-                                  serverOffsetMs={overview?.serverOffsetMs}
-                                  color={color}
-                                  disconnected={state.disconnected}
-                                />
-                              </View>
+                              {isManual && !state.disconnected ? (
+                                <Text
+                                  className="font-bold text-sm"
+                                  style={{ color }}
+                                >
+                                  Manual
+                                </Text>
+                              ) : (
+                                <View className="flex-row items-center gap-1.5">
+                                  <Clock size={16} color={color} />
+                                  <AutomationTimerText
+                                    targetEndTime={automation?.targetEndTime}
+                                    fallbackUntil={automation?.until}
+                                    serverOffsetMs={overview?.serverOffsetMs}
+                                    color={color}
+                                    disconnected={state.disconnected}
+                                  />
+                                </View>
+                              )}
                             </View>
                             <ChevronRight size={20} color={colors.semantic.foreground} />
                           </View>

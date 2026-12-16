@@ -57,11 +57,13 @@ export default function AerationSettingsScreen() {
   const aerationAutomation = overview?.automations.find(
     (item) => item.kind === "aeration",
   );
-  const isAerationOn = aerationAutomation?.enabled ?? true;
-
   const [config, setConfig] = useState<AerationConfig>(() =>
     getCachedAerationConfig(id),
   );
+  const isAerationOn =
+    config.mode === "manual"
+      ? config.manualOn === true
+      : (aerationAutomation?.enabled ?? true);
   const [modalVisible, setModalVisible] = useState(false);
   const [manualConfirmVisible, setManualConfirmVisible] = useState(false);
   const [manualSubmitting, setManualSubmitting] = useState(false);
