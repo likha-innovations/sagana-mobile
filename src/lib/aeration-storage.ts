@@ -4,20 +4,24 @@ export interface AerationConfig {
   mode: 'default' | 'custom' | 'manual';
   onMinutes: number;
   offMinutes: number;
+  manualOn?: boolean;
 }
 
 export interface MoistureConfig {
   mode: 'default' | 'manual';
+  manualOn?: boolean;
 }
 
 const DEFAULT_CONFIG: AerationConfig = {
   mode: 'default',
   onMinutes: 10,
   offMinutes: 5,
+  manualOn: false,
 };
 
 const DEFAULT_MOISTURE_CONFIG: MoistureConfig = {
   mode: 'default',
+  manualOn: false,
 };
 
 const aerationMemory = new Map<string, AerationConfig>();
@@ -49,6 +53,7 @@ export async function getAerationConfig(machineId: string): Promise<AerationConf
         mode: parseAerationMode(parsed.mode),
         onMinutes: typeof parsed.onMinutes === 'number' && parsed.onMinutes > 0 ? parsed.onMinutes : 10,
         offMinutes: typeof parsed.offMinutes === 'number' && parsed.offMinutes > 0 ? parsed.offMinutes : 5,
+        manualOn: parsed.manualOn === true,
       };
       aerationMemory.set(machineId, config);
       return config;
@@ -91,6 +96,7 @@ export async function getMoistureConfig(machineId: string): Promise<MoistureConf
       const parsed = JSON.parse(raw) as Partial<MoistureConfig>;
       const config: MoistureConfig = {
         mode: parsed.mode === 'manual' ? 'manual' : 'default',
+        manualOn: parsed.manualOn === true,
       };
       moistureMemory.set(machineId, config);
       return config;

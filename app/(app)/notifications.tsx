@@ -84,7 +84,7 @@ export default function NotificationsScreen() {
     }
   };
 
-  const handleTurnOffManual = useCallback(
+  const handleToggleManual = useCallback(
     async (item: NotificationItem) => {
       if (turningOffId) return;
       const metaMac =
@@ -99,11 +99,20 @@ export default function NotificationsScreen() {
       if (!macAddress) {
         toast({
           title: "Device Unavailable",
-          message: "Could not find the machine address. Try turning it off from machine settings.",
+          message: "Could not find the machine address. Try updating from machine settings.",
           preset: "error",
         });
         return;
       }
+
+      const machineSection = machine?.configuration?.[kind] as
+        | { manualOn?: unknown }
+        | undefined;
+      const currentOn =
+        typeof machineSection?.manualOn === "boolean"
+          ? machineSection.manualOn
+          : item.metadata?.manualOn === true;
+      const nextOn = !currentOn;
 
       if (Platform.OS !== "web") {
         void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -113,17 +122,21 @@ export default function NotificationsScreen() {
       try {
         await deviceApi.sendCommand(macAddress, {
           action: kind === "moisture" ? "MOISTURE_CONFIG" : "AERATION_CONFIG",
-          payload: { mode: "default" },
+          payload: { mode: "manual", manualOn: nextOn },
         });
 
         if (item.machineId) {
           if (kind === "moisture") {
-            await setMoistureConfig(item.machineId, { mode: "default" });
+            await setMoistureConfig(item.machineId, {
+              mode: "manual",
+              manualOn: nextOn,
+            });
           } else {
             const prev = getCachedAerationConfig(item.machineId);
             await setAerationConfig(item.machineId, {
               ...prev,
-              mode: "default",
+              mode: "manual",
+              manualOn: nextOn,
             });
           }
         }
@@ -133,19 +146,20 @@ export default function NotificationsScreen() {
           queryClient.invalidateQueries({ queryKey: ["notifications"] }),
         ]);
 
+        const label = kind === "moisture" ? "Sprinkler" : "Aeration";
         toast({
-          title: "Manual Mode Turned Off",
-          message: `${machine?.name ?? "Machine"} returned to default mode.`,
+          title: `${label} ${nextOn ? "Turned On" : "Turned Off"}`,
+          message: `${machine?.name ?? "Machine"} is still in manual mode.`,
           preset: "done",
         });
       } catch (err) {
-        logger.warn("Failed to turn off manual override from notification", {
+        logger.warn("Failed to toggle manual override from notification", {
           err,
           notificationId: item.id,
         });
         toast({
           title: "Update Failed",
-          message: "Could not turn off manual mode. Please try again.",
+          message: "Could not update manual actuator state. Please try again.",
           preset: "error",
         });
       } finally {
@@ -218,7 +232,7 @@ export default function NotificationsScreen() {
               notification={item}
               onPress={handlePressNotification}
               onTurnOffManual={guardPress((notif: NotificationItem) =>
-                handleTurnOffManual(notif),
+                handleToggleManual(notif),
               )}
               turningOff={turningOffId === item.id}
             />

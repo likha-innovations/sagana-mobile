@@ -75,7 +75,12 @@ export default function AerationSettingsScreen() {
   useEffect(() => {
     let isMounted = true;
     const remoteAeration = overview?.configuration?.aeration as
-      | { mode?: "default" | "custom" | "manual"; onMinutes?: number; offMinutes?: number }
+      | {
+          mode?: "default" | "custom" | "manual";
+          onMinutes?: number;
+          offMinutes?: number;
+          manualOn?: boolean;
+        }
       | undefined;
 
     if (
@@ -94,6 +99,7 @@ export default function AerationSettingsScreen() {
           typeof remoteAeration.offMinutes === "number" && remoteAeration.offMinutes > 0
             ? remoteAeration.offMinutes
             : 5,
+        manualOn: remoteAeration.manualOn === true,
       };
       setConfig(remoteConfig);
       if (!modalVisible) {
@@ -308,7 +314,7 @@ export default function AerationSettingsScreen() {
     tempOffMinutes,
   ]);
 
-  const handleConfirmManualOn = useCallback(async () => {
+  const handleConfirmManualMode = useCallback(async () => {
     if (manualSubmitting) return;
     if (!machine?.macAddress) {
       toast({
@@ -323,12 +329,13 @@ export default function AerationSettingsScreen() {
     try {
       await deviceApi.sendCommand(machine.macAddress, {
         action: "AERATION_CONFIG",
-        payload: { mode: "manual" },
+        payload: { mode: "manual", manualOn: false },
       });
 
       const updated: AerationConfig = {
         ...config,
         mode: "manual",
+        manualOn: false,
       };
       setConfig(updated);
       setManualConfirmVisible(false);
@@ -340,15 +347,15 @@ export default function AerationSettingsScreen() {
 
       toast({
         title: "Manual Mode Active",
-        message: "Air blower is running continuously.",
+        message: "Aeration is in manual mode and starts OFF.",
         preset: "done",
       });
-      logger.info("Switched to manual aeration mode", { machineId: id });
+      logger.info("Entered manual aeration mode (starts OFF)", { machineId: id });
     } catch (err) {
-      logger.warn("Failed to enable manual aeration mode", { err });
+      logger.warn("Failed to enter manual aeration mode", { err });
       toast({
         title: "Update Failed",
-        message: "Could not turn on manual aeration. Please try again.",
+        message: "Could not switch to manual aeration. Please try again.",
         preset: "error",
       });
     } finally {
@@ -356,7 +363,7 @@ export default function AerationSettingsScreen() {
     }
   }, [config, id, machine?.macAddress, manualSubmitting, queryClient]);
 
-  const handleTurnOffManual = useCallback(async () => {
+  const handleToggleManualState = useCallback(async () => {
     if (manualSubmitting) return;
     if (!machine?.macAddress) {
       toast({
@@ -371,16 +378,18 @@ export default function AerationSettingsScreen() {
       void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     }
 
+    const nextManualOn = !(config.manualOn === true);
     setManualSubmitting(true);
     try {
       await deviceApi.sendCommand(machine.macAddress, {
         action: "AERATION_CONFIG",
-        payload: { mode: "default" },
+        payload: { mode: "manual", manualOn: nextManualOn },
       });
 
       const updated: AerationConfig = {
         ...config,
-        mode: "default",
+        mode: "manual",
+        manualOn: nextManualOn,
       };
       setConfig(updated);
       await setAerationConfig(id, updated);
@@ -390,16 +399,21 @@ export default function AerationSettingsScreen() {
       ]);
 
       toast({
-        title: "Manual Mode Turned Off",
-        message: "Aeration returned to default mode.",
+        title: nextManualOn ? "Aeration Turned On" : "Aeration Turned Off",
+        message: nextManualOn
+          ? "Air blower is running in manual mode."
+          : "Air blower is off (still in manual mode).",
         preset: "done",
       });
-      logger.info("Turned off manual aeration mode", { machineId: id });
+      logger.info("Toggled manual aeration actuator state", {
+        machineId: id,
+        manualOn: nextManualOn,
+      });
     } catch (err) {
-      logger.warn("Failed to turn off manual aeration mode", { err });
+      logger.warn("Failed to toggle manual aeration actuator state", { err });
       toast({
         title: "Update Failed",
-        message: "Could not turn off manual aeration. Please try again.",
+        message: "Could not update manual aeration. Please try again.",
         preset: "error",
       });
     } finally {
@@ -410,6 +424,7 @@ export default function AerationSettingsScreen() {
   const isDefaultMode = config.mode === "default";
   const isCustomMode = config.mode === "custom";
   const isManualMode = config.mode === "manual";
+  const isManualOn = config.manualOn === true;
 
   return (
     <View className="flex-1 bg-background">
@@ -640,11 +655,17 @@ export default function AerationSettingsScreen() {
 
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={isManualMode ? "Turn off manual aeration" : "Turn on manual aeration"}
+              accessibilityLabel={
+                !isManualMode
+                  ? "Switch to manual aeration mode"
+                  : isManualOn
+                    ? "Turn off manual aeration"
+                    : "Turn on manual aeration"
+              }
               disabled={manualSubmitting}
               onPress={guardPress(() => {
                 if (isManualMode) {
-                  return handleTurnOffManual();
+                  return handleToggleManualState();
                 }
                 if (Platform.OS !== "web") {
                   void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -652,7 +673,11 @@ export default function AerationSettingsScreen() {
                 setManualConfirmVisible(true);
               })}
               className={`min-h-10 px-4 rounded-full items-center justify-center active:opacity-80 ${
-                isManualMode ? "bg-destructive" : "bg-neutral-200"
+                !isManualMode
+                  ? "bg-neutral-200"
+                  : isManualOn
+                    ? "bg-destructive"
+                    : "bg-primary"
               } ${manualSubmitting ? "opacity-60" : ""}`}
             >
               <Text
@@ -660,7 +685,11 @@ export default function AerationSettingsScreen() {
                   isManualMode ? "text-white" : "text-foreground"
                 }`}
               >
-                {isManualMode ? "Manual OFF" : "Manual ON"}
+                {!isManualMode
+                  ? "Use Manual"
+                  : isManualOn
+                    ? "Turn OFF"
+                    : "Turn ON"}
               </Text>
             </Pressable>
           </View>
@@ -811,10 +840,10 @@ export default function AerationSettingsScreen() {
         <View className="flex-1 bg-black/50 justify-center items-center px-6">
           <View className="w-full max-w-sm rounded-3xl bg-card border border-border p-6">
             <Text className="text-base font-bold text-foreground text-center">
-              Manually turn on the aeration?
+              Switch to manual aeration mode?
             </Text>
             <Text className="text-xs font-sans text-muted-foreground text-center mt-2 leading-4">
-              The air blower will continuously work and will only be stopped once you manually turn it off through the same button.
+              Automatic aeration will pause and the air blower will start OFF so you can turn it ON or OFF manually anytime.
             </Text>
             <View className="flex-row items-center gap-3 mt-6">
               <Pressable
@@ -828,15 +857,15 @@ export default function AerationSettingsScreen() {
               </Pressable>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="Yes, turn it on"
+                accessibilityLabel="Yes, switch to manual"
                 disabled={manualSubmitting}
-                onPress={guardPress(handleConfirmManualOn)}
+                onPress={guardPress(handleConfirmManualMode)}
                 className={`flex-1 min-h-11 rounded-full bg-primary items-center justify-center active:opacity-80 ${
                   manualSubmitting ? "opacity-60" : ""
                 }`}
               >
                 <Text className="text-xs font-bold text-primary-foreground">
-                  Yes, turn it on
+                  Yes, switch
                 </Text>
               </Pressable>
             </View>

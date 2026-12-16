@@ -31,6 +31,13 @@ function isMachineManual(machine: Machine, kind: OverrideKind): boolean {
   return section?.mode === "manual";
 }
 
+function isMachineManualOn(machine: Machine, kind: OverrideKind): boolean {
+  const section = machine.configuration?.[kind] as
+    | { mode?: unknown; manualOn?: unknown }
+    | undefined;
+  return section?.mode === "manual" && section?.manualOn === true;
+}
+
 export default function ManualOverridesScreen() {
   const { kind: rawKind } = useLocalSearchParams<{ kind?: string }>();
   const kind: OverrideKind = rawKind === "moisture" ? "moisture" : "aeration";
@@ -49,8 +56,8 @@ export default function ManualOverridesScreen() {
     [kind, machines],
   );
 
-  const handleTurnOff = useCallback(
-    async (machine: Machine) => {
+  const handleToggle = useCallback(
+    async (machine: Machine, nextOn: boolean) => {
       if (submittingId) return;
       if (Platform.OS !== "web") {
         void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -60,14 +67,21 @@ export default function ManualOverridesScreen() {
       try {
         await deviceApi.sendCommand(machine.macAddress, {
           action: kind === "moisture" ? "MOISTURE_CONFIG" : "AERATION_CONFIG",
-          payload: { mode: "default" },
+          payload: { mode: "manual", manualOn: nextOn },
         });
 
         if (kind === "moisture") {
-          await setMoistureConfig(machine.id, { mode: "default" });
+          await setMoistureConfig(machine.id, {
+            mode: "manual",
+            manualOn: nextOn,
+          });
         } else {
           const prev = getCachedAerationConfig(machine.id);
-          await setAerationConfig(machine.id, { ...prev, mode: "default" });
+          await setAerationConfig(machine.id, {
+            ...prev,
+            mode: "manual",
+            manualOn: nextOn,
+          });
         }
 
         await Promise.all([
@@ -75,24 +89,26 @@ export default function ManualOverridesScreen() {
           queryClient.invalidateQueries({ queryKey: ["notifications"] }),
         ]);
 
+        const label = kind === "moisture" ? "Sprinkler" : "Aeration";
         toast({
-          title: "Manual Mode Turned Off",
-          message: `${machine.name} returned to default mode.`,
+          title: `${label} ${nextOn ? "Turned On" : "Turned Off"}`,
+          message: `${machine.name} is still in manual mode.`,
           preset: "done",
         });
-        logger.info("Turned off manual override from list", {
+        logger.info("Toggled manual override from list", {
           machineId: machine.id,
           kind,
+          manualOn: nextOn,
         });
       } catch (err) {
-        logger.warn("Failed to turn off manual override from list", {
+        logger.warn("Failed to toggle manual override from list", {
           err,
           machineId: machine.id,
           kind,
         });
         toast({
           title: "Update Failed",
-          message: "Could not turn off manual mode. Please try again.",
+          message: "Could not update manual actuator state. Please try again.",
           preset: "error",
         });
       } finally {
@@ -152,6 +168,7 @@ export default function ManualOverridesScreen() {
           <View className="gap-3">
             {manualMachines.map((machine) => {
               const isBusy = submittingId === machine.id;
+              const isOn = isMachineManualOn(machine, kind);
               return (
                 <View
                   key={machine.id}
@@ -168,15 +185,15 @@ export default function ManualOverridesScreen() {
                   </View>
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel={`Turn off manual mode for ${machine.name}`}
+                    accessibilityLabel={`${isOn ? "Turn off" : "Turn on"} ${kind} for ${machine.name}`}
                     disabled={submittingId !== null}
-                    onPress={guardPress(() => handleTurnOff(machine))}
-                    className={`min-h-10 px-5 rounded-full bg-destructive items-center justify-center active:opacity-80 ${
-                      isBusy ? "opacity-60" : ""
-                    }`}
+                    onPress={guardPress(() => handleToggle(machine, !isOn))}
+                    className={`min-h-10 px-5 rounded-full items-center justify-center active:opacity-80 ${
+                      isOn ? "bg-destructive" : "bg-primary"
+                    } ${isBusy ? "opacity-60" : ""}`}
                   >
                     <Text className="text-xs font-bold text-white">
-                      Manual OFF
+                      {isOn ? "Turn OFF" : "Turn ON"}
                     </Text>
                   </Pressable>
                 </View>

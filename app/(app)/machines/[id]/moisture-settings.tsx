@@ -49,14 +49,17 @@ export default function MoistureSettingsScreen() {
   useEffect(() => {
     let isMounted = true;
     const remoteMoisture = overview?.configuration?.moisture as
-      | { mode?: "default" | "manual" }
+      | { mode?: "default" | "manual"; manualOn?: boolean }
       | undefined;
 
     if (
       remoteMoisture &&
       (remoteMoisture.mode === "default" || remoteMoisture.mode === "manual")
     ) {
-      const remoteConfig: MoistureConfig = { mode: remoteMoisture.mode };
+      const remoteConfig: MoistureConfig = {
+        mode: remoteMoisture.mode,
+        manualOn: remoteMoisture.manualOn === true,
+      };
       setConfig(remoteConfig);
       void setMoistureConfig(id, remoteConfig);
       return;
@@ -73,7 +76,12 @@ export default function MoistureSettingsScreen() {
   }, [id, overview?.configuration]);
 
   const sendMoistureMode = useCallback(
-    async (mode: MoistureConfig["mode"], successTitle: string, successMessage: string) => {
+    async (
+      mode: MoistureConfig["mode"],
+      manualOn: boolean,
+      successTitle: string,
+      successMessage: string,
+    ) => {
       if (manualSubmitting) return;
       if (!machine?.macAddress) {
         toast({
@@ -88,10 +96,10 @@ export default function MoistureSettingsScreen() {
       try {
         await deviceApi.sendCommand(machine.macAddress, {
           action: "MOISTURE_CONFIG",
-          payload: { mode },
+          payload: { mode, manualOn },
         });
 
-        const updated: MoistureConfig = { mode };
+        const updated: MoistureConfig = { mode, manualOn };
         setConfig(updated);
         setManualConfirmVisible(false);
         await setMoistureConfig(id, updated);
@@ -105,7 +113,7 @@ export default function MoistureSettingsScreen() {
           message: successMessage,
           preset: "done",
         });
-        logger.info("Updated moisture mode", { machineId: id, mode });
+        logger.info("Updated moisture mode", { machineId: id, mode, manualOn });
       } catch (err) {
         logger.warn("Failed to dispatch MOISTURE_CONFIG to device", { err, mode });
         toast({
@@ -122,6 +130,7 @@ export default function MoistureSettingsScreen() {
 
   const isDefaultMode = config.mode === "default";
   const isManualMode = config.mode === "manual";
+  const isManualOn = config.manualOn === true;
 
   return (
     <View className="flex-1 bg-background">
@@ -210,6 +219,7 @@ export default function MoistureSettingsScreen() {
               }
               return sendMoistureMode(
                 "default",
+                false,
                 "Default Mode Selected",
                 "Using standard SAGANA moisture settings.",
               );
@@ -289,9 +299,11 @@ export default function MoistureSettingsScreen() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={
-                isManualMode
-                  ? "Turn off manual moisture management"
-                  : "Turn on manual moisture management"
+                !isManualMode
+                  ? "Switch to manual moisture management mode"
+                  : isManualOn
+                    ? "Turn off manual moisture management"
+                    : "Turn on manual moisture management"
               }
               disabled={manualSubmitting}
               onPress={guardPress(() => {
@@ -299,10 +311,14 @@ export default function MoistureSettingsScreen() {
                   if (Platform.OS !== "web") {
                     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                   }
+                  const nextOn = !isManualOn;
                   return sendMoistureMode(
-                    "default",
-                    "Manual Mode Turned Off",
-                    "Moisture management returned to default mode.",
+                    "manual",
+                    nextOn,
+                    nextOn ? "Sprinkler Turned On" : "Sprinkler Turned Off",
+                    nextOn
+                      ? "Water sprinkler is running in manual mode."
+                      : "Water sprinkler is off (still in manual mode).",
                   );
                 }
                 if (Platform.OS !== "web") {
@@ -311,7 +327,11 @@ export default function MoistureSettingsScreen() {
                 setManualConfirmVisible(true);
               })}
               className={`min-h-10 px-4 rounded-full items-center justify-center active:opacity-80 ${
-                isManualMode ? "bg-destructive" : "bg-neutral-200"
+                !isManualMode
+                  ? "bg-neutral-200"
+                  : isManualOn
+                    ? "bg-destructive"
+                    : "bg-primary"
               } ${manualSubmitting ? "opacity-60" : ""}`}
             >
               <Text
@@ -319,7 +339,11 @@ export default function MoistureSettingsScreen() {
                   isManualMode ? "text-white" : "text-foreground"
                 }`}
               >
-                {isManualMode ? "Manual OFF" : "Manual ON"}
+                {!isManualMode
+                  ? "Use Manual"
+                  : isManualOn
+                    ? "Turn OFF"
+                    : "Turn ON"}
               </Text>
             </Pressable>
           </View>
@@ -340,10 +364,10 @@ export default function MoistureSettingsScreen() {
         <View className="flex-1 bg-black/50 justify-center items-center px-6">
           <View className="w-full max-w-sm rounded-3xl bg-card border border-border p-6">
             <Text className="text-base font-bold text-foreground text-center">
-              Manually turn on the moisture management?
+              Switch to manual moisture mode?
             </Text>
             <Text className="text-xs font-sans text-muted-foreground text-center mt-2 leading-4">
-              The water sprinkler will continuously work and will only be stopped once you manually turn it off through the same button.
+              Automatic moisture control will pause and the water sprinkler will start OFF so you can turn it ON or OFF manually anytime.
             </Text>
             <View className="flex-row items-center gap-3 mt-6">
               <Pressable
@@ -357,13 +381,14 @@ export default function MoistureSettingsScreen() {
               </Pressable>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="Yes, turn it on"
+                accessibilityLabel="Yes, switch to manual"
                 disabled={manualSubmitting}
                 onPress={guardPress(() =>
                   sendMoistureMode(
                     "manual",
+                    false,
                     "Manual Mode Active",
-                    "Water sprinkler is running continuously.",
+                    "Moisture management is in manual mode and starts OFF.",
                   ),
                 )}
                 className={`flex-1 min-h-11 rounded-full bg-primary items-center justify-center active:opacity-80 ${
@@ -371,7 +396,7 @@ export default function MoistureSettingsScreen() {
                 }`}
               >
                 <Text className="text-xs font-bold text-primary-foreground">
-                  Yes, turn it on
+                  Yes, switch
                 </Text>
               </Pressable>
             </View>

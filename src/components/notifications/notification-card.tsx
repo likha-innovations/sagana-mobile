@@ -111,20 +111,29 @@ export function NotificationCard({
         </Text>
       </View>
       {isActiveManualOverride && onTurnOffManual ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Turn off manual mode"
-          disabled={turningOff}
-          onPress={(e) => {
-            e.stopPropagation();
-            onTurnOffManual(notification);
-          }}
-          className={`min-h-9 px-3.5 rounded-full bg-destructive items-center justify-center active:opacity-80 ${
-            turningOff ? "opacity-60" : ""
-          }`}
-        >
-          <Text className="text-xs font-bold text-white">Turn off</Text>
-        </Pressable>
+        (() => {
+          const isManualOn = notification.metadata?.manualOn === true;
+          return (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={
+                isManualOn ? "Turn off manual actuator" : "Turn on manual actuator"
+              }
+              disabled={turningOff}
+              onPress={(e) => {
+                e.stopPropagation();
+                onTurnOffManual(notification);
+              }}
+              className={`min-h-9 px-3.5 rounded-full items-center justify-center active:opacity-80 ${
+                isManualOn ? "bg-destructive" : "bg-primary"
+              } ${turningOff ? "opacity-60" : ""}`}
+            >
+              <Text className="text-xs font-bold text-white">
+                {isManualOn ? "Turn off" : "Turn on"}
+              </Text>
+            </Pressable>
+          );
+        })()
       ) : (
         !notification.isRead && (
           <View className="w-2.5 h-2.5 rounded-full bg-brand-500 self-center" />

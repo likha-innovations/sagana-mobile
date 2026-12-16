@@ -12,18 +12,28 @@ import type { NotificationItem } from '@/types/notification';
 import { createLogger } from '@/lib/logger';
 
 const logger = createLogger('Notifications');
-const MANUAL_OVERRIDE_CATEGORY = 'manual_override';
-const TURN_OFF_MANUAL_ACTION = 'TURN_OFF_MANUAL';
-const activeManualOsNotifications = new Set<string>();
+const MANUAL_OVERRIDE_CATEGORY_ON = 'manual_override_on';
+const MANUAL_OVERRIDE_CATEGORY_OFF = 'manual_override_off';
+const TOGGLE_MANUAL_ACTION = 'TOGGLE_MANUAL_OVERRIDE';
+const activeManualOsNotifications = new Map<string, boolean>();
 let categoryRegistered = false;
 
 async function ensureManualOverrideCategory(): Promise<void> {
   if (categoryRegistered) return;
   try {
-    await Notifications.setNotificationCategoryAsync(MANUAL_OVERRIDE_CATEGORY, [
+    await Notifications.setNotificationCategoryAsync(MANUAL_OVERRIDE_CATEGORY_ON, [
       {
-        identifier: TURN_OFF_MANUAL_ACTION,
+        identifier: TOGGLE_MANUAL_ACTION,
         buttonTitle: 'Turn off',
+        options: {
+          opensAppToForeground: true,
+        },
+      },
+    ]);
+    await Notifications.setNotificationCategoryAsync(MANUAL_OVERRIDE_CATEGORY_OFF, [
+      {
+        identifier: TOGGLE_MANUAL_ACTION,
+        buttonTitle: 'Turn on',
         options: {
           opensAppToForeground: true,
         },
@@ -102,33 +112,35 @@ export async function syncManualOverrideOsNotifications(
   await ensureManualOverrideCategory();
   const desired = new Map<
     string,
-    { machine: Machine; kind: 'aeration' | 'moisture' }
+    { machine: Machine; kind: 'aeration' | 'moisture'; manualOn: boolean }
   >();
 
   for (const machine of machines) {
     if (machine.removedAt) continue;
-    const aerationMode = (
-      machine.configuration?.aeration as { mode?: unknown } | undefined
-    )?.mode;
-    const moistureMode = (
-      machine.configuration?.moisture as { mode?: unknown } | undefined
-    )?.mode;
+    const aerationCfg = machine.configuration?.aeration as
+      | { mode?: unknown; manualOn?: unknown }
+      | undefined;
+    const moistureCfg = machine.configuration?.moisture as
+      | { mode?: unknown; manualOn?: unknown }
+      | undefined;
 
-    if (aerationMode === 'manual') {
+    if (aerationCfg?.mode === 'manual') {
       desired.set(`manual-override-${machine.id}-aeration`, {
         machine,
         kind: 'aeration',
+        manualOn: aerationCfg.manualOn === true,
       });
     }
-    if (moistureMode === 'manual') {
+    if (moistureCfg?.mode === 'manual') {
       desired.set(`manual-override-${machine.id}-moisture`, {
         machine,
         kind: 'moisture',
+        manualOn: moistureCfg.manualOn === true,
       });
     }
   }
 
-  for (const existingId of Array.from(activeManualOsNotifications)) {
+  for (const existingId of Array.from(activeManualOsNotifications.keys())) {
     if (!desired.has(existingId)) {
       activeManualOsNotifications.delete(existingId);
       try {
@@ -139,24 +151,29 @@ export async function syncManualOverrideOsNotifications(
     }
   }
 
-  for (const [identifier, { machine, kind }] of desired.entries()) {
-    if (activeManualOsNotifications.has(identifier)) continue;
-    activeManualOsNotifications.add(identifier);
+  for (const [identifier, { machine, kind, manualOn }] of desired.entries()) {
+    if (activeManualOsNotifications.get(identifier) === manualOn) continue;
+    activeManualOsNotifications.set(identifier, manualOn);
     const label = kind === 'moisture' ? 'Moisture management' : 'Aeration';
+    const stateText = manualOn ? 'ON' : 'OFF';
+    const actionText = manualOn ? 'Turn off' : 'Turn on';
     try {
       await Notifications.scheduleNotificationAsync({
         identifier,
         content: {
           title: `${machine.name}: ${label} in manual mode`,
-          body: `${label} is running in manual mode. Tap Turn off to return to default mode.`,
+          body: `${label} is in manual mode (${stateText}). Tap ${actionText} to toggle.`,
           sticky: true,
           autoDismiss: false,
-          categoryIdentifier: MANUAL_OVERRIDE_CATEGORY,
+          categoryIdentifier: manualOn
+            ? MANUAL_OVERRIDE_CATEGORY_ON
+            : MANUAL_OVERRIDE_CATEGORY_OFF,
           data: {
             type: 'manual_override',
             machineId: machine.id,
             macAddress: machine.macAddress,
             kind,
+            manualOn,
             route: `/machines/${machine.id}/${kind === 'moisture' ? 'moisture-settings' : 'aeration-settings'}`,
           },
         },
@@ -170,7 +187,7 @@ export async function syncManualOverrideOsNotifications(
 }
 
 /**
- * Route user on banner tap or handle Turn off action.
+ * Route user on banner tap or handle Turn on/off action.
  */
 export function handleNotificationResponse(
   response: Notifications.NotificationResponse,
@@ -182,36 +199,42 @@ export function handleNotificationResponse(
         machineId?: string;
         macAddress?: string;
         kind?: 'aeration' | 'moisture';
+        manualOn?: boolean;
         type?: string;
       }
     | undefined;
 
   if (
-    response.actionIdentifier === TURN_OFF_MANUAL_ACTION &&
+    response.actionIdentifier === TOGGLE_MANUAL_ACTION &&
     data?.macAddress
   ) {
     const kind = data.kind === 'moisture' ? 'moisture' : 'aeration';
     const action = kind === 'moisture' ? 'MOISTURE_CONFIG' : 'AERATION_CONFIG';
-    const notifId = response.notification.request.identifier;
+    const nextOn = !(data.manualOn === true);
     void deviceApi
-      .sendCommand(data.macAddress, { action, payload: { mode: 'default' } })
+      .sendCommand(data.macAddress, {
+        action,
+        payload: { mode: 'manual', manualOn: nextOn },
+      })
       .then(async () => {
         if (data.machineId) {
           if (kind === 'moisture') {
-            await setMoistureConfig(data.machineId, { mode: 'default' });
+            await setMoistureConfig(data.machineId, {
+              mode: 'manual',
+              manualOn: nextOn,
+            });
           } else {
             const prev = getCachedAerationConfig(data.machineId);
             await setAerationConfig(data.machineId, {
               ...prev,
-              mode: 'default',
+              mode: 'manual',
+              manualOn: nextOn,
             });
           }
         }
-        activeManualOsNotifications.delete(notifId);
-        await Notifications.dismissNotificationAsync(notifId);
       })
       .catch((err) => {
-        logger.warn('Failed to turn off manual mode from OS notification', err);
+        logger.warn('Failed to toggle manual mode from OS notification', err);
       });
     return;
   }
