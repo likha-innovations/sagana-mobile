@@ -10,6 +10,7 @@ import { useSafeRouter } from "@/hooks/use-safe-router";
 import { usePressGuard } from "@/hooks/use-press-guard";
 import { machineKeys, useMachines } from "@/hooks/use-machines";
 import { useDynamicLayout } from "@/hooks";
+import { useManualPanelHeight } from "@/hooks/use-tab-bar-height";
 import { deviceApi } from "@/api/device.api";
 import { colors } from "@/constants";
 import { createLogger } from "@/lib/logger";
@@ -55,6 +56,7 @@ export function ManualOverrideFloatingPanels() {
   const queryClient = useQueryClient();
   const guardPress = usePressGuard();
   const { insets, tabBarHeight } = useDynamicLayout();
+  const setManualPanelHeight = useManualPanelHeight((state) => state.setHeight);
   const { data: machines = [] } = useMachines();
   const [turningOffKind, setTurningOffKind] = useState<OverrideKind | null>(null);
 
@@ -92,6 +94,16 @@ export function ManualOverrideFloatingPanels() {
   useEffect(() => {
     void syncManualOverrideOsNotifications(machines);
   }, [machines]);
+
+  const hasPanels =
+    !isHiddenRoute &&
+    (aerationManual.length > 0 || moistureManual.length > 0);
+
+  useEffect(() => {
+    if (!hasPanels) {
+      setManualPanelHeight(0);
+    }
+  }, [hasPanels, setManualPanelHeight]);
 
   const handleToggleSingle = useCallback(
     async (machine: Machine, kind: OverrideKind, nextOn: boolean) => {
@@ -187,6 +199,9 @@ export function ManualOverrideFloatingPanels() {
   return (
     <View
       pointerEvents="box-none"
+      onLayout={(e) => {
+        setManualPanelHeight(Math.ceil(e.nativeEvent.layout.height));
+      }}
       style={{
         position: "absolute",
         left: 16,
