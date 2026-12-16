@@ -57,7 +57,9 @@ export default function NotificationsScreen() {
     }, [notificationsQuery.refetch]),
   );
 
-  const notifications = notificationsQuery.data ?? [];
+  const notifications = (notificationsQuery.data ?? []).filter(
+    (n) => !(n.type === "manual_override" && n.metadata?.active !== true),
+  );
   const sections = groupNotificationsByDate(notifications);
   const hasUnread = notifications.some(
     (n) =>

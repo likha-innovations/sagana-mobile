@@ -6,6 +6,7 @@ import type { Machine } from '@/types/machine';
 import type { NotificationItem } from '@/types/notification';
 import { useAuthContext } from '@/context/auth-context';
 import { notificationKeys } from '@/hooks/use-notifications';
+import { machineKeys } from '@/hooks/use-machines';
 import { scheduleLocalNotification } from '@/lib/notifications';
 import { createLogger } from '@/lib/logger';
 
@@ -457,6 +458,12 @@ export function useSocket() {
     const onNotification = (data: unknown) => {
       const payload = data as NotificationItem;
       if (!payload?.id) return;
+
+      if ((payload.type as string) === 'manual_override_cleared') {
+        void queryClient.invalidateQueries({ queryKey: notificationKeys.all });
+        void queryClient.invalidateQueries({ queryKey: machineKeys.all });
+        return;
+      }
 
       // Routine automation logs should only appear in the machine settings automation logs, not notification bell
       if (payload.type === 'automation' && payload.severity !== 'critical') {

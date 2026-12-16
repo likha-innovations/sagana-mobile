@@ -1,4 +1,4 @@
-import { useState, useCallback, useMemo } from "react";
+import { useState, useCallback, useMemo, useEffect } from "react";
 import { View, Pressable, Platform } from "react-native";
 import { usePathname, useSegments, type Href } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
@@ -18,6 +18,7 @@ import {
   setAerationConfig,
   setMoistureConfig,
 } from "@/lib/aeration-storage";
+import { syncManualOverrideOsNotifications } from "@/lib/notifications";
 import type { Machine } from "@/types";
 
 const logger = createLogger("ManualOverrideFloatingPanels");
@@ -80,6 +81,10 @@ export function ManualOverrideFloatingPanels() {
       ),
     [machines],
   );
+
+  useEffect(() => {
+    void syncManualOverrideOsNotifications(machines);
+  }, [machines]);
 
   const handleTurnOffSingle = useCallback(
     async (machine: Machine, kind: OverrideKind) => {
