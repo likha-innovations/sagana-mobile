@@ -14,6 +14,7 @@ export const machineSchema = z.object({
   lastSeen: z.string().nullable(),
   createdAt: z.string(),
   removedAt: z.string().nullable().optional(),
+  configuration: z.record(z.string(), z.unknown()).optional(),
   sensors: z
     .array(
       z.object({

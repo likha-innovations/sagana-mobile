@@ -1,0 +1,383 @@
+import { useState, useCallback, useEffect } from "react";
+import { View, ScrollView, Pressable, Modal, Platform } from "react-native";
+import { useLocalSearchParams } from "expo-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { ChevronLeft, ShowerHead, Hand, Check } from "lucide-react-native";
+import * as Haptics from "expo-haptics";
+import { toast } from "burnt";
+import { Text } from "@/components/ui/text";
+import { useSafeRouter } from "@/hooks/use-safe-router";
+import { usePressGuard } from "@/hooks/use-press-guard";
+import { deviceApi } from "@/api/device.api";
+import { machineKeys, useMachine, useMachineOverview } from "@/hooks/use-machines";
+import { useDynamicLayout } from "@/hooks";
+import { colors } from "@/constants";
+import { createLogger } from "@/lib/logger";
+import {
+  MoistureConfig,
+  getCachedMoistureConfig,
+  getMoistureConfig,
+  setMoistureConfig,
+} from "@/lib/aeration-storage";
+
+const logger = createLogger("MoistureSettingsScreen");
+
+export default function MoistureSettingsScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const router = useSafeRouter();
+  const queryClient = useQueryClient();
+  const guardPress = usePressGuard();
+  const { headerPaddingTop, scrollPaddingBottom } = useDynamicLayout();
+
+  const machineQuery = useMachine(id);
+  const overviewQuery = useMachineOverview(id);
+
+  const machine = machineQuery.data;
+  const overview = overviewQuery.data;
+
+  const sprinklerAutomation = overview?.automations.find(
+    (item) => item.kind === "sprinkler",
+  );
+  const isSprinklerOn = sprinklerAutomation?.enabled ?? true;
+
+  const [config, setConfig] = useState<MoistureConfig>(() =>
+    getCachedMoistureConfig(id),
+  );
+  const [manualConfirmVisible, setManualConfirmVisible] = useState(false);
+  const [manualSubmitting, setManualSubmitting] = useState(false);
+
+  useEffect(() => {
+    let isMounted = true;
+    const remoteMoisture = overview?.configuration?.moisture as
+      | { mode?: "default" | "manual" }
+      | undefined;
+
+    if (
+      remoteMoisture &&
+      (remoteMoisture.mode === "default" || remoteMoisture.mode === "manual")
+    ) {
+      const remoteConfig: MoistureConfig = { mode: remoteMoisture.mode };
+      setConfig(remoteConfig);
+      void setMoistureConfig(id, remoteConfig);
+      return;
+    }
+
+    void getMoistureConfig(id).then((saved) => {
+      if (isMounted) {
+        setConfig(saved);
+      }
+    });
+    return () => {
+      isMounted = false;
+    };
+  }, [id, overview?.configuration]);
+
+  const sendMoistureMode = useCallback(
+    async (mode: MoistureConfig["mode"], successTitle: string, successMessage: string) => {
+      if (manualSubmitting) return;
+      if (!machine?.macAddress) {
+        toast({
+          title: "Device Unavailable",
+          message: "Machine address is not available. Please try again when connected.",
+          preset: "error",
+        });
+        return;
+      }
+
+      setManualSubmitting(true);
+      try {
+        await deviceApi.sendCommand(machine.macAddress, {
+          action: "MOISTURE_CONFIG",
+          payload: { mode },
+        });
+
+        const updated: MoistureConfig = { mode };
+        setConfig(updated);
+        setManualConfirmVisible(false);
+        await setMoistureConfig(id, updated);
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: machineKeys.all }),
+          queryClient.invalidateQueries({ queryKey: ["notifications"] }),
+        ]);
+
+        toast({
+          title: successTitle,
+          message: successMessage,
+          preset: "done",
+        });
+        logger.info("Updated moisture mode", { machineId: id, mode });
+      } catch (err) {
+        logger.warn("Failed to dispatch MOISTURE_CONFIG to device", { err, mode });
+        toast({
+          title: "Update Failed",
+          message: "Could not update moisture settings on the machine. Please try again.",
+          preset: "error",
+        });
+      } finally {
+        setManualSubmitting(false);
+      }
+    },
+    [id, machine?.macAddress, manualSubmitting, queryClient],
+  );
+
+  const isDefaultMode = config.mode === "default";
+  const isManualMode = config.mode === "manual";
+
+  return (
+    <View className="flex-1 bg-background">
+      <ScrollView
+        contentContainerStyle={{
+          paddingTop: Math.max(headerPaddingTop, 24),
+          paddingBottom: scrollPaddingBottom + 24,
+          paddingHorizontal: 20,
+        }}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Header */}
+        <View className="flex-row items-center mb-6">
+          <Pressable
+            onPress={() => {
+              if (router.canGoBack()) {
+                router.back();
+              } else {
+                router.replace({
+                  pathname: "/(app)/machines/[id]",
+                  params: { id },
+                });
+              }
+            }}
+            accessibilityRole="button"
+            accessibilityLabel="Back"
+            className="min-h-12 min-w-12 items-center justify-center -ml-3 active:opacity-75"
+          >
+            <ChevronLeft size={24} color={colors.semantic.foreground} />
+          </Pressable>
+          <Text className="text-base font-bold text-foreground ml-1">
+            Moisture Management Settings
+          </Text>
+        </View>
+
+        {/* Current Overview Status Card */}
+        <View className="rounded-2xl border border-border bg-card p-5 gap-3.5 mb-6">
+          <View className="flex-row items-center justify-between">
+            <Text className="text-xs font-sans text-muted-foreground">
+              Machine Name
+            </Text>
+            <Text className="text-sm font-bold text-foreground">
+              {machine?.name ?? "SAGANA-1"}
+            </Text>
+          </View>
+
+          <View className="flex-row items-center justify-between">
+            <Text className="text-xs font-sans text-muted-foreground">
+              Current Status
+            </Text>
+            <Text
+              className="text-sm font-bold"
+              style={{
+                color: isSprinklerOn ? colors.brand[500] : colors.gray.textIcon,
+              }}
+            >
+              {isSprinklerOn ? "ON" : "OFF"}
+            </Text>
+          </View>
+
+          <View className="flex-row items-center justify-between">
+            <Text className="text-xs font-sans text-muted-foreground">
+              Current Mode
+            </Text>
+            <Text className="text-sm font-bold text-foreground">
+              {isManualMode ? "Manual Mode" : "Default Mode"}
+            </Text>
+          </View>
+        </View>
+
+        {/* Section: Moisture Management Mode */}
+        <View className="mb-4">
+          <Text className="text-sm font-bold text-foreground mb-3">
+            Moisture Management Mode
+          </Text>
+
+          {/* Default Mode Card */}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Default Mode"
+            accessibilityState={{ selected: isDefaultMode }}
+            disabled={manualSubmitting}
+            onPress={guardPress(() => {
+              if (Platform.OS !== "web") {
+                void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              }
+              return sendMoistureMode(
+                "default",
+                "Default Mode Selected",
+                "Using standard SAGANA moisture settings.",
+              );
+            })}
+            className={`rounded-2xl p-4 flex-row items-center justify-between mb-3 border ${
+              isDefaultMode
+                ? "border-brand-500 bg-brand-50/50"
+                : "border-border bg-card active:opacity-75"
+            }`}
+          >
+            <View className="flex-row items-center gap-3.5 flex-1 pr-2">
+              <View
+                className={`w-10 h-10 rounded-full items-center justify-center ${
+                  isDefaultMode ? "bg-brand-100" : "bg-neutral-100"
+                }`}
+              >
+                <ShowerHead
+                  size={20}
+                  color={
+                    isDefaultMode ? colors.brand[500] : colors.gray.textIcon
+                  }
+                />
+              </View>
+              <View className="flex-1">
+                <Text
+                  className={`text-sm font-bold ${
+                    isDefaultMode ? "text-brand-900" : "text-foreground"
+                  }`}
+                >
+                  Default Mode
+                </Text>
+                <Text className="text-xs font-sans text-muted-foreground mt-0.5 leading-4">
+                  Use the default moisture settings by SAGANA
+                </Text>
+              </View>
+            </View>
+            {isDefaultMode && (
+              <View className="w-6 h-6 rounded-full bg-brand-500 items-center justify-center">
+                <Check size={14} color={colors.semantic.primaryForeground} />
+              </View>
+            )}
+          </Pressable>
+
+          {/* Manual Mode Card */}
+          <View
+            className={`rounded-2xl p-4 border flex-row items-center justify-between ${
+              isManualMode
+                ? "border-brand-500 bg-brand-50/50"
+                : "border-border bg-card"
+            }`}
+          >
+            <View className="flex-row items-center gap-3.5 flex-1 pr-3">
+              <View
+                className={`w-10 h-10 rounded-full items-center justify-center ${
+                  isManualMode ? "bg-brand-100" : "bg-neutral-100"
+                }`}
+              >
+                <Hand
+                  size={20}
+                  color={isManualMode ? colors.brand[500] : colors.gray.textIcon}
+                />
+              </View>
+              <View className="flex-1">
+                <Text
+                  className={`text-sm font-bold ${
+                    isManualMode ? "text-brand-900" : "text-foreground"
+                  }`}
+                >
+                  Manual Mode
+                </Text>
+                <Text className="text-xs font-sans text-muted-foreground mt-0.5 leading-4">
+                  Manually turn on/off the moisture management
+                </Text>
+              </View>
+            </View>
+
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={
+                isManualMode
+                  ? "Turn off manual moisture management"
+                  : "Turn on manual moisture management"
+              }
+              disabled={manualSubmitting}
+              onPress={guardPress(() => {
+                if (isManualMode) {
+                  if (Platform.OS !== "web") {
+                    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  }
+                  return sendMoistureMode(
+                    "default",
+                    "Manual Mode Turned Off",
+                    "Moisture management returned to default mode.",
+                  );
+                }
+                if (Platform.OS !== "web") {
+                  void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                }
+                setManualConfirmVisible(true);
+              })}
+              className={`min-h-10 px-4 rounded-full items-center justify-center active:opacity-80 ${
+                isManualMode ? "bg-destructive" : "bg-neutral-200"
+              } ${manualSubmitting ? "opacity-60" : ""}`}
+            >
+              <Text
+                className={`text-xs font-bold ${
+                  isManualMode ? "text-white" : "text-foreground"
+                }`}
+              >
+                {isManualMode ? "Manual OFF" : "Manual ON"}
+              </Text>
+            </Pressable>
+          </View>
+        </View>
+      </ScrollView>
+
+      {/* Manual Mode ON Confirmation Modal */}
+      <Modal
+        visible={manualConfirmVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => {
+          if (!manualSubmitting) {
+            setManualConfirmVisible(false);
+          }
+        }}
+      >
+        <View className="flex-1 bg-black/50 justify-center items-center px-6">
+          <View className="w-full max-w-sm rounded-3xl bg-card border border-border p-6">
+            <Text className="text-base font-bold text-foreground text-center">
+              Manually turn on the moisture management?
+            </Text>
+            <Text className="text-xs font-sans text-muted-foreground text-center mt-2 leading-4">
+              The water sprinkler will continuously work and will only be stopped once you manually turn it off through the same button.
+            </Text>
+            <View className="flex-row items-center gap-3 mt-6">
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Cancel"
+                disabled={manualSubmitting}
+                onPress={() => setManualConfirmVisible(false)}
+                className="flex-1 min-h-11 rounded-full bg-neutral-200 items-center justify-center active:opacity-80"
+              >
+                <Text className="text-xs font-bold text-foreground">Cancel</Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Yes, turn it on"
+                disabled={manualSubmitting}
+                onPress={guardPress(() =>
+                  sendMoistureMode(
+                    "manual",
+                    "Manual Mode Active",
+                    "Water sprinkler is running continuously.",
+                  ),
+                )}
+                className={`flex-1 min-h-11 rounded-full bg-primary items-center justify-center active:opacity-80 ${
+                  manualSubmitting ? "opacity-60" : ""
+                }`}
+              >
+                <Text className="text-xs font-bold text-primary-foreground">
+                  Yes, turn it on
+                </Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
+    </View>
+  );
+}
