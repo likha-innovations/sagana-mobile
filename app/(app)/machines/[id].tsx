@@ -6,7 +6,7 @@ import {
   useWindowDimensions,
 } from "react-native";
 import { Text } from "@/components/ui/text";
-import { useFocusEffect, useLocalSearchParams } from "expo-router";
+import { useFocusEffect, useLocalSearchParams, type Href } from "expo-router";
 import { useSafeRouter } from "@/hooks/use-safe-router";
 import {
   ChevronLeft,
@@ -567,28 +567,26 @@ export default function MachineDetailsDashboard() {
                         ? colors.brand[500]
                         : colors.gray.textIcon;
                       const isAeration = kind === "aeration";
-                      const CardComponent = isAeration ? Pressable : View;
+                      const targetPathname = isAeration
+                        ? "/(app)/machines/[id]/aeration-settings"
+                        : "/(app)/machines/[id]/moisture-settings";
                       return (
-                        <CardComponent
+                        <Pressable
                           key={kind}
                           style={{ opacity: state.disconnected ? 0.55 : 1 }}
-                          onPress={
-                            isAeration
-                              ? () =>
-                                  router.push({
-                                    pathname:
-                                      "/(app)/machines/[id]/aeration-settings",
-                                    params: { id },
-                                  })
-                              : undefined
+                          onPress={() =>
+                            router.push({
+                              pathname: targetPathname,
+                              params: { id },
+                            } as unknown as Href)
                           }
-                          accessibilityRole={isAeration ? "button" : undefined}
+                          accessibilityRole="button"
                           accessibilityLabel={
-                            isAeration ? "Aeration settings" : undefined
+                            isAeration
+                              ? "Aeration settings"
+                              : "Moisture management settings"
                           }
-                          className={`rounded-2xl border border-border p-5 gap-4 ${
-                            isAeration ? "active:opacity-75" : ""
-                          } ${
+                          className={`rounded-2xl border border-border p-5 gap-4 active:opacity-75 ${
                             stacked
                               ? ""
                               : "flex-row items-center justify-between"
@@ -634,11 +632,9 @@ export default function MachineDetailsDashboard() {
                                 />
                               </View>
                             </View>
-                            {isAeration && (
-                              <ChevronRight size={20} color={colors.semantic.foreground} />
-                            )}
+                            <ChevronRight size={20} color={colors.semantic.foreground} />
                           </View>
-                        </CardComponent>
+                        </Pressable>
                       );
                     })}
                   <UpdatedAt
