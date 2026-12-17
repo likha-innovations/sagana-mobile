@@ -346,10 +346,11 @@ export function useSocket() {
         return old;
       });
 
-      // Invalidate overview query so device twin changes sync immediately
+      // Invalidate overview and machines list so device twin / configuration changes sync immediately
       void queryClient.invalidateQueries({
         queryKey: ['machine-overview', payload.machineId],
       });
+      void queryClient.invalidateQueries({ queryKey: machineKeys.all });
 
       addLog({
         type: 'connection',

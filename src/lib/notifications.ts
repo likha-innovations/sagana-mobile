@@ -2,6 +2,7 @@ import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
 import { guardRouter } from '@/lib/navigation-guard';
 import { deviceApi } from '@/api/device.api';
+import { machineApi } from '@/api/machine.api';
 import {
   getCachedAerationConfig,
   setAerationConfig,
@@ -210,13 +211,46 @@ export function handleNotificationResponse(
   ) {
     const kind = data.kind === 'moisture' ? 'moisture' : 'aeration';
     const action = kind === 'moisture' ? 'MOISTURE_CONFIG' : 'AERATION_CONFIG';
-    const nextOn = !(data.manualOn === true);
-    void deviceApi
-      .sendCommand(data.macAddress, {
-        action,
-        payload: { mode: 'manual', manualOn: nextOn },
-      })
-      .then(async () => {
+    const notifId = response.notification.request.identifier;
+    const macAddress = data.macAddress;
+
+    void (async () => {
+      try {
+        let currentManualOn = data.manualOn === true;
+        if (data.machineId) {
+          const liveMachine = await machineApi.getMachine(data.machineId);
+          const section = liveMachine.configuration?.[kind] as
+            | { mode?: unknown; manualOn?: unknown }
+            | undefined;
+
+          if (section?.mode !== 'manual') {
+            if (kind === 'moisture') {
+              await setMoistureConfig(data.machineId, {
+                mode: 'default',
+                manualOn: false,
+              });
+            } else {
+              const prev = getCachedAerationConfig(data.machineId);
+              await setAerationConfig(data.machineId, {
+                ...prev,
+                mode: section?.mode === 'custom' ? 'custom' : 'default',
+                manualOn: false,
+              });
+            }
+            activeManualOsNotifications.delete(notifId);
+            await Notifications.dismissNotificationAsync(notifId);
+            return;
+          }
+
+          currentManualOn = section.manualOn === true;
+        }
+
+        const nextOn = !currentManualOn;
+        await deviceApi.sendCommand(macAddress, {
+          action,
+          payload: { mode: 'manual', manualOn: nextOn },
+        });
+
         if (data.machineId) {
           if (kind === 'moisture') {
             await setMoistureConfig(data.machineId, {
@@ -232,10 +266,10 @@ export function handleNotificationResponse(
             });
           }
         }
-      })
-      .catch((err) => {
+      } catch (err) {
         logger.warn('Failed to toggle manual mode from OS notification', err);
-      });
+      }
+    })();
     return;
   }
 
