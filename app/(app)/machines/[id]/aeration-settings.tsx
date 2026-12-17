@@ -34,6 +34,7 @@ import { colors } from "@/constants";
 import { createLogger } from "@/lib/logger";
 import {
   AerationConfig,
+  formatAerationCycle,
   getCachedAerationConfig,
   getAerationConfig,
   setAerationConfig,
@@ -70,9 +71,26 @@ export default function AerationSettingsScreen() {
 
   // Editable picker values inside modal
   const [tempOnMinutes, setTempOnMinutes] = useState(config.onMinutes);
+  const [tempOnSeconds, setTempOnSeconds] = useState(config.onSeconds ?? 0);
   const [tempOffMinutes, setTempOffMinutes] = useState(config.offMinutes);
-  const [onInputText, setOnInputText] = useState(String(config.onMinutes));
-  const [offInputText, setOffInputText] = useState(String(config.offMinutes));
+  const [tempOffSeconds, setTempOffSeconds] = useState(config.offSeconds ?? 0);
+  const [onMinInputText, setOnMinInputText] = useState(String(config.onMinutes));
+  const [onSecInputText, setOnSecInputText] = useState(String(config.onSeconds ?? 0));
+  const [offMinInputText, setOffMinInputText] = useState(String(config.offMinutes));
+  const [offSecInputText, setOffSecInputText] = useState(String(config.offSeconds ?? 0));
+
+  const syncModalFields = useCallback((cfg: AerationConfig) => {
+    const onS = cfg.onSeconds ?? 0;
+    const offS = cfg.offSeconds ?? 0;
+    setTempOnMinutes(cfg.onMinutes);
+    setTempOnSeconds(onS);
+    setTempOffMinutes(cfg.offMinutes);
+    setTempOffSeconds(offS);
+    setOnMinInputText(String(cfg.onMinutes));
+    setOnSecInputText(String(onS));
+    setOffMinInputText(String(cfg.offMinutes));
+    setOffSecInputText(String(offS));
+  }, []);
 
   useEffect(() => {
     let isMounted = true;
@@ -80,7 +98,9 @@ export default function AerationSettingsScreen() {
       | {
           mode?: "default" | "custom" | "manual";
           onMinutes?: number;
+          onSeconds?: number;
           offMinutes?: number;
+          offSeconds?: number;
           manualOn?: boolean;
         }
       | undefined;
@@ -91,24 +111,37 @@ export default function AerationSettingsScreen() {
         remoteAeration.mode === "custom" ||
         remoteAeration.mode === "manual")
     ) {
+      const onS =
+        typeof remoteAeration.onSeconds === "number" &&
+        remoteAeration.onSeconds >= 0 &&
+        remoteAeration.onSeconds < 60
+          ? remoteAeration.onSeconds
+          : 0;
+      const offS =
+        typeof remoteAeration.offSeconds === "number" &&
+        remoteAeration.offSeconds >= 0 &&
+        remoteAeration.offSeconds < 60
+          ? remoteAeration.offSeconds
+          : 0;
+      const rawOnM =
+        typeof remoteAeration.onMinutes === "number" && remoteAeration.onMinutes >= 0
+          ? remoteAeration.onMinutes
+          : 10;
+      const rawOffM =
+        typeof remoteAeration.offMinutes === "number" && remoteAeration.offMinutes >= 0
+          ? remoteAeration.offMinutes
+          : 5;
       const remoteConfig: AerationConfig = {
         mode: remoteAeration.mode,
-        onMinutes:
-          typeof remoteAeration.onMinutes === "number" && remoteAeration.onMinutes > 0
-            ? remoteAeration.onMinutes
-            : 10,
-        offMinutes:
-          typeof remoteAeration.offMinutes === "number" && remoteAeration.offMinutes > 0
-            ? remoteAeration.offMinutes
-            : 5,
+        onMinutes: rawOnM === 0 && onS === 0 ? 10 : rawOnM,
+        offMinutes: rawOffM === 0 && offS === 0 ? 5 : rawOffM,
+        onSeconds: onS,
+        offSeconds: offS,
         manualOn: remoteAeration.manualOn === true,
       };
       setConfig(remoteConfig);
       if (!modalVisible) {
-        setTempOnMinutes(remoteConfig.onMinutes);
-        setTempOffMinutes(remoteConfig.offMinutes);
-        setOnInputText(String(remoteConfig.onMinutes));
-        setOffInputText(String(remoteConfig.offMinutes));
+        syncModalFields(remoteConfig);
       }
       void setAerationConfig(id, remoteConfig);
       return;
@@ -118,17 +151,14 @@ export default function AerationSettingsScreen() {
       if (isMounted) {
         setConfig(saved);
         if (!modalVisible) {
-          setTempOnMinutes(saved.onMinutes);
-          setTempOffMinutes(saved.offMinutes);
-          setOnInputText(String(saved.onMinutes));
-          setOffInputText(String(saved.offMinutes));
+          syncModalFields(saved);
         }
       }
     });
     return () => {
       isMounted = false;
     };
-  }, [id, modalVisible, overview?.configuration]);
+  }, [id, modalVisible, overview?.configuration, syncModalFields]);
 
   const handleSelectDefaultMode = useCallback(async () => {
     if (machine?.status === "offline") {
@@ -200,17 +230,14 @@ export default function AerationSettingsScreen() {
     if (Platform.OS !== "web") {
       void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     }
-    setTempOnMinutes(config.onMinutes);
-    setTempOffMinutes(config.offMinutes);
-    setOnInputText(String(config.onMinutes));
-    setOffInputText(String(config.offMinutes));
+    syncModalFields(config);
     setModalVisible(true);
-  }, [config.onMinutes, config.offMinutes, machine?.status]);
+  }, [config, machine?.status, syncModalFields]);
 
-  const handleStepOn = useCallback((delta: number) => {
+  const handleStepOnMin = useCallback((delta: number) => {
     setTempOnMinutes((prev) => {
-      const next = Math.max(1, Math.min(180, prev + delta));
-      setOnInputText(String(next));
+      const next = Math.max(0, Math.min(180, prev + delta));
+      setOnMinInputText(String(next));
       return next;
     });
     if (Platform.OS !== "web") {
@@ -218,10 +245,21 @@ export default function AerationSettingsScreen() {
     }
   }, []);
 
-  const handleStepOff = useCallback((delta: number) => {
+  const handleStepOnSec = useCallback((delta: number) => {
+    setTempOnSeconds((prev) => {
+      const next = Math.max(0, Math.min(59, prev + delta));
+      setOnSecInputText(String(next));
+      return next;
+    });
+    if (Platform.OS !== "web") {
+      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
+  }, []);
+
+  const handleStepOffMin = useCallback((delta: number) => {
     setTempOffMinutes((prev) => {
-      const next = Math.max(1, Math.min(720, prev + delta));
-      setOffInputText(String(next));
+      const next = Math.max(0, Math.min(720, prev + delta));
+      setOffMinInputText(String(next));
       return next;
     });
     if (Platform.OS !== "web") {
@@ -229,37 +267,43 @@ export default function AerationSettingsScreen() {
     }
   }, []);
 
-  const handleChangeOnInput = useCallback((text: string) => {
-    const cleaned = text.replace(/[^0-9]/g, "");
-    setOnInputText(cleaned);
-    const parsed = parseInt(cleaned, 10);
-    if (Number.isFinite(parsed) && parsed > 0) {
-      setTempOnMinutes(Math.min(180, parsed));
+  const handleStepOffSec = useCallback((delta: number) => {
+    setTempOffSeconds((prev) => {
+      const next = Math.max(0, Math.min(59, prev + delta));
+      setOffSecInputText(String(next));
+      return next;
+    });
+    if (Platform.OS !== "web") {
+      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     }
   }, []);
 
-  const handleBlurOnInput = useCallback(() => {
-    const parsed = parseInt(onInputText, 10);
-    const clamped = Math.max(1, Math.min(180, Number.isFinite(parsed) ? parsed : 10));
-    setTempOnMinutes(clamped);
-    setOnInputText(String(clamped));
-  }, [onInputText]);
-
-  const handleChangeOffInput = useCallback((text: string) => {
+  const handleChangeNum = (
+    text: string,
+    max: number,
+    setText: (v: string) => void,
+    setNum: (v: number) => void,
+  ) => {
     const cleaned = text.replace(/[^0-9]/g, "");
-    setOffInputText(cleaned);
+    setText(cleaned);
     const parsed = parseInt(cleaned, 10);
-    if (Number.isFinite(parsed) && parsed > 0) {
-      setTempOffMinutes(Math.min(720, parsed));
+    if (Number.isFinite(parsed) && parsed >= 0) {
+      setNum(Math.min(max, parsed));
     }
-  }, []);
+  };
 
-  const handleBlurOffInput = useCallback(() => {
-    const parsed = parseInt(offInputText, 10);
-    const clamped = Math.max(1, Math.min(720, Number.isFinite(parsed) ? parsed : 5));
-    setTempOffMinutes(clamped);
-    setOffInputText(String(clamped));
-  }, [offInputText]);
+  const handleBlurNum = (
+    text: string,
+    fallback: number,
+    max: number,
+    setText: (v: string) => void,
+    setNum: (v: number) => void,
+  ) => {
+    const parsed = parseInt(text, 10);
+    const clamped = Math.max(0, Math.min(max, Number.isFinite(parsed) ? parsed : fallback));
+    setNum(clamped);
+    setText(String(clamped));
+  };
 
   const handleSaveCustomSettings = useCallback(async () => {
     if (machine?.status === "offline") {
@@ -284,25 +328,37 @@ export default function AerationSettingsScreen() {
       return;
     }
 
-    const parsedOn = parseInt(onInputText, 10);
-    const parsedOff = parseInt(offInputText, 10);
-    const saveOn = Math.max(1, Math.min(180, Number.isFinite(parsedOn) ? parsedOn : tempOnMinutes));
-    const saveOff = Math.max(1, Math.min(720, Number.isFinite(parsedOff) ? parsedOff : tempOffMinutes));
+    const parsedOnM = parseInt(onMinInputText, 10);
+    const parsedOnS = parseInt(onSecInputText, 10);
+    const parsedOffM = parseInt(offMinInputText, 10);
+    const parsedOffS = parseInt(offSecInputText, 10);
+
+    const saveOnMin = Math.max(0, Math.min(180, Number.isFinite(parsedOnM) ? parsedOnM : tempOnMinutes));
+    let saveOnSec = Math.max(0, Math.min(59, Number.isFinite(parsedOnS) ? parsedOnS : tempOnSeconds));
+    const saveOffMin = Math.max(0, Math.min(720, Number.isFinite(parsedOffM) ? parsedOffM : tempOffMinutes));
+    let saveOffSec = Math.max(0, Math.min(59, Number.isFinite(parsedOffS) ? parsedOffS : tempOffSeconds));
+
+    if (saveOnMin === 0 && saveOnSec === 0) saveOnSec = 1;
+    if (saveOffMin === 0 && saveOffSec === 0) saveOffSec = 1;
 
     try {
       await deviceApi.sendCommand(machine.macAddress, {
         action: "AERATION_CONFIG",
         payload: {
           mode: "custom",
-          onMinutes: saveOn,
-          offMinutes: saveOff,
+          onMinutes: saveOnMin,
+          onSeconds: saveOnSec,
+          offMinutes: saveOffMin,
+          offSeconds: saveOffSec,
         },
       });
 
       const updated: AerationConfig = {
         mode: "custom",
-        onMinutes: saveOn,
-        offMinutes: saveOff,
+        onMinutes: saveOnMin,
+        onSeconds: saveOnSec,
+        offMinutes: saveOffMin,
+        offSeconds: saveOffSec,
       };
       setConfig(updated);
       setModalVisible(false);
@@ -314,13 +370,15 @@ export default function AerationSettingsScreen() {
 
       toast({
         title: "Custom Mode Active",
-        message: `${saveOn} min ON / ${saveOff} min OFF configured.`,
+        message: `${formatAerationCycle(updated)} configured.`,
         preset: "done",
       });
       logger.info("Saved custom aeration settings", {
         machineId: id,
-        onMinutes: saveOn,
-        offMinutes: saveOff,
+        onMinutes: saveOnMin,
+        onSeconds: saveOnSec,
+        offMinutes: saveOffMin,
+        offSeconds: saveOffSec,
       });
     } catch (err) {
       logger.warn("Failed to dispatch custom AERATION_CONFIG to device", {
@@ -336,11 +394,15 @@ export default function AerationSettingsScreen() {
     id,
     machine?.macAddress,
     machine?.status,
-    onInputText,
-    offInputText,
+    onMinInputText,
+    onSecInputText,
+    offMinInputText,
+    offSecInputText,
     queryClient,
     tempOnMinutes,
+    tempOnSeconds,
     tempOffMinutes,
+    tempOffSeconds,
   ]);
 
   const handleConfirmManualMode = useCallback(async () => {
@@ -532,7 +594,7 @@ export default function AerationSettingsScreen() {
               </Text>
               {isCustomMode && (
                 <Text className="text-xs font-sans text-muted-foreground mt-0.5">
-                  {config.onMinutes} min ON / {config.offMinutes} min OFF
+                  {formatAerationCycle(config)}
                 </Text>
               )}
             </View>
@@ -646,7 +708,7 @@ export default function AerationSettingsScreen() {
                   Configured Cycle:
                 </Text>
                 <Text className="text-xs font-bold text-brand-700">
-                  {config.onMinutes} min ON / {config.offMinutes} min OFF
+                  {formatAerationCycle(config)}
                 </Text>
               </View>
             )}
@@ -785,24 +847,28 @@ export default function AerationSettingsScreen() {
                 </Text>
 
                 {/* ON Duration Row */}
-                <View className="flex-row items-center justify-between gap-3">
-                  <Text className="text-sm font-sans text-foreground">
-                    ON Duration
-                  </Text>
-                  <View className="flex-row items-center bg-brand-100 rounded-full p-1.5 gap-3">
+                <Text className="text-sm font-bold text-foreground mb-2">
+                  ON Duration
+                </Text>
+                <View className="flex-row items-center justify-between gap-2">
+                  <View className="flex-1 flex-row items-center justify-between bg-brand-100 rounded-full p-1">
                     <Pressable
                       accessibilityRole="button"
-                      accessibilityLabel="Decrease ON duration"
-                      onPress={() => handleStepOn(-1)}
-                      className="w-10 h-10 rounded-full bg-primary items-center justify-center active:opacity-80"
+                      accessibilityLabel="Decrease ON minutes"
+                      onPress={() => handleStepOnMin(-1)}
+                      className="w-9 h-9 rounded-full bg-primary items-center justify-center active:opacity-80"
                     >
-                      <Minus size={16} color={colors.semantic.primaryForeground} />
+                      <Minus size={14} color={colors.semantic.primaryForeground} />
                     </Pressable>
-                    <View className="flex-row items-center justify-center min-w-16 px-1">
+                    <View className="flex-row items-center justify-center px-1">
                       <TextInput
-                        value={onInputText}
-                        onChangeText={handleChangeOnInput}
-                        onBlur={handleBlurOnInput}
+                        value={onMinInputText}
+                        onChangeText={(t) =>
+                          handleChangeNum(t, 180, setOnMinInputText, setTempOnMinutes)
+                        }
+                        onBlur={() =>
+                          handleBlurNum(onMinInputText, 10, 180, setOnMinInputText, setTempOnMinutes)
+                        }
                         keyboardType="number-pad"
                         maxLength={3}
                         returnKeyType="done"
@@ -810,40 +876,83 @@ export default function AerationSettingsScreen() {
                         accessibilityLabel="ON duration in minutes"
                         className="text-sm font-bold text-foreground text-right min-w-6 py-0"
                       />
-                      <Text className="text-sm font-bold text-foreground ml-1">
-                        min
+                      <Text className="text-xs font-bold text-foreground ml-0.5">
+                        m
                       </Text>
                     </View>
                     <Pressable
                       accessibilityRole="button"
-                      accessibilityLabel="Increase ON duration"
-                      onPress={() => handleStepOn(1)}
-                      className="w-10 h-10 rounded-full bg-primary items-center justify-center active:opacity-80"
+                      accessibilityLabel="Increase ON minutes"
+                      onPress={() => handleStepOnMin(1)}
+                      className="w-9 h-9 rounded-full bg-primary items-center justify-center active:opacity-80"
                     >
-                      <Plus size={16} color={colors.semantic.primaryForeground} />
+                      <Plus size={14} color={colors.semantic.primaryForeground} />
+                    </Pressable>
+                  </View>
+
+                  <View className="flex-1 flex-row items-center justify-between bg-brand-100 rounded-full p-1">
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel="Decrease ON seconds"
+                      onPress={() => handleStepOnSec(-5)}
+                      className="w-9 h-9 rounded-full bg-primary items-center justify-center active:opacity-80"
+                    >
+                      <Minus size={14} color={colors.semantic.primaryForeground} />
+                    </Pressable>
+                    <View className="flex-row items-center justify-center px-1">
+                      <TextInput
+                        value={onSecInputText}
+                        onChangeText={(t) =>
+                          handleChangeNum(t, 59, setOnSecInputText, setTempOnSeconds)
+                        }
+                        onBlur={() =>
+                          handleBlurNum(onSecInputText, 0, 59, setOnSecInputText, setTempOnSeconds)
+                        }
+                        keyboardType="number-pad"
+                        maxLength={2}
+                        returnKeyType="done"
+                        selectTextOnFocus
+                        accessibilityLabel="ON duration in seconds"
+                        className="text-sm font-bold text-foreground text-right min-w-5 py-0"
+                      />
+                      <Text className="text-xs font-bold text-foreground ml-0.5">
+                        s
+                      </Text>
+                    </View>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel="Increase ON seconds"
+                      onPress={() => handleStepOnSec(5)}
+                      className="w-9 h-9 rounded-full bg-primary items-center justify-center active:opacity-80"
+                    >
+                      <Plus size={14} color={colors.semantic.primaryForeground} />
                     </Pressable>
                   </View>
                 </View>
 
                 {/* OFF Duration Row */}
-                <View className="flex-row items-center justify-between gap-3 mt-4">
-                  <Text className="text-sm font-sans text-foreground">
-                    OFF Duration
-                  </Text>
-                  <View className="flex-row items-center bg-brand-100 rounded-full p-1.5 gap-3">
+                <Text className="text-sm font-bold text-foreground mt-4 mb-2">
+                  OFF Duration
+                </Text>
+                <View className="flex-row items-center justify-between gap-2">
+                  <View className="flex-1 flex-row items-center justify-between bg-brand-100 rounded-full p-1">
                     <Pressable
                       accessibilityRole="button"
-                      accessibilityLabel="Decrease OFF interval"
-                      onPress={() => handleStepOff(-1)}
-                      className="w-10 h-10 rounded-full bg-primary items-center justify-center active:opacity-80"
+                      accessibilityLabel="Decrease OFF minutes"
+                      onPress={() => handleStepOffMin(-1)}
+                      className="w-9 h-9 rounded-full bg-primary items-center justify-center active:opacity-80"
                     >
-                      <Minus size={16} color={colors.semantic.primaryForeground} />
+                      <Minus size={14} color={colors.semantic.primaryForeground} />
                     </Pressable>
-                    <View className="flex-row items-center justify-center min-w-16 px-1">
+                    <View className="flex-row items-center justify-center px-1">
                       <TextInput
-                        value={offInputText}
-                        onChangeText={handleChangeOffInput}
-                        onBlur={handleBlurOffInput}
+                        value={offMinInputText}
+                        onChangeText={(t) =>
+                          handleChangeNum(t, 720, setOffMinInputText, setTempOffMinutes)
+                        }
+                        onBlur={() =>
+                          handleBlurNum(offMinInputText, 5, 720, setOffMinInputText, setTempOffMinutes)
+                        }
                         keyboardType="number-pad"
                         maxLength={3}
                         returnKeyType="done"
@@ -851,24 +960,71 @@ export default function AerationSettingsScreen() {
                         accessibilityLabel="OFF duration in minutes"
                         className="text-sm font-bold text-foreground text-right min-w-6 py-0"
                       />
-                      <Text className="text-sm font-bold text-foreground ml-1">
-                        min
+                      <Text className="text-xs font-bold text-foreground ml-0.5">
+                        m
                       </Text>
                     </View>
                     <Pressable
                       accessibilityRole="button"
-                      accessibilityLabel="Increase OFF interval"
-                      onPress={() => handleStepOff(1)}
-                      className="w-10 h-10 rounded-full bg-primary items-center justify-center active:opacity-80"
+                      accessibilityLabel="Increase OFF minutes"
+                      onPress={() => handleStepOffMin(1)}
+                      className="w-9 h-9 rounded-full bg-primary items-center justify-center active:opacity-80"
                     >
-                      <Plus size={16} color={colors.semantic.primaryForeground} />
+                      <Plus size={14} color={colors.semantic.primaryForeground} />
+                    </Pressable>
+                  </View>
+
+                  <View className="flex-1 flex-row items-center justify-between bg-brand-100 rounded-full p-1">
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel="Decrease OFF seconds"
+                      onPress={() => handleStepOffSec(-5)}
+                      className="w-9 h-9 rounded-full bg-primary items-center justify-center active:opacity-80"
+                    >
+                      <Minus size={14} color={colors.semantic.primaryForeground} />
+                    </Pressable>
+                    <View className="flex-row items-center justify-center px-1">
+                      <TextInput
+                        value={offSecInputText}
+                        onChangeText={(t) =>
+                          handleChangeNum(t, 59, setOffSecInputText, setTempOffSeconds)
+                        }
+                        onBlur={() =>
+                          handleBlurNum(offSecInputText, 0, 59, setOffSecInputText, setTempOffSeconds)
+                        }
+                        keyboardType="number-pad"
+                        maxLength={2}
+                        returnKeyType="done"
+                        selectTextOnFocus
+                        accessibilityLabel="OFF duration in seconds"
+                        className="text-sm font-bold text-foreground text-right min-w-5 py-0"
+                      />
+                      <Text className="text-xs font-bold text-foreground ml-0.5">
+                        s
+                      </Text>
+                    </View>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel="Increase OFF seconds"
+                      onPress={() => handleStepOffSec(5)}
+                      className="w-9 h-9 rounded-full bg-primary items-center justify-center active:opacity-80"
+                    >
+                      <Plus size={14} color={colors.semantic.primaryForeground} />
                     </Pressable>
                   </View>
                 </View>
 
                 {/* Cycle Summary */}
                 <Text className="text-sm font-bold text-primary text-center mt-6">
-                  {tempOnMinutes} min ON - {tempOffMinutes} min OFF
+                  {formatAerationCycle(
+                    {
+                      onMinutes: tempOnMinutes,
+                      onSeconds: tempOnSeconds,
+                      offMinutes: tempOffMinutes,
+                      offSeconds: tempOffSeconds,
+                    },
+                    " - ",
+                  )}
                 </Text>
 
                 {/* Modal Action */}

@@ -4,6 +4,8 @@ export interface AerationConfig {
   mode: 'default' | 'custom' | 'manual';
   onMinutes: number;
   offMinutes: number;
+  onSeconds?: number;
+  offSeconds?: number;
   manualOn?: boolean;
 }
 
@@ -16,8 +18,27 @@ const DEFAULT_CONFIG: AerationConfig = {
   mode: 'default',
   onMinutes: 10,
   offMinutes: 5,
+  onSeconds: 0,
+  offSeconds: 0,
   manualOn: false,
 };
+
+export function formatAerationDuration(minutes: number, seconds = 0): string {
+  const m = Math.max(0, Math.floor(minutes));
+  const s = Math.max(0, Math.floor(seconds));
+  if (m === 0) return `${s} sec`;
+  if (s === 0) return `${m} min`;
+  return `${m}m ${s}s`;
+}
+
+export function formatAerationCycle(
+  config: Pick<AerationConfig, 'onMinutes' | 'offMinutes' | 'onSeconds' | 'offSeconds'>,
+  separator = ' / ',
+): string {
+  const onText = formatAerationDuration(config.onMinutes, config.onSeconds ?? 0);
+  const offText = formatAerationDuration(config.offMinutes, config.offSeconds ?? 0);
+  return `${onText} ON${separator}${offText} OFF`;
+}
 
 const DEFAULT_MOISTURE_CONFIG: MoistureConfig = {
   mode: 'default',
@@ -49,10 +70,28 @@ export async function getAerationConfig(machineId: string): Promise<AerationConf
     }
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<AerationConfig>;
+      const onSeconds =
+        typeof parsed.onSeconds === 'number' && parsed.onSeconds >= 0 && parsed.onSeconds < 60
+          ? parsed.onSeconds
+          : 0;
+      const offSeconds =
+        typeof parsed.offSeconds === 'number' && parsed.offSeconds >= 0 && parsed.offSeconds < 60
+          ? parsed.offSeconds
+          : 0;
+      const rawOnMin =
+        typeof parsed.onMinutes === 'number' && parsed.onMinutes >= 0
+          ? parsed.onMinutes
+          : 10;
+      const rawOffMin =
+        typeof parsed.offMinutes === 'number' && parsed.offMinutes >= 0
+          ? parsed.offMinutes
+          : 5;
       const config: AerationConfig = {
         mode: parseAerationMode(parsed.mode),
-        onMinutes: typeof parsed.onMinutes === 'number' && parsed.onMinutes > 0 ? parsed.onMinutes : 10,
-        offMinutes: typeof parsed.offMinutes === 'number' && parsed.offMinutes > 0 ? parsed.offMinutes : 5,
+        onMinutes: rawOnMin === 0 && onSeconds === 0 ? 10 : rawOnMin,
+        offMinutes: rawOffMin === 0 && offSeconds === 0 ? 5 : rawOffMin,
+        onSeconds,
+        offSeconds,
         manualOn: parsed.manualOn === true,
       };
       aerationMemory.set(machineId, config);
