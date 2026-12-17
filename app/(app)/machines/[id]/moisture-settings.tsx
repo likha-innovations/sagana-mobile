@@ -299,7 +299,7 @@ export default function MoistureSettingsScreen() {
               isManualMode
                 ? "border-brand-500 bg-brand-50/50"
                 : "border-border bg-card active:opacity-75"
-            }`}
+            } ${isOffline ? "opacity-50" : ""}`}
           >
             <View className="flex-row items-center gap-3.5 flex-1 pr-3">
               <View
@@ -361,7 +361,7 @@ export default function MoistureSettingsScreen() {
               })}
               className={`min-h-10 px-4 rounded-full items-center justify-center ${
                 isOffline
-                  ? "bg-neutral-200 opacity-60"
+                  ? "bg-neutral-200"
                   : !isManualMode
                     ? "bg-neutral-200 active:opacity-80"
                     : isManualOn
