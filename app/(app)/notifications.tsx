@@ -105,6 +105,15 @@ export default function NotificationsScreen() {
         return;
       }
 
+      if (machine?.status === "offline") {
+        toast({
+          title: "Machine Offline",
+          message: "Connect the machine before toggling manual controls.",
+          preset: "error",
+        });
+        return;
+      }
+
       const machineSection = machine?.configuration?.[kind] as
         | { manualOn?: unknown }
         | undefined;

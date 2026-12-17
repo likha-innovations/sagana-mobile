@@ -107,7 +107,7 @@ export function ManualOverrideFloatingPanels() {
 
   const handleToggleSingle = useCallback(
     async (machine: Machine, kind: OverrideKind, nextOn: boolean) => {
-      if (turningOffKind) return;
+      if (turningOffKind || machine.status === "offline") return;
       if (Platform.OS !== "web") {
         void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       }
@@ -246,20 +246,34 @@ export function ManualOverrideFloatingPanels() {
             {isSingle ? (
               (() => {
                 const singleOn = isManualOn(singleMachine, kind);
+                const isOffline = singleMachine.status === "offline";
                 return (
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel={`${singleOn ? "Turn off" : "Turn on"} ${kind} for ${singleMachine.name}`}
-                    disabled={turningOffKind !== null}
+                    accessibilityState={{ disabled: isOffline || turningOffKind !== null }}
+                    accessibilityLabel={
+                      isOffline
+                        ? `${singleMachine.name} is offline`
+                        : `${singleOn ? "Turn off" : "Turn on"} ${kind} for ${singleMachine.name}`
+                    }
+                    disabled={turningOffKind !== null || isOffline}
                     onPress={guardPress(() =>
                       handleToggleSingle(singleMachine, kind, !singleOn),
                     )}
-                    className={`min-h-9 px-4 rounded-full items-center justify-center active:opacity-80 ${
-                      singleOn ? "bg-destructive" : "bg-primary"
+                    className={`min-h-9 px-4 rounded-full items-center justify-center ${
+                      isOffline
+                        ? "bg-neutral-200 opacity-60"
+                        : singleOn
+                          ? "bg-destructive active:opacity-80"
+                          : "bg-primary active:opacity-80"
                     } ${isBusy ? "opacity-60" : ""}`}
                   >
-                    <Text className="text-xs font-bold text-white">
-                      {singleOn ? "Turn off" : "Turn on"}
+                    <Text
+                      className={`text-xs font-bold ${
+                        isOffline ? "text-muted-foreground" : "text-white"
+                      }`}
+                    >
+                      {isOffline ? "Offline" : singleOn ? "Turn off" : "Turn on"}
                     </Text>
                   </Pressable>
                 );

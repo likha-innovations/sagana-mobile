@@ -58,7 +58,7 @@ export default function ManualOverridesScreen() {
 
   const handleToggle = useCallback(
     async (machine: Machine, nextOn: boolean) => {
-      if (submittingId) return;
+      if (submittingId || machine.status === "offline") return;
       if (Platform.OS !== "web") {
         void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       }
@@ -169,6 +169,7 @@ export default function ManualOverridesScreen() {
             {manualMachines.map((machine) => {
               const isBusy = submittingId === machine.id;
               const isOn = isMachineManualOn(machine, kind);
+              const isOffline = machine.status === "offline";
               return (
                 <View
                   key={machine.id}
@@ -185,15 +186,28 @@ export default function ManualOverridesScreen() {
                   </View>
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel={`${isOn ? "Turn off" : "Turn on"} ${kind} for ${machine.name}`}
-                    disabled={submittingId !== null}
+                    accessibilityState={{ disabled: isOffline || submittingId !== null }}
+                    accessibilityLabel={
+                      isOffline
+                        ? `${machine.name} is offline`
+                        : `${isOn ? "Turn off" : "Turn on"} ${kind} for ${machine.name}`
+                    }
+                    disabled={submittingId !== null || isOffline}
                     onPress={guardPress(() => handleToggle(machine, !isOn))}
-                    className={`min-h-10 px-5 rounded-full items-center justify-center active:opacity-80 ${
-                      isOn ? "bg-destructive" : "bg-primary"
+                    className={`min-h-10 px-5 rounded-full items-center justify-center ${
+                      isOffline
+                        ? "bg-neutral-200 opacity-60"
+                        : isOn
+                          ? "bg-destructive active:opacity-80"
+                          : "bg-primary active:opacity-80"
                     } ${isBusy ? "opacity-60" : ""}`}
                   >
-                    <Text className="text-xs font-bold text-white">
-                      {isOn ? "Turn OFF" : "Turn ON"}
+                    <Text
+                      className={`text-xs font-bold ${
+                        isOffline ? "text-muted-foreground" : "text-white"
+                      }`}
+                    >
+                      {isOffline ? "Offline" : isOn ? "Turn OFF" : "Turn ON"}
                     </Text>
                   </Pressable>
                 </View>

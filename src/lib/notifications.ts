@@ -242,6 +242,13 @@ export function handleNotificationResponse(
             return;
           }
 
+          if (liveMachine.status === 'offline') {
+            logger.warn('Skipped manual toggle from OS notification: machine is offline', {
+              machineId: data.machineId,
+            });
+            return;
+          }
+
           currentManualOn = section.manualOn === true;
         }
 

@@ -427,6 +427,7 @@ export default function AerationSettingsScreen() {
   const isCustomMode = config.mode === "custom";
   const isManualMode = config.mode === "manual";
   const isManualOn = config.manualOn === true;
+  const isOffline = machine?.status === "offline";
 
   return (
     <View className="flex-1 bg-background">
@@ -657,14 +658,17 @@ export default function AerationSettingsScreen() {
 
             <Pressable
               accessibilityRole="button"
+              accessibilityState={{ disabled: manualSubmitting || isOffline }}
               accessibilityLabel={
-                !isManualMode
-                  ? "Switch to manual aeration mode"
-                  : isManualOn
-                    ? "Turn off manual aeration"
-                    : "Turn on manual aeration"
+                isOffline
+                  ? "Machine is offline"
+                  : !isManualMode
+                    ? "Switch to manual aeration mode"
+                    : isManualOn
+                      ? "Turn off manual aeration"
+                      : "Turn on manual aeration"
               }
-              disabled={manualSubmitting}
+              disabled={manualSubmitting || isOffline}
               onPress={guardPress(() => {
                 if (isManualMode) {
                   return handleToggleManualState();
@@ -674,24 +678,32 @@ export default function AerationSettingsScreen() {
                 }
                 setManualConfirmVisible(true);
               })}
-              className={`min-h-10 px-4 rounded-full items-center justify-center active:opacity-80 ${
-                !isManualMode
-                  ? "bg-neutral-200"
-                  : isManualOn
-                    ? "bg-destructive"
-                    : "bg-primary"
+              className={`min-h-10 px-4 rounded-full items-center justify-center ${
+                isOffline
+                  ? "bg-neutral-200 opacity-60"
+                  : !isManualMode
+                    ? "bg-neutral-200 active:opacity-80"
+                    : isManualOn
+                      ? "bg-destructive active:opacity-80"
+                      : "bg-primary active:opacity-80"
               } ${manualSubmitting ? "opacity-60" : ""}`}
             >
               <Text
                 className={`text-xs font-bold ${
-                  isManualMode ? "text-white" : "text-foreground"
+                  isOffline
+                    ? "text-muted-foreground"
+                    : isManualMode
+                      ? "text-white"
+                      : "text-foreground"
                 }`}
               >
-                {!isManualMode
-                  ? "Use Manual"
-                  : isManualOn
-                    ? "Turn OFF"
-                    : "Turn ON"}
+                {isOffline
+                  ? "Offline"
+                  : !isManualMode
+                    ? "Use Manual"
+                    : isManualOn
+                      ? "Turn OFF"
+                      : "Turn ON"}
               </Text>
             </Pressable>
           </View>
