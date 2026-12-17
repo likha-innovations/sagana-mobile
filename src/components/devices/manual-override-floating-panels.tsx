@@ -220,10 +220,34 @@ export function ManualOverrideFloatingPanels() {
           : `${list.length} machines`;
         const isBusy = turningOffKind === kind;
 
+        const settingsPathname =
+          kind === "moisture"
+            ? "/(app)/machines/[id]/moisture-settings"
+            : "/(app)/machines/[id]/aeration-settings";
+
         return (
-          <View
+          <Pressable
             key={kind}
-            className="rounded-2xl bg-card border border-border px-4 py-3 flex-row items-center justify-between shadow-sm"
+            accessibilityRole="button"
+            accessibilityLabel={
+              isSingle
+                ? `Open ${kind} settings for ${singleMachine.name}`
+                : `View all ${kind} manual machines`
+            }
+            onPress={guardPress(() => {
+              if (isSingle) {
+                router.push({
+                  pathname: settingsPathname,
+                  params: { id: singleMachine.id },
+                } as unknown as Href);
+              } else {
+                router.push({
+                  pathname: "/(app)/machines/manual-overrides",
+                  params: { kind },
+                } as unknown as Href);
+              }
+            })}
+            className="rounded-2xl bg-card border border-border px-4 py-3 flex-row items-center justify-between shadow-sm active:opacity-90"
           >
             <View className="flex-row items-center gap-3 flex-1 pr-3">
               <IconComponent size={20} color={colors.semantic.foreground} />
@@ -295,7 +319,7 @@ export function ManualOverrideFloatingPanels() {
                 </Text>
               </Pressable>
             )}
-          </View>
+          </Pressable>
         );
       })}
     </View>

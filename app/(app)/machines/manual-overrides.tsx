@@ -1,6 +1,6 @@
 import { useState, useCallback, useMemo } from "react";
 import { View, ScrollView, Pressable, Platform } from "react-native";
-import { useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams, type Href } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { ChevronLeft, Fan, ShowerHead } from "lucide-react-native";
 import * as Haptics from "expo-haptics";
@@ -170,10 +170,22 @@ export default function ManualOverridesScreen() {
               const isBusy = submittingId === machine.id;
               const isOn = isMachineManualOn(machine, kind);
               const isOffline = machine.status === "offline";
+              const settingsPathname =
+                kind === "moisture"
+                  ? "/(app)/machines/[id]/moisture-settings"
+                  : "/(app)/machines/[id]/aeration-settings";
               return (
-                <View
+                <Pressable
                   key={machine.id}
-                  className="rounded-2xl border border-border bg-card px-4 py-3.5 flex-row items-center justify-between"
+                  accessibilityRole="button"
+                  accessibilityLabel={`Open ${kind} settings for ${machine.name}`}
+                  onPress={guardPress(() =>
+                    router.push({
+                      pathname: settingsPathname,
+                      params: { id: machine.id },
+                    } as unknown as Href),
+                  )}
+                  className="rounded-2xl border border-border bg-card px-4 py-3.5 flex-row items-center justify-between active:opacity-85"
                 >
                   <View className="flex-row items-center gap-3 flex-1 pr-3">
                     <IconComponent size={20} color={colors.semantic.foreground} />
@@ -210,7 +222,7 @@ export default function ManualOverridesScreen() {
                       {isOffline ? "Offline" : isOn ? "Turn OFF" : "Turn ON"}
                     </Text>
                   </Pressable>
-                </View>
+                </Pressable>
               );
             })}
           </View>

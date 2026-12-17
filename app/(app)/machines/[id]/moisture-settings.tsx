@@ -267,11 +267,30 @@ export default function MoistureSettingsScreen() {
           </Pressable>
 
           {/* Manual Mode Card */}
-          <View
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={
+              isOffline
+                ? "Manual Mode (Machine offline)"
+                : isManualMode
+                  ? "Manual Mode selected"
+                  : "Select Manual Mode"
+            }
+            accessibilityState={{
+              selected: isManualMode,
+              disabled: manualSubmitting || isOffline,
+            }}
+            disabled={manualSubmitting || isOffline || isManualMode}
+            onPress={guardPress(() => {
+              if (Platform.OS !== "web") {
+                void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              }
+              setManualConfirmVisible(true);
+            })}
             className={`rounded-2xl p-4 border flex-row items-center justify-between ${
               isManualMode
                 ? "border-brand-500 bg-brand-50/50"
-                : "border-border bg-card"
+                : "border-border bg-card active:opacity-75"
             }`}
           >
             <View className="flex-row items-center gap-3.5 flex-1 pr-3">
@@ -360,7 +379,7 @@ export default function MoistureSettingsScreen() {
                       : "Turn ON"}
               </Text>
             </Pressable>
-          </View>
+          </Pressable>
         </View>
       </ScrollView>
 
