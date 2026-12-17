@@ -179,6 +179,15 @@ export default function MachineDetailsDashboard() {
   const phaseName = batch?.compostingPhases?.findLast((item) => item.status === "active")?.phaseName;
   const phaseIndex = ["mesophilic", "thermophilic", "cooling"].findIndex((name) => phaseName?.toLowerCase().includes(name));
   const phase = phaseIndex < 0 ? null : phaseIndex;
+  const latestPrediction = batch?.latestPrediction ?? null;
+  const remainingDaysText =
+    phase === 2 &&
+    !latestPrediction?.isStabilized &&
+    latestPrediction?.estimatedCoolingDaysRemaining != null
+      ? latestPrediction.estimatedCoolingDaysRemaining < 1
+        ? `~${latestPrediction.estimatedCoolingDaysRemaining.toFixed(1)} days remaining`
+        : `~${Math.ceil(latestPrediction.estimatedCoolingDaysRemaining)} days remaining`
+      : null;
   return (
     <View className="flex-1 bg-background">
       <View
@@ -324,7 +333,9 @@ export default function MachineDetailsDashboard() {
                       />
                       <View className="flex-1 gap-1">
                         <Text className="font-bold text-sm text-primary-foreground">
-                          Batch is composting..
+                          {latestPrediction?.isStabilized
+                            ? "Ready to harvest"
+                            : "Batch is composting.."}
                         </Text>
                         <Text className="font-sans text-xs text-primary-foreground">
                           {phase === null
@@ -334,6 +345,7 @@ export default function MachineDetailsDashboard() {
                                 "Thermophilic Phase",
                                 "Cooling Phase",
                               ][phase]}
+                          {remainingDaysText ? ` (${remainingDaysText})` : ""}
                         </Text>
                       </View>
                       <Text className="font-sans text-xs text-primary-foreground">
