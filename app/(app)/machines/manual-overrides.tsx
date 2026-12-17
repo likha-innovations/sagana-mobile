@@ -219,7 +219,7 @@ export default function ManualOverridesScreen() {
                         isOffline ? "text-muted-foreground" : "text-white"
                       }`}
                     >
-                      {isOffline ? "Offline" : isOn ? "Turn OFF" : "Turn ON"}
+                      {isOffline ? "Offline" : isOn ? "Turn off" : "Turn on"}
                     </Text>
                   </Pressable>
                 </Pressable>

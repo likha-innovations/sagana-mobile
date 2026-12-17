@@ -375,8 +375,8 @@ export default function MoistureSettingsScreen() {
                   : !isManualMode
                     ? "Use Manual"
                     : isManualOn
-                      ? "Turn OFF"
-                      : "Turn ON"}
+                      ? "Turn off"
+                      : "Turn on"}
               </Text>
             </Pressable>
           </Pressable>

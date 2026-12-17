@@ -721,8 +721,8 @@ export default function AerationSettingsScreen() {
                   : !isManualMode
                     ? "Use Manual"
                     : isManualOn
-                      ? "Turn OFF"
-                      : "Turn ON"}
+                      ? "Turn off"
+                      : "Turn on"}
               </Text>
             </Pressable>
           </Pressable>
