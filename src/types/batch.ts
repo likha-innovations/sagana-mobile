@@ -31,6 +31,17 @@ export const batchFeedstockSchema = z.object({
 export type BatchFeedstock = z.infer<typeof batchFeedstockSchema>;
 
 // Backend-aligned domain model: CompostBatch with embedded feedstocks
+export const batchPredictionSchema = z.object({
+  predictedPhase: z.enum(["mesophilic", "thermophilic", "cooling"]).nullable(),
+  confidenceScore: z.number().nullable(),
+  status: z.string(),
+  reason: z.string(),
+  estimatedCoolingDaysRemaining: z.number().nullable(),
+  isStabilized: z.boolean(),
+  createdAt: z.string(),
+});
+export type BatchPrediction = z.infer<typeof batchPredictionSchema>;
+
 export const compostBatchSchema = z.object({
   id: z.string(),
   machineId: z.string(),
@@ -53,6 +64,7 @@ export const compostBatchSchema = z.object({
       }),
     )
     .optional(),
+  latestPrediction: batchPredictionSchema.nullable().optional(),
 });
 export type CompostBatch = z.infer<typeof compostBatchSchema>;
 
