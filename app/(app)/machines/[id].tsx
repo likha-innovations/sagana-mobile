@@ -691,7 +691,7 @@ function UpdatedAt({
     <View className="flex-row items-center justify-center gap-2 py-1">
       <Clock size={18} color={color} />
       <Text className="text-sm font-sans" style={{ color }}>
-        {disconnected ? "Disconnected · " : ""}
+        {disconnected ? "Last updated · " : ""}
         {timestamp ? formatTimeAgo(timestamp) : "No recorded update"}
       </Text>
     </View>
