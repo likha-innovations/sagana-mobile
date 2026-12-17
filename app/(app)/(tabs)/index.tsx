@@ -261,6 +261,8 @@ export default function DashboardScreen() {
               <OfflineMachineCard stacked={stackMetrics} />
             ) : machines.isPending || activeBatches.isPending ? (
               <MachineSkeletons stacked={stackMetrics} />
+            ) : (machines.data ?? []).some((m) => !m.removedAt) ? (
+              <EmptyState message="All your machines are currently offline." />
             ) : (
               <EmptyState message="You have no machines yet." />
             )}
