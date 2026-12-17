@@ -335,6 +335,7 @@ export default function AerationSettingsScreen() {
   }, [
     id,
     machine?.macAddress,
+    machine?.status,
     onInputText,
     offInputText,
     queryClient,
