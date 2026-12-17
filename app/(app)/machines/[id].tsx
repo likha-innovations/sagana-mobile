@@ -571,9 +571,10 @@ export default function MachineDetailsDashboard() {
                         : (automation?.enabled ?? false);
                       const Icon =
                         kind === "aeration" ? Fan : ShowerHead;
-                      const color = isEnabled
-                        ? colors.brand[500]
-                        : colors.gray.textIcon;
+                      const color =
+                        !state.disconnected && isEnabled
+                          ? colors.brand[500]
+                          : colors.gray.textIcon;
                       const isAeration = kind === "aeration";
                       const targetPathname = isAeration
                         ? "/(app)/machines/[id]/aeration-settings"
