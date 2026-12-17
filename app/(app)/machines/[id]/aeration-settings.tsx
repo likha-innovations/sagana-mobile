@@ -131,6 +131,15 @@ export default function AerationSettingsScreen() {
   }, [id, modalVisible, overview?.configuration]);
 
   const handleSelectDefaultMode = useCallback(async () => {
+    if (machine?.status === "offline") {
+      toast({
+        title: "Machine Offline",
+        message: "Connect the machine before changing aeration mode.",
+        preset: "error",
+      });
+      return;
+    }
+
     if (Platform.OS !== "web") {
       void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     }
@@ -177,9 +186,17 @@ export default function AerationSettingsScreen() {
         preset: "error",
       });
     }
-  }, [config, id, machine?.macAddress, queryClient]);
+  }, [config, id, machine?.macAddress, machine?.status, queryClient]);
 
   const handleOpenCustomModal = useCallback(() => {
+    if (machine?.status === "offline") {
+      toast({
+        title: "Machine Offline",
+        message: "Connect the machine before changing aeration mode.",
+        preset: "error",
+      });
+      return;
+    }
     if (Platform.OS !== "web") {
       void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     }
@@ -188,7 +205,7 @@ export default function AerationSettingsScreen() {
     setOnInputText(String(config.onMinutes));
     setOffInputText(String(config.offMinutes));
     setModalVisible(true);
-  }, [config.onMinutes, config.offMinutes]);
+  }, [config.onMinutes, config.offMinutes, machine?.status]);
 
   const handleStepOn = useCallback((delta: number) => {
     setTempOnMinutes((prev) => {
@@ -245,6 +262,15 @@ export default function AerationSettingsScreen() {
   }, [offInputText]);
 
   const handleSaveCustomSettings = useCallback(async () => {
+    if (machine?.status === "offline") {
+      toast({
+        title: "Machine Offline",
+        message: "Connect the machine before changing aeration mode.",
+        preset: "error",
+      });
+      return;
+    }
+
     if (Platform.OS !== "web") {
       void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     }
@@ -522,13 +548,14 @@ export default function AerationSettingsScreen() {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Default Mode"
-            accessibilityState={{ selected: isDefaultMode }}
+            accessibilityState={{ selected: isDefaultMode, disabled: isOffline }}
+            disabled={isOffline}
             onPress={handleSelectDefaultMode}
             className={`rounded-2xl p-4 flex-row items-center justify-between mb-3 border ${
               isDefaultMode
                 ? "border-brand-500 bg-brand-50/50"
                 : "border-border bg-card active:opacity-75"
-            }`}
+            } ${isOffline ? "opacity-50" : ""}`}
           >
             <View className="flex-row items-center gap-3.5 flex-1 pr-2">
               <View
@@ -567,13 +594,14 @@ export default function AerationSettingsScreen() {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Custom Mode"
-            accessibilityState={{ selected: isCustomMode }}
+            accessibilityState={{ selected: isCustomMode, disabled: isOffline }}
+            disabled={isOffline}
             onPress={handleOpenCustomModal}
             className={`rounded-2xl p-4 border ${
               isCustomMode
                 ? "border-brand-500 bg-brand-50/50"
                 : "border-border bg-card active:opacity-75"
-            }`}
+            } ${isOffline ? "opacity-50" : ""}`}
           >
             <View className="flex-row items-center justify-between">
               <View className="flex-row items-center gap-3.5 flex-1 pr-2">
