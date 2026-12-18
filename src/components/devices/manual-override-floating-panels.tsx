@@ -32,6 +32,8 @@ const HIDDEN_ROUTE_SEGMENTS = [
   "change-password",
   "collect",
   "manual-overrides",
+  "aeration-settings",
+  "moisture-settings",
   "(auth)",
 ];
 
@@ -68,7 +70,9 @@ export function ManualOverrideFloatingPanels() {
       pathname.includes("/machine-registration") ||
       pathname.includes("/profile") ||
       pathname.includes("/collect") ||
-      pathname.includes("/manual-overrides")
+      pathname.includes("/manual-overrides") ||
+      pathname.includes("/aeration-settings") ||
+      pathname.includes("/moisture-settings")
     ) {
       return true;
     }
