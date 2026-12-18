@@ -5,6 +5,14 @@ All notable changes to the SAGANA Mobile application will be documented in this 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.7.0](https://github.com/likha-innovations/sagana-mobile/compare/v1.6.3...v1.7.0) (2026-12-18)
+
+
+### Added
+
+* **profile:** display live app version in account screen ([7b1875a](https://github.com/likha-innovations/sagana-mobile/commit/7b1875a9c757ed4f2906986b638a0eeb686219af))
+* **profile:** display live app version in account screen ([c8f9aa7](https://github.com/likha-innovations/sagana-mobile/commit/c8f9aa786f492267a9780a5c45f3a1b935b70de7))
+
 ## [1.6.3](https://github.com/likha-innovations/sagana-mobile/compare/v1.6.2...v1.6.3) (2026-12-18)
 
 
