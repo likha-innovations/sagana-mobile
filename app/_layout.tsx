@@ -14,6 +14,7 @@ import { OfflineBanner } from '@/components/ui/offline-banner';
 import { useNetwork } from '@/hooks/use-network';
 import { userApi } from '@/api/user.api';
 import { setForbiddenHandler } from '@/api/client';
+import { ApiError } from '@/types';
 import { signupDestination } from '@/lib/barangay-code';
 import { useFonts } from 'expo-font';
 import { tokenCache } from '@/lib/token-cache';
@@ -55,7 +56,7 @@ if (!publishableKey) {
 }
 
 function AuthProtectedNavigation() {
-  const { isSignedIn, isLoaded, user, signupBarangay } = useAuthContext();
+  const { isSignedIn, isLoaded, user, signupBarangay, signOut } = useAuthContext();
   const segments = useSegments();
   const router = useRouter();
   useDevShortcuts();
@@ -93,9 +94,30 @@ function AuthProtectedNavigation() {
     queryKey: ['signup-profile', user?.id],
     queryFn: userApi.getProfile,
     enabled: !!isSignedIn && !!user?.id,
-    retry: 1,
+    retry: (failureCount, error) => {
+      if (
+        error instanceof ApiError &&
+        (error.statusCode === 401 || error.statusCode === 404)
+      ) {
+        return false;
+      }
+      return failureCount < 1;
+    },
     refetchInterval: 60000,
   });
+
+  const isAuthOrDeletedError =
+    profile.error instanceof ApiError &&
+    (profile.error.statusCode === 401 || profile.error.statusCode === 404);
+
+  useEffect(() => {
+    if (isSignedIn && isAuthOrDeletedError) {
+      authGateLogger.warn(
+        `Profile lookup returned ${profile.error instanceof ApiError ? profile.error.statusCode : 'auth error'}; signing out deleted/revoked session.`,
+      );
+      void signOut();
+    }
+  }, [isSignedIn, isAuthOrDeletedError, profile.error, signOut]);
 
   useEffect(() => {
     setForbiddenHandler(() => {
@@ -183,7 +205,11 @@ function AuthProtectedNavigation() {
   }, [isSignedIn, isLoaded, user, segments, router, queryClient, profile.data, profile.isPending, profile.isError, signupBarangay, onboardingStatus]);
 
   const isSuspended = profile.data?.status === 'suspended';
-  const isDisconnected = isOffline || (isSignedIn && (profile.isPaused || profile.isError));
+  const isDisconnected =
+    isOffline ||
+    (isSignedIn &&
+      !isAuthOrDeletedError &&
+      (profile.isPaused || profile.isError));
   const handleRetry = async () => {
     if (retrying) return;
     setRetrying(true);

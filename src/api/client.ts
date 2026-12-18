@@ -76,6 +76,7 @@ export async function apiFetch<T>(
 
     if (!token) {
       logger.warn(`Missing token for protected endpoint: ${normalizedEndpoint}`);
+      void onUnauthorizedCallback?.();
       throw new ApiError(401, 'Authentication required. Please sign in.');
     }
 
