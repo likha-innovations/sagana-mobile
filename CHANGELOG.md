@@ -5,6 +5,15 @@ All notable changes to the SAGANA Mobile application will be documented in this 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.3](https://github.com/likha-innovations/sagana-mobile/compare/v1.6.2...v1.6.3) (2026-12-18)
+
+
+### Fixed
+
+* **auth:** sign out deleted accounts instead of showing offline banner ([887508d](https://github.com/likha-innovations/sagana-mobile/commit/887508d67e269af837bc921dc706b20d62b9a8fe))
+* **auth:** sign out deleted accounts instead of showing offline banner ([0f5faf6](https://github.com/likha-innovations/sagana-mobile/commit/0f5faf61adf3222d2155fcf6853e1621bff77e66))
+* **auth:** sign out deleted accounts instead of showing offline banner ([32b8272](https://github.com/likha-innovations/sagana-mobile/commit/32b8272e8c5c92140797adc9bae98fe8b60e5aaf))
+
 ## [1.6.2](https://github.com/likha-innovations/sagana-mobile/compare/v1.6.1...v1.6.2) (2026-12-15)
 
 
