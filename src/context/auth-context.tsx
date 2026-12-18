@@ -449,7 +449,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       logger.info('Signing out user');
       disconnectSocket();
-      await clerkSignOut();
+      try {
+        await clerkSignOut();
+      } catch (err: unknown) {
+        logger.warn('Clerk signOut failed; clearing local session anyway', err);
+      }
       setSignupBarangay(null);
       router.replace('/(auth)/sign-in');
     } catch (err: unknown) {
@@ -463,13 +467,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Handle genuine 401 Unauthorized responses across all background/foreground queries
   useEffect(() => {
     setUnauthorizedHandler(async () => {
+      if (!isSignedIn) return;
       logger.warn('Session expired or revoked on backend (401). Signing out user.');
       await signOut();
     });
     return () => {
       setUnauthorizedHandler(null);
     };
-  }, [signOut]);
+  }, [isSignedIn, signOut]);
 
   const value = useMemo<AuthContextType>(
     () => ({
