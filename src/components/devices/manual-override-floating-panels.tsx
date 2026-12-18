@@ -9,6 +9,7 @@ import { Text } from "@/components/ui/text";
 import { useSafeRouter } from "@/hooks/use-safe-router";
 import { usePressGuard } from "@/hooks/use-press-guard";
 import { machineKeys, useMachines } from "@/hooks/use-machines";
+import { useCompostBatches } from "@/hooks/use-batches";
 import { useDynamicLayout } from "@/hooks";
 import { useManualPanelHeight } from "@/hooks/use-tab-bar-height";
 import { deviceApi } from "@/api/device.api";
@@ -60,7 +61,26 @@ export function ManualOverrideFloatingPanels() {
   const { insets, tabBarHeight } = useDynamicLayout();
   const setManualPanelHeight = useManualPanelHeight((state) => state.setHeight);
   const { data: machines = [] } = useMachines();
+  const { data: batches = [] } = useCompostBatches();
   const [turningOffKind, setTurningOffKind] = useState<OverrideKind | null>(null);
+
+  const activeMachineIds = useMemo(
+    () =>
+      new Set(
+        batches
+          .filter((batch) => batch.status === "active")
+          .map((batch) => batch.machineId),
+      ),
+    [batches],
+  );
+
+  const compostingMachines = useMemo(
+    () =>
+      machines.filter(
+        (machine) => !machine.removedAt && activeMachineIds.has(machine.id),
+      ),
+    [activeMachineIds, machines],
+  );
 
   const isHiddenRoute = useMemo(() => {
     const segList = segments as string[];
@@ -81,23 +101,23 @@ export function ManualOverrideFloatingPanels() {
 
   const aerationManual = useMemo(
     () =>
-      machines.filter(
-        (machine) => !machine.removedAt && isManualMode(machine, "aeration"),
+      compostingMachines.filter((machine) =>
+        isManualMode(machine, "aeration"),
       ),
-    [machines],
+    [compostingMachines],
   );
 
   const moistureManual = useMemo(
     () =>
-      machines.filter(
-        (machine) => !machine.removedAt && isManualMode(machine, "moisture"),
+      compostingMachines.filter((machine) =>
+        isManualMode(machine, "moisture"),
       ),
-    [machines],
+    [compostingMachines],
   );
 
   useEffect(() => {
-    void syncManualOverrideOsNotifications(machines);
-  }, [machines]);
+    void syncManualOverrideOsNotifications(compostingMachines);
+  }, [compostingMachines]);
 
   const hasPanels =
     !isHiddenRoute &&

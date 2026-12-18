@@ -10,6 +10,7 @@ import { useSafeRouter } from "@/hooks/use-safe-router";
 import { usePressGuard } from "@/hooks/use-press-guard";
 import { deviceApi } from "@/api/device.api";
 import { machineKeys, useMachines } from "@/hooks/use-machines";
+import { useCompostBatches } from "@/hooks/use-batches";
 import { useDynamicLayout } from "@/hooks";
 import { colors } from "@/constants";
 import { createLogger } from "@/lib/logger";
@@ -46,14 +47,28 @@ export default function ManualOverridesScreen() {
   const guardPress = usePressGuard();
   const { headerPaddingTop, stackScrollPadding } = useDynamicLayout();
   const { data: machines = [] } = useMachines();
+  const { data: batches = [] } = useCompostBatches();
   const [submittingId, setSubmittingId] = useState<string | null>(null);
+
+  const activeMachineIds = useMemo(
+    () =>
+      new Set(
+        batches
+          .filter((batch) => batch.status === "active")
+          .map((batch) => batch.machineId),
+      ),
+    [batches],
+  );
 
   const manualMachines = useMemo(
     () =>
       machines.filter(
-        (machine) => !machine.removedAt && isMachineManual(machine, kind),
+        (machine) =>
+          !machine.removedAt &&
+          activeMachineIds.has(machine.id) &&
+          isMachineManual(machine, kind),
       ),
-    [kind, machines],
+    [activeMachineIds, kind, machines],
   );
 
   const handleToggle = useCallback(

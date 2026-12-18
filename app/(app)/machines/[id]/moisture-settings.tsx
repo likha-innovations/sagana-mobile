@@ -10,6 +10,7 @@ import { useSafeRouter } from "@/hooks/use-safe-router";
 import { usePressGuard } from "@/hooks/use-press-guard";
 import { deviceApi } from "@/api/device.api";
 import { machineKeys, useMachine, useMachineOverview } from "@/hooks/use-machines";
+import { useActiveBatch } from "@/hooks/use-batches";
 import { useDynamicLayout } from "@/hooks";
 import { colors } from "@/constants";
 import { createLogger } from "@/lib/logger";
@@ -31,9 +32,11 @@ export default function MoistureSettingsScreen() {
 
   const machineQuery = useMachine(id);
   const overviewQuery = useMachineOverview(id);
+  const activeBatchQuery = useActiveBatch(id);
 
   const machine = machineQuery.data;
   const overview = overviewQuery.data;
+  const isVacant = activeBatchQuery.data === null;
 
   const sprinklerAutomation = overview?.automations.find(
     (item) => item.kind === "sprinkler",
@@ -142,6 +145,7 @@ export default function MoistureSettingsScreen() {
   const isManualMode = config.mode === "manual";
   const isManualOn = config.manualOn === true;
   const isOffline = machine?.status === "offline";
+  const isManualDisabled = manualSubmitting || isOffline || (isManualMode && isVacant);
 
   return (
     <View className="flex-1 bg-background">
@@ -328,17 +332,19 @@ export default function MoistureSettingsScreen() {
 
             <Pressable
               accessibilityRole="button"
-              accessibilityState={{ disabled: manualSubmitting || isOffline }}
+              accessibilityState={{ disabled: isManualDisabled }}
               accessibilityLabel={
                 isOffline
                   ? "Machine is offline"
-                  : !isManualMode
-                    ? "Switch to manual moisture management mode"
-                    : isManualOn
-                      ? "Turn off manual moisture management"
-                      : "Turn on manual moisture management"
+                  : isManualMode && isVacant
+                    ? "Machine is vacant"
+                    : !isManualMode
+                      ? "Switch to manual moisture management mode"
+                      : isManualOn
+                        ? "Turn off manual moisture management"
+                        : "Turn on manual moisture management"
               }
-              disabled={manualSubmitting || isOffline}
+              disabled={isManualDisabled}
               onPress={guardPress(() => {
                 if (isManualMode) {
                   if (Platform.OS !== "web") {
@@ -360,7 +366,7 @@ export default function MoistureSettingsScreen() {
                 setManualConfirmVisible(true);
               })}
               className={`min-h-10 px-4 rounded-full items-center justify-center ${
-                isOffline
+                isOffline || (isManualMode && isVacant)
                   ? "bg-neutral-200"
                   : !isManualMode
                     ? "bg-neutral-200 active:opacity-80"
@@ -371,7 +377,7 @@ export default function MoistureSettingsScreen() {
             >
               <Text
                 className={`text-xs font-bold ${
-                  isOffline
+                  isOffline || (isManualMode && isVacant)
                     ? "text-muted-foreground"
                     : isManualMode
                       ? "text-white"
@@ -380,11 +386,13 @@ export default function MoistureSettingsScreen() {
               >
                 {isOffline
                   ? "Offline"
-                  : !isManualMode
-                    ? "Use Manual"
-                    : isManualOn
-                      ? "Turn off"
-                      : "Turn on"}
+                  : isManualMode && isVacant
+                    ? "Vacant"
+                    : !isManualMode
+                      ? "Use Manual"
+                      : isManualOn
+                        ? "Turn off"
+                        : "Turn on"}
               </Text>
             </Pressable>
           </Pressable>

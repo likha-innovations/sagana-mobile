@@ -24,6 +24,7 @@ import {
   groupNotificationsByDate,
 } from "@/hooks/use-notifications";
 import { machineKeys, useMachines } from "@/hooks/use-machines";
+import { useCompostBatches } from "@/hooks/use-batches";
 import { useDynamicLayout } from "@/hooks/use-layout";
 import { deviceApi } from "@/api/device.api";
 import {
@@ -44,6 +45,7 @@ export default function NotificationsScreen() {
   const { scrollPaddingBottom } = useDynamicLayout();
   const notificationsQuery = useNotifications();
   const { data: machines = [] } = useMachines();
+  const { data: batches = [] } = useCompostBatches();
   const markRead = useMarkNotificationRead();
   const markAllRead = useMarkAllNotificationsRead();
   const [turningOffId, setTurningOffId] = useState<string | null>(null);
@@ -57,9 +59,17 @@ export default function NotificationsScreen() {
     }, [notificationsQuery.refetch]),
   );
 
-  const notifications = (notificationsQuery.data ?? []).filter(
-    (n) => !(n.type === "manual_override" && n.metadata?.active !== true),
+  const activeMachineIds = new Set(
+    batches
+      .filter((b) => b.status === "active")
+      .map((b) => b.machineId),
   );
+
+  const notifications = (notificationsQuery.data ?? []).filter((n) => {
+    if (n.type !== "manual_override") return true;
+    if (n.metadata?.active !== true) return false;
+    return n.machineId ? activeMachineIds.has(n.machineId) : false;
+  });
   const sections = groupNotificationsByDate(notifications);
   const hasUnread = notifications.some(
     (n) =>
