@@ -167,6 +167,7 @@ export default function AerationSettingsScreen() {
       await setAerationConfig(id, updated);
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: machineKeys.all }),
+        queryClient.invalidateQueries({ queryKey: ["machine-overview", id] }),
         queryClient.invalidateQueries({ queryKey: ["notifications"] }),
       ]);
 
@@ -309,6 +310,7 @@ export default function AerationSettingsScreen() {
       await setAerationConfig(id, updated);
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: machineKeys.all }),
+        queryClient.invalidateQueries({ queryKey: ["machine-overview", id] }),
         queryClient.invalidateQueries({ queryKey: ["notifications"] }),
       ]);
 
@@ -371,6 +373,7 @@ export default function AerationSettingsScreen() {
       await setAerationConfig(id, updated);
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: machineKeys.all }),
+        queryClient.invalidateQueries({ queryKey: ["machine-overview", id] }),
         queryClient.invalidateQueries({ queryKey: ["notifications"] }),
       ]);
 
@@ -424,6 +427,7 @@ export default function AerationSettingsScreen() {
       await setAerationConfig(id, updated);
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: machineKeys.all }),
+        queryClient.invalidateQueries({ queryKey: ["machine-overview", id] }),
         queryClient.invalidateQueries({ queryKey: ["notifications"] }),
       ]);
 
