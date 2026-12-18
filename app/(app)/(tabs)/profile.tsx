@@ -3,6 +3,7 @@ import { View, ScrollView, TouchableOpacity, Modal, Platform } from 'react-nativ
 import { Text } from '@/components/ui/text';
 import { Lock, User as UserIcon } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import Constants from 'expo-constants';
 import * as Haptics from 'expo-haptics';
 import { useSafeRouter } from '@/hooks/use-safe-router';
 import { useAuthContext } from '@/context/auth-context';
@@ -36,6 +37,7 @@ export default function ProfileScreen() {
     : 'NN';
 
   const barangayName = getBarangayName(user, barangays);
+  const appVersion = Constants.expoConfig?.version;
 
   const handleLogout = async () => {
     setIsLogoutModalVisible(false);
@@ -144,6 +146,12 @@ export default function ProfileScreen() {
               Log Out
             </Text>
           </TouchableOpacity>
+
+          {appVersion ? (
+            <Text className="text-xs text-muted-foreground text-center">
+              Sagana v{appVersion}
+            </Text>
+          ) : null}
         </View>
       </ScrollView>
 
