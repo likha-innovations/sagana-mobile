@@ -22,7 +22,6 @@ import {
   Wind,
   Cloud,
 } from "lucide-react-native";
-import { LinearGradient } from "expo-linear-gradient";
 import { format, parseISO } from "date-fns";
 import { useMachine, useMachineOverview } from "@/hooks/use-machines";
 import { useActiveBatch } from "@/hooks/use-batches";
@@ -316,15 +315,9 @@ export default function MachineDetailsDashboard() {
             batch && (
               <>
                 <View className="gap-3">
-                  <LinearGradient
-                    colors={colors.gradient.statCard.colors}
-                    start={colors.gradient.statCard.start}
-                    end={colors.gradient.statCard.end}
-                    style={{
-                      borderRadius: 14,
-                      opacity: state.disconnected ? 0.55 : 1,
-                    }}
-                    className="p-6 gap-6"
+                  <View
+                    style={{ opacity: state.disconnected ? 0.55 : 1 }}
+                    className="rounded-[14px] bg-primary p-6 gap-6"
                   >
                     <View className="flex-row flex-wrap items-center gap-3">
                       <CompostIcon
@@ -370,12 +363,15 @@ export default function MachineDetailsDashboard() {
                             }}
                           />
                           {step < 2 && (
-                            <View className="flex-1 h-[2px] bg-primary-foreground opacity-30" />
+                            <View
+                              className="flex-1 h-[2px] bg-primary-foreground"
+                              style={{ opacity: phase !== null && step < phase ? 1 : 0.3 }}
+                            />
                           )}
                         </View>
                       ))}
                     </View>
-                  </LinearGradient>
+                  </View>
                   <View className={stacked ? "gap-3" : "flex-row gap-3"}>
                     {[
                       { value: `${days} Days`, label: "Composting" },
