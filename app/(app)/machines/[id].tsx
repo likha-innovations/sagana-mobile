@@ -22,7 +22,6 @@ import {
   Wind,
   Cloud,
 } from "lucide-react-native";
-import { LinearGradient } from "expo-linear-gradient";
 import { format, parseISO } from "date-fns";
 import { useMachine, useMachineOverview } from "@/hooks/use-machines";
 import { useActiveBatch } from "@/hooks/use-batches";
@@ -179,6 +178,15 @@ export default function MachineDetailsDashboard() {
   const phaseName = batch?.compostingPhases?.findLast((item) => item.status === "active")?.phaseName;
   const phaseIndex = ["mesophilic", "thermophilic", "cooling"].findIndex((name) => phaseName?.toLowerCase().includes(name));
   const phase = phaseIndex < 0 ? null : phaseIndex;
+  const latestPrediction = batch?.latestPrediction ?? null;
+  const remainingDaysText =
+    phase === 2 &&
+    !latestPrediction?.isStabilized &&
+    latestPrediction?.estimatedCoolingDaysRemaining != null
+      ? latestPrediction.estimatedCoolingDaysRemaining < 1
+        ? `~${latestPrediction.estimatedCoolingDaysRemaining.toFixed(1)} days remaining`
+        : `~${Math.ceil(latestPrediction.estimatedCoolingDaysRemaining)} days remaining`
+      : null;
   return (
     <View className="flex-1 bg-background">
       <View
@@ -307,15 +315,9 @@ export default function MachineDetailsDashboard() {
             batch && (
               <>
                 <View className="gap-3">
-                  <LinearGradient
-                    colors={colors.gradient.statCard.colors}
-                    start={colors.gradient.statCard.start}
-                    end={colors.gradient.statCard.end}
-                    style={{
-                      borderRadius: 14,
-                      opacity: state.disconnected ? 0.55 : 1,
-                    }}
-                    className="p-6 gap-6"
+                  <View
+                    style={{ opacity: state.disconnected ? 0.55 : 1 }}
+                    className="rounded-[14px] bg-primary p-6 gap-6"
                   >
                     <View className="flex-row flex-wrap items-center gap-3">
                       <CompostIcon
@@ -324,7 +326,9 @@ export default function MachineDetailsDashboard() {
                       />
                       <View className="flex-1 gap-1">
                         <Text className="font-bold text-sm text-primary-foreground">
-                          Batch is composting..
+                          {latestPrediction?.isStabilized
+                            ? "Ready to harvest"
+                            : "Batch is composting.."}
                         </Text>
                         <Text className="font-sans text-xs text-primary-foreground">
                           {phase === null
@@ -334,6 +338,7 @@ export default function MachineDetailsDashboard() {
                                 "Thermophilic Phase",
                                 "Cooling Phase",
                               ][phase]}
+                          {remainingDaysText ? ` (${remainingDaysText})` : ""}
                         </Text>
                       </View>
                       <Text className="font-sans text-xs text-primary-foreground">
@@ -358,12 +363,15 @@ export default function MachineDetailsDashboard() {
                             }}
                           />
                           {step < 2 && (
-                            <View className="flex-1 h-[2px] bg-primary-foreground opacity-30" />
+                            <View
+                              className="flex-1 h-[2px] bg-primary-foreground"
+                              style={{ opacity: phase !== null && step < phase ? 1 : 0.3 }}
+                            />
                           )}
                         </View>
                       ))}
                     </View>
-                  </LinearGradient>
+                  </View>
                   <View className={stacked ? "gap-3" : "flex-row gap-3"}>
                     {[
                       { value: `${days} Days`, label: "Composting" },
