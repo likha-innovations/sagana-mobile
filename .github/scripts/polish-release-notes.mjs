@@ -1,25 +1,25 @@
 #!/usr/bin/env node
-import { execFileSync } from 'node:child_process';
-import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 
 const INTERNAL_SCOPE_RE =
   /^[-*]\s+\*\*(ci|build|deps|chore|docs|test|style|agents|script|dev)(?:,[^*]*)?:\*\*/i;
 const NOISE_TEXT_RE = /coderabbit|review comments/i;
 const USER_FACING_SECTIONS = new Set([
-  'added',
-  'fixed',
-  'changed',
-  'performance',
-  'reverted',
+  "added",
+  "fixed",
+  "changed",
+  "performance",
+  "reverted",
 ]);
 
 function normalizeBulletKey(line) {
   return line
-    .replace(/\s*\(\[[0-9a-f]{7,40}\]\([^)]+\)\)\s*$/i, '')
-    .replace(/\s*\(`?[0-9a-f]{7,40}`?\)\s*$/i, '')
-    .replace(/\s+/g, ' ')
+    .replace(/\s*\(\[[0-9a-f]{7,40}\]\([^)]+\)\)\s*$/i, "")
+    .replace(/\s*\(`?[0-9a-f]{7,40}`?\)\s*$/i, "")
+    .replace(/\s+/g, " ")
     .trim()
     .toLowerCase();
 }
@@ -29,7 +29,7 @@ function isInternalBullet(line) {
 }
 
 export function cleanReleaseNotes(rawBody) {
-  const lines = rawBody.replace(/\r\n/g, '\n').split('\n');
+  const lines = rawBody.replace(/\r\n/g, "\n").split("\n");
   const headerLines = [];
   const sections = [];
   let currentSection = null;
@@ -89,20 +89,20 @@ export function cleanReleaseNotes(rawBody) {
   }
 
   if (keptSections.length === 0 && internalBullets.length > 0) {
-    keptSections.push({ title: 'Maintenance', lines: internalBullets });
+    keptSections.push({ title: "Maintenance", lines: internalBullets });
   }
 
   const out = [];
-  const header = headerLines.join('\n').trim();
+  const header = headerLines.join("\n").trim();
   if (header) out.push(header);
 
   for (const section of keptSections) {
-    const body = section.lines.join('\n').trim();
+    const body = section.lines.join("\n").trim();
     if (!body) continue;
     out.push(`### ${section.title}\n\n${body}`);
   }
 
-  return out.join('\n\n').trim();
+  return out.join("\n\n").trim();
 }
 
 function stripOuterCodeFence(text) {
@@ -113,18 +113,18 @@ function stripOuterCodeFence(text) {
 
 async function polishWithGemini(cleanedMarkdown, { repo, tag, apiKey, model }) {
   const prompt = [
-    `Rewrite the GitHub release notes for ${repo || 'this repository'} ${tag || ''}.`.trim(),
-    'Rules:',
-    '- Produce clear, concise, user-readable release notes.',
-    '- Merge semantically duplicate or follow-up bullets into one clear bullet.',
-    '- Use only non-empty sections from: ### Highlights (1-2 sentence overview), ### Added, ### Changed, ### Fixed, ### Performance.',
-    '- Exclude internal CI, build, dependency, and code-review noise.',
-    '- Stay strictly grounded in the provided changes; do not invent any changes.',
-    '- Return raw Markdown only (no surrounding ```markdown fences).',
-    '',
-    'Source release notes:',
+    `Rewrite the GitHub release notes for ${repo || "this repository"} ${tag || ""}.`.trim(),
+    "Rules:",
+    "- Produce clear, concise, user-readable release notes.",
+    "- Merge semantically duplicate or follow-up bullets into one clear bullet.",
+    "- Use only non-empty sections from: ### Highlights (1-2 sentence overview), ### Added, ### Changed, ### Fixed, ### Performance.",
+    "- Exclude internal CI, build, dependency, and code-review noise.",
+    "- Stay strictly grounded in the provided changes; do not invent any changes.",
+    "- Return raw Markdown only (no surrounding ```markdown fences).",
+    "",
+    "Source release notes:",
     cleanedMarkdown,
-  ].join('\n');
+  ].join("\n");
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 25_000);
@@ -133,10 +133,10 @@ async function polishWithGemini(cleanedMarkdown, { repo, tag, apiKey, model }) {
     const res = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
       {
-        method: 'POST',
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': apiKey,
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey,
         },
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],
@@ -152,12 +152,12 @@ async function polishWithGemini(cleanedMarkdown, { repo, tag, apiKey, model }) {
 
     const data = await res.json();
     const text = data?.candidates?.[0]?.content?.parts
-      ?.map((p) => p.text || '')
-      .join('')
+      ?.map((p) => p.text || "")
+      .join("")
       .trim();
 
     if (!text) {
-      throw new Error('Gemini API returned empty content');
+      throw new Error("Gemini API returned empty content");
     }
 
     return stripOuterCodeFence(text);
@@ -167,28 +167,28 @@ async function polishWithGemini(cleanedMarkdown, { repo, tag, apiKey, model }) {
 }
 
 async function main() {
-  const dryRun = process.env.DRY_RUN === 'true';
-  const tag = (process.env.RELEASE_TAG || '').trim();
-  const repo = (process.env.GITHUB_REPOSITORY || '').trim();
-  const apiKey = (process.env.GEMINI_API_KEY || '').trim();
-  const model = (process.env.GEMINI_MODEL || 'gemini-flash-latest').trim();
+  const dryRun = process.env.DRY_RUN === "true";
+  const tag = (process.env.RELEASE_TAG || "").trim();
+  const repo = (process.env.GITHUB_REPOSITORY || "").trim();
+  const apiKey = (process.env.GEMINI_API_KEY || "").trim();
+  const model = (process.env.GEMINI_MODEL || "gemini-flash-latest").trim();
 
   if (!dryRun && !tag) {
-    console.warn('RELEASE_TAG is empty; skipping release notes polish.');
+    console.warn("RELEASE_TAG is empty; skipping release notes polish.");
     return;
   }
 
   const rawBody = dryRun
-    ? (process.env.DRY_RUN_BODY ?? fs.readFileSync(0, 'utf8'))
+    ? (process.env.DRY_RUN_BODY ?? fs.readFileSync(0, "utf8"))
     : execFileSync(
-        'gh',
-        ['release', 'view', tag, '--json', 'body', '--jq', '.body'],
-        { encoding: 'utf8' },
+        "gh",
+        ["release", "view", tag, "--json", "body", "--jq", ".body"],
+        { encoding: "utf8" },
       );
 
   const cleanedMarkdown = cleanReleaseNotes(rawBody);
   if (!cleanedMarkdown) {
-    console.warn('Cleaned release notes are empty; skipping update.');
+    console.warn("Cleaned release notes are empty; skipping update.");
     return;
   }
 
@@ -204,21 +204,21 @@ async function main() {
       });
       finalBody = [
         polished,
-        '',
-        '<details>',
-        '<summary>Full commit changelog</summary>',
-        '',
+        "",
+        "<details>",
+        "<summary>Full commit changelog</summary>",
+        "",
         cleanedMarkdown,
-        '',
-        '</details>',
-      ].join('\n');
+        "",
+        "</details>",
+      ].join("\n");
     } catch (err) {
       console.warn(
         `Gemini polish failed (${err instanceof Error ? err.message : String(err)}); using deterministic cleaned notes.`,
       );
     }
   } else {
-    console.warn('GEMINI_API_KEY not set; using deterministic cleaned notes.');
+    console.warn("GEMINI_API_KEY not set; using deterministic cleaned notes.");
   }
 
   if (dryRun) {
@@ -231,9 +231,9 @@ async function main() {
     `release-notes-${process.pid}-${Date.now()}.md`,
   );
   try {
-    fs.writeFileSync(tmpFile, `${finalBody}\n`, 'utf8');
-    execFileSync('gh', ['release', 'edit', tag, '--notes-file', tmpFile], {
-      stdio: 'inherit',
+    fs.writeFileSync(tmpFile, `${finalBody}\n`, "utf8");
+    execFileSync("gh", ["release", "edit", tag, "--notes-file", tmpFile], {
+      stdio: "inherit",
     });
   } finally {
     fs.rmSync(tmpFile, { force: true });

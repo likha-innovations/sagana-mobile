@@ -45,7 +45,8 @@ export const machineApi = {
       const serverTimeMs = new Date(parsed.serverTime).getTime();
       const arrivalMs = Date.now();
       if (!Number.isNaN(serverTimeMs)) {
-        parsed.serverOffsetMs = serverTimeMs - arrivalMs;
+        const rawOffset = serverTimeMs - arrivalMs;
+        parsed.serverOffsetMs = Math.abs(rawOffset) < 120000 ? rawOffset : 0;
       }
     }
     return parsed;
