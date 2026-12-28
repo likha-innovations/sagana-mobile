@@ -10,7 +10,7 @@ import {
   ActivityIndicator,
 } from "react-native";
 import { Text } from "@/components/ui/text";
-import { useFocusEffect, useLocalSearchParams } from "expo-router";
+import { useFocusEffect, useLocalSearchParams, type Href } from "expo-router";
 import { useSafeRouter } from "@/hooks/use-safe-router";
 import {
   ChevronLeft,
@@ -22,6 +22,8 @@ import {
   AlertTriangle,
   Info,
   QrCode,
+  Fan,
+  ShowerHead,
 } from "lucide-react-native";
 import {
   useMachine,
@@ -390,6 +392,48 @@ export default function MachineSettingsScreen() {
                   </Pressable>
 
                   <Pressable
+                    accessibilityRole="button"
+                    onPress={() =>
+                      router.push({
+                        pathname: "/(app)/machines/[id]/aeration-settings",
+                        params: { id },
+                      })
+                    }
+                    className="min-h-15 rounded-lg border border-border px-4 py-4 flex-row items-center gap-4 bg-card active:bg-muted"
+                  >
+                    <Fan size={24} color={colors.semantic.foreground} />
+                    <View className="flex-1">
+                      <Text className="text-sm font-sans text-foreground">
+                        Aeration settings
+                      </Text>
+                      <Text className="text-xs font-sans text-muted-foreground mt-0.5">
+                        Default, custom cycle, or manual override
+                      </Text>
+                    </View>
+                  </Pressable>
+
+                  <Pressable
+                    accessibilityRole="button"
+                    onPress={() =>
+                      router.push({
+                        pathname: "/(app)/machines/[id]/moisture-settings",
+                        params: { id },
+                      } as unknown as Href)
+                    }
+                    className="min-h-15 rounded-lg border border-border px-4 py-4 flex-row items-center gap-4 bg-card active:bg-muted"
+                  >
+                    <ShowerHead size={24} color={colors.semantic.foreground} />
+                    <View className="flex-1">
+                      <Text className="text-sm font-sans text-foreground">
+                        Moisture management settings
+                      </Text>
+                      <Text className="text-xs font-sans text-muted-foreground mt-0.5">
+                        Default automation or manual sprinkler override
+                      </Text>
+                    </View>
+                  </Pressable>
+
+                  <Pressable
                     disabled={!activeBatch || disconnected}
                     accessibilityRole="button"
                     accessibilityState={{ disabled: !activeBatch || disconnected }}
@@ -419,7 +463,7 @@ export default function MachineSettingsScreen() {
                         <Text className="text-xs font-sans text-muted-foreground mt-0.5">
                           {!activeBatch
                             ? "No active batch in machine"
-                            : "Machine is offline — must be online to reject"}
+                            : "Connect the machine to reject"}
                         </Text>
                       )}
                     </View>

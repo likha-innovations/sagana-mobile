@@ -3,7 +3,8 @@ export type NotificationType =
   | 'batch'
   | 'sensor'
   | 'system'
-  | 'machine';
+  | 'machine'
+  | 'manual_override';
 
 export type NotificationSeverity = 'info' | 'warning' | 'critical';
 

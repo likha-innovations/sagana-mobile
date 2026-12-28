@@ -6,7 +6,7 @@ import {
   useWindowDimensions,
 } from "react-native";
 import { Text } from "@/components/ui/text";
-import { useFocusEffect, useLocalSearchParams } from "expo-router";
+import { useFocusEffect, useLocalSearchParams, type Href } from "expo-router";
 import { useSafeRouter } from "@/hooks/use-safe-router";
 import {
   ChevronLeft,
@@ -447,7 +447,7 @@ export default function MachineDetailsDashboard() {
                     </Text>
                     {state.disconnected && (
                       <Text className="text-xs text-center font-sans text-muted-foreground mt-0.5">
-                        Machine is offline — must be online to collect
+                        Connect the machine to collect
                       </Text>
                     )}
                   </Pressable>
@@ -569,34 +569,41 @@ export default function MachineDetailsDashboard() {
                   </View>
                   {(["aeration", "sprinkler"] as const).map((kind) => {
                       const automation = overview?.automations.find((item) => item.kind === kind);
+                      const configSection = overview?.configuration?.[
+                        kind === "aeration" ? "aeration" : "moisture"
+                      ] as { mode?: string; manualOn?: boolean } | undefined;
+                      const isManual = configSection?.mode === "manual";
+                      const manualEnabled = configSection?.manualOn === true;
+                      const isEnabled = isManual
+                        ? manualEnabled
+                        : (automation?.enabled ?? false);
                       const Icon =
                         kind === "aeration" ? Fan : ShowerHead;
-                      const color = automation?.enabled
-                        ? colors.brand[500]
-                        : colors.gray.textIcon;
+                      const color =
+                        !state.disconnected && isEnabled
+                          ? colors.brand[500]
+                          : colors.gray.textIcon;
                       const isAeration = kind === "aeration";
-                      const CardComponent = isAeration ? Pressable : View;
+                      const targetPathname = isAeration
+                        ? "/(app)/machines/[id]/aeration-settings"
+                        : "/(app)/machines/[id]/moisture-settings";
                       return (
-                        <CardComponent
+                        <Pressable
                           key={kind}
                           style={{ opacity: state.disconnected ? 0.55 : 1 }}
-                          onPress={
-                            isAeration
-                              ? () =>
-                                  router.push({
-                                    pathname:
-                                      "/(app)/machines/[id]/aeration-settings",
-                                    params: { id },
-                                  })
-                              : undefined
+                          onPress={() =>
+                            router.push({
+                              pathname: targetPathname,
+                              params: { id },
+                            } as unknown as Href)
                           }
-                          accessibilityRole={isAeration ? "button" : undefined}
+                          accessibilityRole="button"
                           accessibilityLabel={
-                            isAeration ? "Aeration settings" : undefined
+                            isAeration
+                              ? "Aeration settings"
+                              : "Moisture management settings"
                           }
-                          className={`rounded-2xl border border-border p-5 gap-4 ${
-                            isAeration ? "active:opacity-75" : ""
-                          } ${
+                          className={`rounded-2xl border border-border p-5 gap-4 active:opacity-75 ${
                             stacked
                               ? ""
                               : "flex-row items-center justify-between"
@@ -616,9 +623,11 @@ export default function MachineDetailsDashboard() {
                               >
                                 {state.disconnected
                                   ? "Offline"
-                                  : automation
-                                    ? (automation.enabled ? "On" : "Off")
-                                    : "--"}
+                                  : isManual
+                                    ? (manualEnabled ? "Manual ON" : "Manual OFF")
+                                    : automation
+                                      ? (automation.enabled ? "On" : "Off")
+                                      : "--"}
                               </Text>
                             </View>
                           </View>
@@ -627,26 +636,35 @@ export default function MachineDetailsDashboard() {
                               <Text className="font-sans text-xs text-muted-foreground">
                                 {state.disconnected
                                   ? "Until"
-                                  : automation
-                                    ? (automation.enabled ? "On until" : "Off until")
-                                    : "Until"}
+                                  : isManual
+                                    ? "Mode"
+                                    : automation
+                                      ? (automation.enabled ? "On until" : "Off until")
+                                      : "Until"}
                               </Text>
-                              <View className="flex-row items-center gap-1.5">
-                                <Clock size={16} color={color} />
-                                <AutomationTimerText
-                                  targetEndTime={automation?.targetEndTime}
-                                  fallbackUntil={automation?.until}
-                                  serverOffsetMs={overview?.serverOffsetMs}
-                                  color={color}
-                                  disconnected={state.disconnected}
-                                />
-                              </View>
+                              {isManual && !state.disconnected ? (
+                                <Text
+                                  className="font-bold text-sm"
+                                  style={{ color }}
+                                >
+                                  Manual
+                                </Text>
+                              ) : (
+                                <View className="flex-row items-center gap-1.5">
+                                  <Clock size={16} color={color} />
+                                  <AutomationTimerText
+                                    targetEndTime={automation?.targetEndTime}
+                                    fallbackUntil={automation?.until}
+                                    serverOffsetMs={overview?.serverOffsetMs}
+                                    color={color}
+                                    disconnected={state.disconnected}
+                                  />
+                                </View>
+                              )}
                             </View>
-                            {isAeration && (
-                              <ChevronRight size={20} color={colors.semantic.foreground} />
-                            )}
+                            <ChevronRight size={20} color={colors.semantic.foreground} />
                           </View>
-                        </CardComponent>
+                        </Pressable>
                       );
                     })}
                   <UpdatedAt
@@ -681,7 +699,7 @@ function UpdatedAt({
     <View className="flex-row items-center justify-center gap-2 py-1">
       <Clock size={18} color={color} />
       <Text className="text-sm font-sans" style={{ color }}>
-        {disconnected ? "Disconnected · " : ""}
+        {disconnected ? "Last updated · " : ""}
         {timestamp ? formatTimeAgo(timestamp) : "No recorded update"}
       </Text>
     </View>

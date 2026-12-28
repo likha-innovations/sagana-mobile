@@ -6,6 +6,9 @@ import {
   Thermometer,
   Timer,
   Bell,
+  Fan,
+  ShowerHead,
+  Hand,
 } from "lucide-react-native";
 import { colors } from "@/constants";
 import { formatTimeAgo } from "@/lib/utils";
@@ -14,12 +17,24 @@ import type { NotificationItem } from "@/types/notification";
 interface NotificationCardProps {
   notification: NotificationItem;
   onPress?: (notification: NotificationItem) => void;
+  onTurnOffManual?: (notification: NotificationItem) => void;
+  turningOff?: boolean;
 }
 
 function getNotificationVisuals(
   type: NotificationItem["type"],
   severity: NotificationItem["severity"],
+  metadata?: Record<string, unknown> | null,
 ) {
+  if (type === "manual_override") {
+    const kind = metadata?.kind;
+    return {
+      Icon: kind === "moisture" ? ShowerHead : kind === "aeration" ? Fan : Hand,
+      color: colors.brand[500],
+      bgColor: colors.brand[50],
+    };
+  }
+
   if (severity === "critical") {
     return {
       Icon: AlertTriangle,
@@ -61,12 +76,18 @@ function getNotificationVisuals(
 export function NotificationCard({
   notification,
   onPress,
+  onTurnOffManual,
+  turningOff = false,
 }: NotificationCardProps) {
   const visuals = getNotificationVisuals(
     notification.type,
     notification.severity,
+    notification.metadata,
   );
   const Icon = visuals.Icon;
+  const isActiveManualOverride =
+    notification.type === "manual_override" &&
+    notification.metadata?.active === true;
 
   return (
     <Pressable
@@ -89,8 +110,34 @@ export function NotificationCard({
           {formatTimeAgo(notification.createdAt)}
         </Text>
       </View>
-      {!notification.isRead && (
-        <View className="w-2.5 h-2.5 rounded-full bg-brand-500 self-center" />
+      {isActiveManualOverride && onTurnOffManual ? (
+        (() => {
+          const isManualOn = notification.metadata?.manualOn === true;
+          return (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={
+                isManualOn ? "Turn off manual actuator" : "Turn on manual actuator"
+              }
+              disabled={turningOff}
+              onPress={(e) => {
+                e.stopPropagation();
+                onTurnOffManual(notification);
+              }}
+              className={`min-h-9 px-3.5 rounded-full items-center justify-center active:opacity-80 ${
+                isManualOn ? "bg-destructive" : "bg-primary"
+              } ${turningOff ? "opacity-60" : ""}`}
+            >
+              <Text className="text-xs font-bold text-white">
+                {isManualOn ? "Turn off" : "Turn on"}
+              </Text>
+            </Pressable>
+          );
+        })()
+      ) : (
+        !notification.isRead && (
+          <View className="w-2.5 h-2.5 rounded-full bg-brand-500 self-center" />
+        )
       )}
     </Pressable>
   );

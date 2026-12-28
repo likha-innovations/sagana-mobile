@@ -1,14 +1,19 @@
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import {
   View,
   SectionList,
   Pressable,
   RefreshControl,
   ActivityIndicator,
+  Platform,
 } from "react-native";
+import { useQueryClient } from "@tanstack/react-query";
+import * as Haptics from "expo-haptics";
+import { toast } from "burnt";
 import { Text } from "@/components/ui/text";
 import { useFocusEffect } from "expo-router";
 import { useSafeRouter } from "@/hooks/use-safe-router";
+import { usePressGuard } from "@/hooks/use-press-guard";
 import { HistoryHeader } from "@/components/history/history-header";
 import { EmptyState } from "@/components/ui/empty-state";
 import { NotificationCard } from "@/components/notifications/notification-card";
@@ -18,7 +23,15 @@ import {
   useMarkAllNotificationsRead,
   groupNotificationsByDate,
 } from "@/hooks/use-notifications";
+import { machineKeys, useMachines } from "@/hooks/use-machines";
+import { useCompostBatches } from "@/hooks/use-batches";
 import { useDynamicLayout } from "@/hooks/use-layout";
+import { deviceApi } from "@/api/device.api";
+import {
+  getCachedAerationConfig,
+  setAerationConfig,
+  setMoistureConfig,
+} from "@/lib/aeration-storage";
 import { colors } from "@/constants";
 import { createLogger } from "@/lib/logger";
 import type { NotificationItem } from "@/types/notification";
@@ -27,10 +40,15 @@ const logger = createLogger("NotificationsScreen");
 
 export default function NotificationsScreen() {
   const router = useSafeRouter();
+  const queryClient = useQueryClient();
+  const guardPress = usePressGuard();
   const { scrollPaddingBottom } = useDynamicLayout();
   const notificationsQuery = useNotifications();
+  const { data: machines = [] } = useMachines();
+  const { data: batches = [] } = useCompostBatches();
   const markRead = useMarkNotificationRead();
   const markAllRead = useMarkAllNotificationsRead();
+  const [turningOffId, setTurningOffId] = useState<string | null>(null);
 
   useFocusEffect(
     useCallback(() => {
@@ -41,12 +59,29 @@ export default function NotificationsScreen() {
     }, [notificationsQuery.refetch]),
   );
 
-  const notifications = notificationsQuery.data ?? [];
+  const activeMachineIds = new Set(
+    batches
+      .filter((b) => b.status === "active")
+      .map((b) => b.machineId),
+  );
+
+  const notifications = (notificationsQuery.data ?? []).filter((n) => {
+    if (n.type !== "manual_override") return true;
+    if (n.metadata?.active !== true) return false;
+    return n.machineId ? activeMachineIds.has(n.machineId) : false;
+  });
   const sections = groupNotificationsByDate(notifications);
-  const hasUnread = notifications.some((n) => !n.isRead);
+  const hasUnread = notifications.some(
+    (n) =>
+      !n.isRead &&
+      !(n.type === "manual_override" && n.metadata?.active === true),
+  );
 
   const handlePressNotification = (item: NotificationItem) => {
-    if (!item.isRead) {
+    const isActiveManualOverride =
+      item.type === "manual_override" && item.metadata?.active === true;
+
+    if (!item.isRead && !isActiveManualOverride) {
       markRead.mutate(item.id);
     }
 
@@ -58,6 +93,100 @@ export default function NotificationsScreen() {
       router.push(`/machines/${item.machineId}` as any);
     }
   };
+
+  const handleToggleManual = useCallback(
+    async (item: NotificationItem) => {
+      if (turningOffId) return;
+      const metaMac =
+        typeof item.metadata?.macAddress === "string"
+          ? item.metadata.macAddress
+          : undefined;
+      const machine = machines.find((m) => m.id === item.machineId);
+      const macAddress = metaMac ?? machine?.macAddress;
+      const kind =
+        item.metadata?.kind === "moisture" ? "moisture" : "aeration";
+
+      if (!macAddress) {
+        toast({
+          title: "Device Unavailable",
+          message: "Could not find the machine address. Try updating from machine settings.",
+          preset: "error",
+        });
+        return;
+      }
+
+      if (machine?.status === "offline") {
+        toast({
+          title: "Machine Offline",
+          message: "Connect the machine before toggling manual controls.",
+          preset: "error",
+        });
+        return;
+      }
+
+      const machineSection = machine?.configuration?.[kind] as
+        | { manualOn?: unknown }
+        | undefined;
+      const currentOn =
+        typeof machineSection?.manualOn === "boolean"
+          ? machineSection.manualOn
+          : item.metadata?.manualOn === true;
+      const nextOn = !currentOn;
+
+      if (Platform.OS !== "web") {
+        void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      }
+
+      setTurningOffId(item.id);
+      try {
+        await deviceApi.sendCommand(macAddress, {
+          action: kind === "moisture" ? "MOISTURE_CONFIG" : "AERATION_CONFIG",
+          payload: { mode: "manual", manualOn: nextOn },
+        });
+
+        if (item.machineId) {
+          if (kind === "moisture") {
+            await setMoistureConfig(item.machineId, {
+              mode: "manual",
+              manualOn: nextOn,
+            });
+          } else {
+            const prev = getCachedAerationConfig(item.machineId);
+            await setAerationConfig(item.machineId, {
+              ...prev,
+              mode: "manual",
+              manualOn: nextOn,
+            });
+          }
+        }
+
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: machineKeys.all }),
+          queryClient.invalidateQueries({ queryKey: ["notifications"] }),
+        ]);
+
+        const label = kind === "moisture" ? "Sprinkler" : "Aeration";
+        toast({
+          title: `${label} ${nextOn ? "Turned On" : "Turned Off"}`,
+          message: `${machine?.name ?? "Machine"} is still in manual mode.`,
+          preset: "done",
+        });
+      } catch (err) {
+        logger.warn("Failed to toggle manual override from notification", {
+          err,
+          notificationId: item.id,
+        });
+        toast({
+          title: "Update Failed",
+          message: "Could not update manual actuator state. Please try again.",
+          preset: "error",
+        });
+      } finally {
+        setTurningOffId(null);
+      }
+    },
+    [machines, queryClient, turningOffId],
+  );
 
   const markAllAction =
     hasUnread && notifications.length > 0 ? (
@@ -121,6 +250,10 @@ export default function NotificationsScreen() {
             <NotificationCard
               notification={item}
               onPress={handlePressNotification}
+              onTurnOffManual={guardPress((notif: NotificationItem) =>
+                handleToggleManual(notif),
+              )}
+              turningOff={turningOffId === item.id}
             />
           )}
         />

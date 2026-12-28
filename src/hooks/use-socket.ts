@@ -6,6 +6,7 @@ import type { Machine } from '@/types/machine';
 import type { NotificationItem } from '@/types/notification';
 import { useAuthContext } from '@/context/auth-context';
 import { notificationKeys } from '@/hooks/use-notifications';
+import { machineKeys } from '@/hooks/use-machines';
 import { scheduleLocalNotification } from '@/lib/notifications';
 import { createLogger } from '@/lib/logger';
 
@@ -345,10 +346,11 @@ export function useSocket() {
         return old;
       });
 
-      // Invalidate overview query so device twin changes sync immediately
+      // Invalidate overview and machines list so device twin / configuration changes sync immediately
       void queryClient.invalidateQueries({
         queryKey: ['machine-overview', payload.machineId],
       });
+      void queryClient.invalidateQueries({ queryKey: machineKeys.all });
 
       addLog({
         type: 'connection',
@@ -458,6 +460,12 @@ export function useSocket() {
       const payload = data as NotificationItem;
       if (!payload?.id) return;
 
+      if ((payload.type as string) === 'manual_override_cleared') {
+        void queryClient.invalidateQueries({ queryKey: notificationKeys.all });
+        void queryClient.invalidateQueries({ queryKey: machineKeys.all });
+        return;
+      }
+
       // Routine automation logs should only appear in the machine settings automation logs, not notification bell
       if (payload.type === 'automation' && payload.severity !== 'critical') {
         void queryClient.invalidateQueries({ queryKey: ['automation-logs'] });
@@ -472,23 +480,34 @@ export function useSocket() {
       // Present foreground banner via expo-notifications
       void scheduleLocalNotification(payload);
 
-      // Instantly update unread count cache
-      queryClient.setQueryData<number>(
-        notificationKeys.unreadCount(user?.id),
-        (prev) => (prev ?? 0) + 1,
-      );
-
-      // Optimistically prepend only to active notification list queries in cache
+      // Optimistically prepend or update active notification list queries in cache
       if (user?.id) {
+        let updatedExisting = false;
         queryClient.setQueriesData<NotificationItem[]>(
           { queryKey: notificationKeys.lists(user.id) },
           (old) => {
             if (!old || !Array.isArray(old)) return old;
-            if (old.some((n) => n.id === payload.id)) return old;
+            const idx = old.findIndex((n) => n.id === payload.id);
+            if (idx >= 0) {
+              updatedExisting = true;
+              const copy = [...old];
+              copy[idx] = payload;
+              return copy;
+            }
             return [payload, ...old];
           },
         );
+        if (updatedExisting) {
+          void queryClient.invalidateQueries({ queryKey: notificationKeys.all });
+          return;
+        }
       }
+
+      // Instantly update unread count cache for newly created notifications
+      queryClient.setQueryData<number>(
+        notificationKeys.unreadCount(user?.id),
+        (prev) => (prev ?? 0) + 1,
+      );
 
       // Invalidate for eventual background consistency
       void queryClient.invalidateQueries({ queryKey: notificationKeys.all });

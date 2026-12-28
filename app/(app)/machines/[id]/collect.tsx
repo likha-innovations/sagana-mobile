@@ -145,9 +145,28 @@ export default function LinearActuatorCollectScreen() {
 
   const lastActionTime = useRef<number>(0);
   const ackTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const kickedOfflineRef = useRef(false);
   // Monotonically increasing command sequence — catch blocks check this to avoid
   // acting on a stale rejection from an earlier overlapping sendCommand call.
   const cmdSeqRef = useRef<number>(0);
+
+  // Kick operators off the collection/rejection screen if the machine goes offline
+  useEffect(() => {
+    if (!isMachineOffline || isSuccess || kickedOfflineRef.current) return;
+    kickedOfflineRef.current = true;
+    logger.warn("Machine went offline during collection; exiting screen", {
+      machineId: id,
+    });
+    toast({
+      title: "Machine Offline",
+      message: "Returned to machine screen because the machine went offline.",
+      preset: "error",
+    });
+    router.replace({
+      pathname: "/(app)/machines/[id]",
+      params: { id },
+    });
+  }, [id, isMachineOffline, isSuccess, router]);
 
   // Keep screen awake while floor is moving or raised so auto-lock doesn't pause the 5s heartbeat
   useEffect(() => {

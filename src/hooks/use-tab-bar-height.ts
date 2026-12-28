@@ -8,3 +8,11 @@ export const useTabBarHeight = create<{
   height: 0,
   setHeight: (height) => set({ height }),
 }));
+
+export const useManualPanelHeight = create<{
+  height: number;
+  setHeight: (height: number) => void;
+}>((set) => ({
+  height: 0,
+  setHeight: (height) => set({ height }),
+}));
