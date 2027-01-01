@@ -1,3 +1,4 @@
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { forwardRef, useCallback, useMemo } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import {
@@ -15,6 +16,7 @@ export interface PolicyBottomSheetProps {
 
 export const PolicyBottomSheet = forwardRef<BottomSheetModal, PolicyBottomSheetProps>(
   function PolicyBottomSheet({ type, onDismiss }, ref) {
+    const palette = useThemeColors();
     const isTos = type === 'tos';
     const snapPoints = useMemo(() => ['75%', '88%'], []);
 
@@ -47,12 +49,12 @@ export const PolicyBottomSheet = forwardRef<BottomSheetModal, PolicyBottomSheetP
         onDismiss={onDismiss}
         backdropComponent={renderBackdrop}
         backgroundStyle={{
-          backgroundColor: '#FAF9EE',
+          backgroundColor: palette.sheet,
           borderTopLeftRadius: 32,
           borderTopRightRadius: 32,
         }}
         handleIndicatorStyle={{
-          backgroundColor: '#C8C7BE',
+          backgroundColor: palette.handle,
           width: 40,
           height: 4,
         }}

@@ -40,7 +40,7 @@ export function ResendTimer({ onResend, cooldownSeconds = 60 }: ResendTimerProps
           <Text
             className={cn(
               'font-semibold',
-              cooldown > 0 ? 'text-gray-progress' : 'text-primary'
+              cooldown > 0 ? 'text-gray-progress' : 'text-brand-accent'
             )}
           >
             {cooldown > 0 ? t('auth.resendIn', { time: formattedTime }) : t('auth.resend')}

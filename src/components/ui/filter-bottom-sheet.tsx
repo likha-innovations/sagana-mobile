@@ -1,3 +1,4 @@
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { useAppTranslation } from '@/i18n/use-app-translation';
 import { forwardRef, useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -15,7 +16,6 @@ import {
 } from "@gorhom/bottom-sheet";
 import { ChevronRight } from "lucide-react-native";
 import { useDynamicLayout } from "@/hooks/use-layout";
-import { colors } from "@/constants";
 import { Button } from "./button";
 
 interface FilterBottomSheetProps {
@@ -41,6 +41,7 @@ export const FilterBottomSheet = forwardRef<
     },
     ref,
   ) => {
+    const palette = useThemeColors();
     const { t } = useAppTranslation();
     const modal = useRef<BottomSheetModal>(null);
     const { stackScrollPadding, headerPaddingTop } = useDynamicLayout();
@@ -91,11 +92,11 @@ export const FilterBottomSheet = forwardRef<
         backdropComponent={backdrop}
         enablePanDownToClose
         backgroundStyle={{
-          backgroundColor: colors.semantic.background,
+          backgroundColor: palette.canvas,
           borderRadius: 32,
         }}
         handleIndicatorStyle={{
-          backgroundColor: colors.gray.border,
+          backgroundColor: palette.border,
           width: 40,
         }}
       >
@@ -115,7 +116,7 @@ export const FilterBottomSheet = forwardRef<
               }
               className={
                 selection === option
-                  ? "min-h-12 justify-center bg-brand-100 px-8 py-3"
+                  ? "min-h-12 justify-center bg-selection px-8 py-3"
                   : "min-h-12 justify-center px-8 py-3"
               }
             >
@@ -138,7 +139,7 @@ export const FilterBottomSheet = forwardRef<
             <Text className="shrink text-sm font-sans text-foreground">
               {t('common.filterByDateRange')}
             </Text>
-            <ChevronRight size={20} color={colors.semantic.foreground} />
+            <ChevronRight size={20} color={palette.icon} />
           </Pressable>
           <View className="mt-4 px-4">
             <Button

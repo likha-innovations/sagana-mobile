@@ -1,3 +1,4 @@
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useEffect } from 'react';
 import { View } from 'react-native';
@@ -9,7 +10,6 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
-import { colors } from '@/constants';
 
 export interface ProgressBarProps {
   activeStep: number;
@@ -120,9 +120,12 @@ export function ProgressBar({
   height = 6,
   gap = 10,
   pillWidth = 18,
-  activeColor = colors.brand[500],
-  inactiveColor = colors.gray.border,
+  activeColor: activeOverride,
+  inactiveColor: inactiveOverride,
 }: ProgressBarProps) {
+  const palette = useThemeColors();
+  const activeColor = activeOverride ?? palette.accent;
+  const inactiveColor = inactiveOverride ?? palette.border;
   const { t } = useAppTranslation();
   const reducedMotion = useReducedMotion() ?? false;
   const safeSteps = Math.max(1, Math.floor(totalSteps));

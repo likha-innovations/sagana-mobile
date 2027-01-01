@@ -73,7 +73,7 @@ export function OtpInputGroup({ code, onChangeCode, hasError = false }: OtpInput
             className={cn(
               'w-13 h-15.25 rounded-2xl border-[1.5px] bg-background text-2xl font-bold text-foreground',
               hasError
-                ? 'border-destructive text-destructive'
+                ? 'border-destructive text-error-text'
                 : isFocused || digit
                   ? 'border-foreground/50'
                   : 'border-input'

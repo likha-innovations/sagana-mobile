@@ -1,3 +1,4 @@
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { useAppTranslation } from '@/i18n/use-app-translation';
 import {
   forwardRef,
@@ -124,6 +125,7 @@ export const BirthdayBottomSheet = forwardRef<
   { value, onConfirm, onDismiss, maximumDate, minimumDate },
   ref
 ) {
+  const palette = useThemeColors();
   const { t, label: display } = useAppTranslation();
   const insets = useSafeAreaInsets();
   const bottomSheetRef = useRef<BottomSheetModal>(null);
@@ -205,13 +207,13 @@ export const BirthdayBottomSheet = forwardRef<
       enablePanDownToClose
       enableContentPanningGesture={false}
       handleIndicatorStyle={{
-        backgroundColor: '#C8C7BE',
+        backgroundColor: palette.handle,
         width: 40,
         height: 4,
       }}
       backdropComponent={renderBackdrop}
       backgroundStyle={{
-        backgroundColor: '#FAF9EE',
+        backgroundColor: palette.sheet,
         borderTopLeftRadius: 28,
         borderTopRightRadius: 28,
       }}
@@ -229,7 +231,7 @@ export const BirthdayBottomSheet = forwardRef<
             accessibilityRole="button"
             accessibilityLabel={t('common.cancel')}
           >
-            <X size={24} color="#414141" strokeWidth={2} />
+            <X size={24} color={palette.icon} strokeWidth={2} />
           </Pressable>
 
           <Pressable
@@ -239,7 +241,7 @@ export const BirthdayBottomSheet = forwardRef<
             accessibilityRole="button"
             accessibilityLabel={t('common.confirm')}
           >
-            <Check size={24} color="#718619" strokeWidth={2.5} />
+            <Check size={24} color={palette.accent} strokeWidth={2.5} />
           </Pressable>
         </View>
 
@@ -255,8 +257,8 @@ export const BirthdayBottomSheet = forwardRef<
               }}
               maximumDate={maximumDate ?? new Date()}
               minimumDate={minimumDate ?? new Date(1920, 0, 1)}
-              textColor="#414141"
-              themeVariant="light"
+              textColor={palette.icon}
+              themeVariant={palette.scheme}
               style={{ width: '100%', height: 216 }}
             />
           ) : (
@@ -273,7 +275,7 @@ export const BirthdayBottomSheet = forwardRef<
                   height: ITEM_HEIGHT,
                   left: 12,
                   right: 12,
-                  backgroundColor: '#EAE8DD',
+                  backgroundColor: palette.sheetSelection,
                   borderRadius: 12,
                 }}
               />

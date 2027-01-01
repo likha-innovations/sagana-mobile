@@ -1,3 +1,4 @@
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { useAppTranslation } from '@/i18n/use-app-translation';
 import { localizedNotification } from '@/i18n/alerts';
 import { View, Pressable } from "react-native";
@@ -19,6 +20,7 @@ interface NotificationCardProps {
 }
 
 function getNotificationVisuals(
+  palette: ReturnType<typeof useThemeColors>,
   type: NotificationItem["type"],
   severity: NotificationItem["severity"],
 ) {
@@ -26,7 +28,7 @@ function getNotificationVisuals(
     return {
       Icon: AlertTriangle,
       color: colors.red[500],
-      bgColor: colors.red[50],
+      bgColor: palette.warning,
     };
   }
 
@@ -34,28 +36,28 @@ function getNotificationVisuals(
     case "batch":
       return {
         Icon: Timer,
-        color: colors.brand[500],
-        bgColor: colors.brand[50],
+        color: palette.accent,
+        bgColor: palette.info,
       };
     case "sensor":
       return {
         Icon: Thermometer,
         color: colors.sensors.temperature,
-        bgColor: colors.purple[50],
+        bgColor: palette.sensor,
       };
     case "machine":
     case "automation":
       return {
         Icon: Power,
-        color: colors.brand[500],
-        bgColor: colors.brand[50],
+        color: palette.accent,
+        bgColor: palette.info,
       };
     case "system":
     default:
       return {
         Icon: Bell,
-        color: colors.neutral[500],
-        bgColor: colors.neutral[100],
+        color: palette.icon,
+        bgColor: palette.neutral,
       };
   }
 }
@@ -64,9 +66,11 @@ export function NotificationCard({
   notification,
   onPress,
 }: NotificationCardProps) {
+  const palette = useThemeColors();
   const { language, label } = useAppTranslation();
   const copy = localizedNotification(notification, language);
   const visuals = getNotificationVisuals(
+    palette,
     notification.type,
     notification.severity,
   );
@@ -94,7 +98,7 @@ export function NotificationCard({
         </Text>
       </View>
       {!notification.isRead && (
-        <View className="w-2.5 h-2.5 rounded-full bg-brand-500 self-center" />
+        <View className="w-2.5 h-2.5 rounded-full bg-brand-accent self-center" />
       )}
     </Pressable>
   );

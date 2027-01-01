@@ -3,6 +3,8 @@ import { colors } from "@/constants/colors";
 
 // Native color props (SVG, calendars and sheets) cannot consume utility classes.
 const light = {
+  scheme: "light" as const,
+  switchOff: colors.neutral[300],
   icon: colors.semantic.foreground,
   muted: colors.gray.textIcon,
   subtle: colors.neutral[300],
@@ -28,6 +30,8 @@ const light = {
 };
 
 const dark = {
+  scheme: "dark" as const,
+  switchOff: colors.neutral[500],
   icon: colors.neutral[50],
   muted: colors.neutral[200],
   subtle: colors.neutral[200],

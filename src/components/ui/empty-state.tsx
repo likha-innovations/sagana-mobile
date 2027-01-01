@@ -22,7 +22,7 @@ export function EmptyState({
         resizeMode="contain"
         accessibilityLabel={t('common.saganaSleepingMascot')}
       />
-      <Text className="text-center font-sans text-sm text-[#AFAEA7]">
+      <Text className="text-center font-sans text-sm text-muted-foreground">
         {message}
       </Text>
       {action ? (

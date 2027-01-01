@@ -2,9 +2,10 @@ import { useCallback, useState } from "react";
 import { RefreshControl } from "react-native";
 import { onlineManager, useQueryClient } from "@tanstack/react-query";
 import NetInfo from "@react-native-community/netinfo";
-import { colors } from "@/constants";
+import { useThemeColors } from "@/hooks/use-theme-colors";
 
 export function usePullToRefresh(onRefresh?: () => Promise<unknown>) {
+  const palette = useThemeColors();
   const queryClient = useQueryClient();
   const [refreshing, setRefreshing] = useState(false);
 
@@ -30,8 +31,9 @@ export function usePullToRefresh(onRefresh?: () => Promise<unknown>) {
     <RefreshControl
       refreshing={refreshing}
       onRefresh={() => void handleRefresh()}
-      tintColor={colors.brand[500]}
-      colors={[colors.brand[500]]}
+      tintColor={palette.accent}
+      progressBackgroundColor={palette.scheme === "dark" ? palette.sheet : undefined}
+      colors={[palette.accent]}
     />
   );
 

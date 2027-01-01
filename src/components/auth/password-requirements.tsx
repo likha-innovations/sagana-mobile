@@ -1,3 +1,4 @@
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { useAppTranslation } from '@/i18n/use-app-translation';
 import { View } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -15,6 +16,7 @@ export function PasswordRequirements({
   unmetRequirements,
   hasAttemptedSubmit = false,
 }: PasswordRequirementsProps) {
+  const palette = useThemeColors();
   const { label: display } = useAppTranslation();
   // Legacy support if unmetRequirements array is explicitly passed without password
   if (unmetRequirements && unmetRequirements.length > 0 && !password) {
@@ -23,7 +25,7 @@ export function PasswordRequirements({
         {unmetRequirements.map((req, index) => (
           <View key={index} className="flex-row items-center gap-2 mt-1">
             <View className="w-1.5 h-1.5 rounded-full bg-destructive" />
-            <Text className="text-sm font-sans text-destructive leading-6">{display(req)}</Text>
+            <Text className="text-sm font-sans text-error-text leading-6">{display(req)}</Text>
           </View>
         ))}
       </View>
@@ -57,7 +59,7 @@ export function PasswordRequirements({
           <View key={rule.id} className="flex-row items-center gap-2">
             {rule.valid ? (
               <View className="w-4 h-4 rounded-full bg-primary/20 items-center justify-center">
-                <Check size={11} color="#718619" strokeWidth={3} />
+                <Check size={11} color={palette.accent} strokeWidth={3} />
               </View>
             ) : isError ? (
               <View className="w-4 h-4 items-center justify-center">
@@ -72,9 +74,9 @@ export function PasswordRequirements({
               className={cn(
                 'shrink text-sm leading-5',
                 rule.valid
-                  ? 'text-primary font-medium'
+                  ? 'text-brand-accent font-medium'
                   : isError
-                  ? 'text-destructive font-sans'
+                  ? 'text-error-text font-sans'
                   : 'text-muted-foreground font-sans'
               )}
             >

@@ -1,3 +1,4 @@
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useState, useEffect, type RefObject, type ReactNode } from 'react';
 import { View, TextInput, Pressable, useWindowDimensions, type TextInputProps } from 'react-native';
@@ -51,6 +52,7 @@ export function FloatingInputField({
   trailingIcon,
   onTrailingPress,
 }: FloatingInputFieldProps) {
+  const palette = useThemeColors();
   const { t } = useAppTranslation();
   const [isFocused, setIsFocused] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -110,7 +112,7 @@ export function FloatingInputField({
     >
       <View className={cn('flex-1 justify-center relative', !stacked && 'h-full')}>
         {stacked ? (
-          <Text className={cn('text-sm font-sans', hasError ? 'text-destructive' : 'text-muted-foreground')}>
+          <Text className={cn('text-sm font-sans', hasError ? 'text-error-text' : 'text-muted-foreground')}>
             {label}
           </Text>
         ) : (
@@ -129,7 +131,7 @@ export function FloatingInputField({
               className={cn(
                 'text-sm select-none',
                 hasError
-                  ? 'text-destructive font-medium'
+                  ? 'text-error-text font-medium'
                   : 'text-muted-foreground font-sans'
               )}
             >
@@ -143,7 +145,7 @@ export function FloatingInputField({
           value={value}
           onChangeText={handleChangeText}
           placeholder={isFloating ? placeholder : undefined}
-          placeholderTextColor="#96958F"
+          placeholderTextColor={palette.hint}
           secureTextEntry={isPassword && !showPassword}
           keyboardType={keyboardType}
           autoCapitalize={autoCapitalize}
@@ -172,7 +174,7 @@ export function FloatingInputField({
             accessibilityRole="button"
             accessibilityLabel={t('common.clearInput')}
           >
-            <X size={16} color="#414141" />
+            <X size={16} color={palette.icon} />
           </Pressable>
         )}
 
@@ -202,9 +204,9 @@ export function FloatingInputField({
             accessibilityLabel={showPassword ? t('common.hidePassword') : t('common.showPassword')}
           >
             {showPassword ? (
-              <EyeOff size={18} color={hasError ? '#E84C4C' : '#414141'} />
+              <EyeOff size={18} color={hasError ? '#E84C4C' : palette.icon} />
             ) : (
-              <Eye size={18} color={hasError ? '#E84C4C' : '#414141'} />
+              <Eye size={18} color={hasError ? '#E84C4C' : palette.icon} />
             )}
           </Pressable>
         )}

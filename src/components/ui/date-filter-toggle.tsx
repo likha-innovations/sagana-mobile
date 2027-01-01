@@ -1,3 +1,4 @@
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { useAppTranslation } from '@/i18n/use-app-translation';
 import { View, Pressable } from "react-native";
 import { Text } from "@/components/ui/text";
@@ -22,10 +23,11 @@ export function DateFilterToggle({
   prominent = false,
   onPressLabel,
 }: DateFilterToggleProps) {
+  const palette = useThemeColors();
   const { t } = useAppTranslation();
   const color = prominent
     ? colors.semantic.primaryForeground
-    : colors.semantic.foreground;
+    : palette.icon;
   return (
     <View
       className={

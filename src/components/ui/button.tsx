@@ -1,3 +1,4 @@
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { forwardRef, type ReactNode, type ElementRef } from 'react';
 import {
   Pressable,
@@ -46,7 +47,7 @@ export const buttonTextVariants = cva('shrink font-semibold text-center select-n
       outline: 'text-foreground',
       destructive: 'text-destructive-foreground',
       ghost: 'text-foreground',
-      link: 'text-primary underline',
+      link: 'text-brand-accent underline',
     },
     size: {
       default: 'text-base',
@@ -93,6 +94,7 @@ export const Button = forwardRef<ElementRef<typeof Pressable>, ButtonProps>(
     },
     ref
   ) => {
+    const palette = useThemeColors();
     const guardPress = usePressGuard(cooldownMs);
     const guardedPress = guardPress((e: any) => {
       if (haptic && Platform.OS !== 'web') {
@@ -117,7 +119,7 @@ export const Button = forwardRef<ElementRef<typeof Pressable>, ButtonProps>(
         {loading ? (
           <ActivityIndicator
             size="small"
-            color={variant === 'outline' || variant === 'ghost' ? '#718619' : '#FAF9EE'}
+            color={variant === 'outline' || variant === 'ghost' ? palette.accent : '#FAF9EE'}
           />
         ) : typeof children === 'string' || title ? (
           <Text

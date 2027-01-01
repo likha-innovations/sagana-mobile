@@ -1,3 +1,4 @@
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { useAppTranslation } from '@/i18n/use-app-translation';
 import {
   forwardRef,
@@ -33,6 +34,7 @@ export const DateRangePicker = forwardRef<
   BottomSheetModal,
   DateRangePickerProps
 >(({ onApply, initialStartDate, initialEndDate, minDate, maxDate }, ref) => {
+  const palette = useThemeColors();
   const { t } = useAppTranslation();
   const modal = useRef<BottomSheetModal>(null);
   const applied = useRef({
@@ -98,14 +100,14 @@ export const DateRangePicker = forwardRef<
       marks[date] = {
         startingDay: date === startDate,
         endingDay: date === last,
-        color: edge ? colors.brand[500] : colors.brand[100],
+        color: edge ? palette.action : palette.selection,
         textColor: edge
           ? colors.semantic.primaryForeground
-          : colors.semantic.foreground,
+          : palette.icon,
       };
     }
     return marks;
-  }, [startDate, endDate]);
+  }, [startDate, endDate, palette]);
   const selectDay = (day: DateData) => {
     if ((lower && day.dateString < lower) || day.dateString > upper) return;
     setSelection((current) => nextRangeSelection(current, day.dateString));
@@ -131,10 +133,10 @@ export const DateRangePicker = forwardRef<
       backdropComponent={backdrop}
       enablePanDownToClose
       backgroundStyle={{
-        backgroundColor: colors.semantic.background,
+        backgroundColor: palette.canvas,
         borderRadius: 32,
       }}
-      handleIndicatorStyle={{ backgroundColor: colors.gray.border, width: 40 }}
+      handleIndicatorStyle={{ backgroundColor: palette.border, width: 40 }}
     >
       <BottomSheetScrollView
         contentContainerStyle={{
@@ -146,7 +148,7 @@ export const DateRangePicker = forwardRef<
           {t('common.selectDateRange')}
         </Text>
         <Calendar
-          key={open ? "open" : "closed"}
+          key={palette.scheme + (open ? "-open" : "-closed")}
           current={initialStartDate ?? applied.current.startDate ?? lower}
           markingType="period"
           markedDates={markedDates}
@@ -154,15 +156,15 @@ export const DateRangePicker = forwardRef<
           minDate={lower}
           maxDate={upper}
           theme={{
-            calendarBackground: colors.semantic.background,
-            textSectionTitleColor: colors.gray.textIcon,
-            selectedDayBackgroundColor: colors.brand[500],
+            calendarBackground: palette.canvas,
+            textSectionTitleColor: palette.muted,
+            selectedDayBackgroundColor: palette.action,
             selectedDayTextColor: colors.semantic.primaryForeground,
-            todayTextColor: colors.brand[500],
-            dayTextColor: colors.semantic.foreground,
-            textDisabledColor: colors.gray.textIcon,
-            arrowColor: colors.semantic.foreground,
-            monthTextColor: colors.semantic.foreground,
+            todayTextColor: palette.accent,
+            dayTextColor: palette.icon,
+            textDisabledColor: palette.muted,
+            arrowColor: palette.icon,
+            monthTextColor: palette.icon,
             textDayFontFamily: "SpotifyMix-Regular",
             textMonthFontFamily: "SpotifyMix-Bold",
             textDayHeaderFontFamily: "SpotifyMix-Regular",

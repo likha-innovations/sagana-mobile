@@ -1,3 +1,4 @@
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import {
@@ -55,6 +56,7 @@ export function FloatingInput({
   inputRef,
   containerClassName,
 }: FloatingInputProps) {
+  const palette = useThemeColors();
   const { t, label: display } = useAppTranslation();
   const internalRef = useRef<TextInput | null>(null);
   const resolvedRef = inputRef ?? internalRef;
@@ -105,7 +107,7 @@ export function FloatingInput({
       >
         <View className={cn('flex-1 justify-center relative', !stacked && 'h-full')}>
           {stacked ? (
-            <Text className={cn('text-sm font-sans', isInvalid ? 'text-destructive' : 'text-muted-foreground')}>
+            <Text className={cn('text-sm font-sans', isInvalid ? 'text-error-text' : 'text-muted-foreground')}>
               {label}
             </Text>
           ) : (
@@ -124,7 +126,7 @@ export function FloatingInput({
                 className={cn(
                   'text-sm select-none',
                   isInvalid
-                    ? 'text-destructive font-medium'
+                    ? 'text-error-text font-medium'
                     : 'text-muted-foreground font-sans',
                 )}
               >
@@ -142,7 +144,7 @@ export function FloatingInput({
             }}
             editable={editable}
             maxLength={maxLength}
-            placeholderTextColor={isInvalid ? '#E84C4C' : '#96958F'}
+            placeholderTextColor={isInvalid ? '#E84C4C' : palette.hint}
             secureTextEntry={isPassword && !showPassword}
             keyboardType={keyboardType}
             autoCapitalize={autoCapitalize}
@@ -171,7 +173,7 @@ export function FloatingInput({
               accessibilityRole="button"
               accessibilityLabel={t('common.clearInput')}
             >
-              <X size={16} color="#414141" />
+              <X size={16} color={palette.icon} />
             </Pressable>
           )}
 
@@ -184,9 +186,9 @@ export function FloatingInput({
               accessibilityLabel={showPassword ? t('common.hidePassword') : t('common.showPassword')}
             >
               {showPassword ? (
-                <EyeOff size={18} color="#414141" />
+                <EyeOff size={18} color={palette.icon} />
               ) : (
-                <Eye size={18} color="#414141" />
+                <Eye size={18} color={palette.icon} />
               )}
             </Pressable>
           )}
@@ -200,7 +202,7 @@ export function FloatingInput({
       </Pressable>
 
       {error ? (
-        <Text className="text-sm font-sans text-destructive mt-1 ml-1">
+        <Text className="text-sm font-sans text-error-text mt-1 ml-1">
           {display(error)}
         </Text>
       ) : null}

@@ -1,3 +1,4 @@
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useState, forwardRef, type ReactNode } from "react";
 import {
@@ -8,7 +9,6 @@ import {
 } from "react-native";
 import { Text } from "@/components/ui/text";
 import { Eye, EyeOff } from "lucide-react-native";
-import { colors } from "@/constants";
 import { cn, hasEmoji } from "@/lib/utils";
 
 export interface InputProps extends TextInputProps {
@@ -43,6 +43,7 @@ export const Input = forwardRef<TextInput, InputProps>(
     },
     ref,
   ) => {
+    const palette = useThemeColors();
     const { t, label: display } = useAppTranslation();
     const [showPassword, setShowPassword] = useState(false);
     const [isFocused, setIsFocused] = useState(false);
@@ -72,7 +73,7 @@ export const Input = forwardRef<TextInput, InputProps>(
             )}
             <TextInput
               ref={ref}
-              placeholderTextColor={colors.gray.textIcon}
+              placeholderTextColor={palette.muted}
               secureTextEntry={isSecure}
               maxLength={maxLength}
               onChangeText={
@@ -109,9 +110,9 @@ export const Input = forwardRef<TextInput, InputProps>(
               }
             >
               {showPassword ? (
-                <EyeOff size={18} color={colors.semantic.foreground} />
+                <EyeOff size={18} color={palette.icon} />
               ) : (
-                <Eye size={18} color={colors.semantic.foreground} />
+                <Eye size={18} color={palette.icon} />
               )}
             </Pressable>
           )}
@@ -122,7 +123,7 @@ export const Input = forwardRef<TextInput, InputProps>(
         </View>
 
         {error ? (
-          <Text className="text-sm font-sans text-destructive mt-1">
+          <Text className="text-sm font-sans text-error-text mt-1">
             {display(error)}
           </Text>
         ) : hint ? (

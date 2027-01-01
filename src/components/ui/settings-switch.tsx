@@ -1,3 +1,4 @@
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { useEffect } from "react";
 import { Pressable } from "react-native";
 import type { LucideIcon } from "lucide-react-native";
@@ -29,6 +30,7 @@ export function SettingsSwitch({
   disabled,
   onToggle,
 }: Props) {
+  const palette = useThemeColors();
   const guard = usePressGuard(180);
   const reduced = useReducedMotion();
   const position = useSharedValue(Number(checked));
@@ -50,7 +52,7 @@ export function SettingsSwitch({
     backgroundColor: interpolateColor(
       position.value,
       [0, 1],
-      [colors.neutral[300], colors.brand[500]],
+      [palette.switchOff, colors.brand[500]],
     ),
   }));
   const thumb = useAnimatedStyle(() => ({
@@ -73,7 +75,7 @@ export function SettingsSwitch({
       onPress={guard(onToggle)}
       className="min-h-15 flex-row items-center gap-4 rounded-lg px-4.5 py-2"
     >
-      <Icon size={18} color={colors.neutral[300]} />
+      <Icon size={18} color={palette.subtle} />
       <Text className="ml-1 flex-1 font-sans text-sm text-foreground">
         {label}
       </Text>

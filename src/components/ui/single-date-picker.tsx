@@ -1,3 +1,4 @@
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useEffect, useMemo, useState } from "react";
 import { Modal, Pressable, View, Text } from "react-native";
@@ -23,6 +24,7 @@ export function SingleDatePicker({
   minDate,
   maxDate,
 }: SingleDatePickerProps) {
+  const palette = useThemeColors();
   const { t } = useAppTranslation();
   const initial = initialDate ? format(initialDate, "yyyy-MM-dd") : undefined;
   const [selected, setSelected] = useState<string | undefined>(initial);
@@ -48,11 +50,11 @@ export function SingleDatePicker({
     return {
       [selected]: {
         selected: true,
-        selectedColor: colors.brand[500],
+        selectedColor: palette.action,
         selectedTextColor: colors.semantic.primaryForeground,
       },
     };
-  }, [selected]);
+  }, [selected, palette]);
 
   const selectDay = (day: DateData) => {
     if ((lower && day.dateString < lower) || day.dateString > upper) return;
@@ -78,22 +80,22 @@ export function SingleDatePicker({
             {t('common.selectDate')}
           </Text>
           <Calendar
-            key={visible ? "open" : "closed"}
+            key={palette.scheme + (visible ? "-open" : "-closed")}
             current={selected ?? lower ?? format(new Date(), "yyyy-MM-dd")}
             markedDates={markedDates}
             onDayPress={selectDay}
             minDate={lower}
             maxDate={upper}
             theme={{
-              calendarBackground: colors.semantic.background,
-              textSectionTitleColor: colors.gray.textIcon,
-              selectedDayBackgroundColor: colors.brand[500],
+              calendarBackground: palette.canvas,
+              textSectionTitleColor: palette.muted,
+              selectedDayBackgroundColor: palette.action,
               selectedDayTextColor: colors.semantic.primaryForeground,
-              todayTextColor: colors.brand[500],
-              dayTextColor: colors.semantic.foreground,
-              textDisabledColor: colors.gray.textIcon,
-              arrowColor: colors.semantic.foreground,
-              monthTextColor: colors.semantic.foreground,
+              todayTextColor: palette.accent,
+              dayTextColor: palette.icon,
+              textDisabledColor: palette.muted,
+              arrowColor: palette.icon,
+              monthTextColor: palette.icon,
               textDayFontFamily: "SpotifyMix-Regular",
               textMonthFontFamily: "SpotifyMix-Bold",
               textDayHeaderFontFamily: "SpotifyMix-Regular",
