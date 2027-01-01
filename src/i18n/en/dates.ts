@@ -1,0 +1,23 @@
+export default {
+  "january": "January",
+  "february": "February",
+  "march": "March",
+  "april": "April",
+  "may": "May",
+  "june": "June",
+  "july": "July",
+  "august": "August",
+  "september": "September",
+  "october": "October",
+  "november": "November",
+  "december": "December",
+  "today": "Today",
+  "lastSevenDays": "Last 7 days",
+  "last31Days": "Last 31 days",
+  "earlier": "Earlier",
+  "justNow": "Just now",
+  "hM": "{{hours}}h {{minutes}}m",
+  "mAgo": "{{minutes}}m ago",
+  "hAgo": "{{hours}}h ago",
+  "dAgo": "{{days}}d ago"
+};

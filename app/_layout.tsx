@@ -2,6 +2,7 @@ import '../global.css';
 import { useEffect, useState } from 'react';
 import { Stack, useNavigationContainerRef, useRouter, useSegments } from 'expo-router';
 import * as Sentry from '@sentry/react-native';
+import { LanguageProvider } from '@/i18n/language-provider';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import * as SplashScreen from 'expo-splash-screen';
@@ -315,11 +316,13 @@ function RootLayout() {
       >
         <AuthProvider>
           <QueryClientProvider client={queryClient}>
+            <LanguageProvider>
             <BottomSheetModalProvider>
               <StatusBar style="dark" />
               <AuthProtectedNavigation />
               <Toast />
             </BottomSheetModalProvider>
+            </LanguageProvider>
           </QueryClientProvider>
         </AuthProvider>
       </ClerkProvider>
