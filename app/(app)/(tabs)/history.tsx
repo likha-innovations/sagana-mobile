@@ -1,3 +1,4 @@
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { useAppTranslation } from '@/i18n/use-app-translation';
 import { createLogger } from "@/lib/logger";
 import { useCallback, useEffect, useState } from "react";
@@ -16,7 +17,6 @@ import { useDynamicLayout } from "@/hooks/use-layout";
 import { usePullToRefresh } from "@/hooks/use-pull-to-refresh";
 import { filterCompletedBatches, historyRange } from "@/lib/history";
 import type { DateRange } from "@/types/history";
-import { colors } from "@/constants";
 import { Input } from "@/components/ui/input";
 import { CompletedBatchCard } from "@/components/dashboard/completed-batch-card";
 import { HistoryHeader } from "@/components/history/history-header";
@@ -29,6 +29,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 const logger = createLogger("HistoryScreen");
 
 export default function HistoryScreen() {
+  const palette = useThemeColors();
   const { t } = useAppTranslation();
   useFocusEffect(
     useCallback(() => {
@@ -114,7 +115,7 @@ export default function HistoryScreen() {
                 containerClassName="mb-0"
                 controlClassName="rounded-2xl border-[1.5px] border-border"
                 className="font-sans"
-                trailingIcon={<Search size={20} color={colors.gray.textIcon} />}
+                trailingIcon={<Search size={20} color={palette.muted} />}
               />
               <Text className="text-base font-bold text-foreground">
                 {t('history.completedBatches')}

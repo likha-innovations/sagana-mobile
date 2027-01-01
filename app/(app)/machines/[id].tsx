@@ -1,3 +1,4 @@
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useCallback, useState, useEffect, useRef } from "react";
 import {
@@ -129,6 +130,7 @@ let machineDetailScrollView: ScrollView | null = null;
 let lastScrolledSensorKey = "";
 
 export default function MachineDetailsDashboard() {
+  const palette = useThemeColors();
   const { t, label: display } = useAppTranslation();
   const { id, section } = useLocalSearchParams<{ id: string; section?: string }>();
   const router = useSafeRouter();
@@ -207,7 +209,7 @@ export default function MachineDetailsDashboard() {
           accessibilityLabel={t('common.back')}
           className="min-h-12 min-w-12 items-center justify-center -ml-3"
         >
-          <ChevronLeft size={24} color={colors.semantic.foreground} />
+          <ChevronLeft size={24} color={palette.icon} />
         </Pressable>
         <Text className="flex-1 text-base font-bold text-foreground">
           {machine?.name ?? "Machine"}
@@ -225,7 +227,7 @@ export default function MachineDetailsDashboard() {
               {state.disconnected ? (
                 <RadioOff size={24} color={colors.red[500]} />
               ) : (
-                <Radio size={24} color={colors.brand[500]} />
+                <Radio size={24} color={palette.accent} />
               )}
             </View>
             <Pressable
@@ -239,7 +241,7 @@ export default function MachineDetailsDashboard() {
                 })
               }
             >
-              <Settings size={24} color={colors.semantic.foreground} />
+              <Settings size={24} color={palette.icon} />
             </Pressable>
           </>
         )}
@@ -304,9 +306,9 @@ export default function MachineDetailsDashboard() {
                         params: { machineId: id },
                       })
                     }
-                    className={`min-h-11 py-2 px-6 rounded-full border border-primary items-center justify-center ${state.disconnected ? "opacity-60" : "active:opacity-85"}`}
+                    className={`min-h-11 py-2 px-6 rounded-full border border-brand-accent items-center justify-center ${state.disconnected ? "opacity-60" : "active:opacity-85"}`}
                   >
-                    <Text className="font-bold text-sm text-primary">
+                    <Text className="font-bold text-sm text-brand-accent">
                       {t('machines.startANewBatch')}
                     </Text>
                   </Pressable>
@@ -319,7 +321,7 @@ export default function MachineDetailsDashboard() {
                 <View className="gap-3">
                   <View
                     style={{ opacity: state.disconnected ? 0.55 : 1 }}
-                    className="rounded-[14px] bg-primary p-6 gap-6"
+                    className="rounded-[14px] bg-metric p-6 gap-6"
                   >
                     <View className="flex-row flex-wrap items-center gap-3">
                       <CompostIcon
@@ -473,7 +475,7 @@ export default function MachineDetailsDashboard() {
                       accessibilityRole="button"
                       onPress={() => router.push({ pathname: "/(app)/machines/[id]/sensors-history", params: { id } })}
                     >
-                      <Text className="font-bold text-sm text-primary">{t('machines.viewHistory')}</Text>
+                      <Text className="font-bold text-sm text-brand-accent">{t('machines.viewHistory')}</Text>
                     </Pressable>
                   </View>
                   <View className="flex-row flex-wrap gap-3" style={{ opacity: state.disconnected ? 0.55 : 1 }}>
@@ -483,7 +485,7 @@ export default function MachineDetailsDashboard() {
                       { label: "Oxygen", icon: Wind, color: colors.sensors.oxygen, value: machine.latestReadings?.oxygen, unit: "%" },
                       { label: "Carbon Dioxide", icon: Cloud, color: colors.sensors.carbonDioxide, value: machine.latestReadings?.co2, unit: " ppm" },
                     ].map((sensor) => (
-                      <SensorStatCard key={sensor.label} icon={sensor.icon} iconColor={sensor.value == null ? colors.gray.textIcon : sensor.color} value={sensor.value == null ? "--" : `${sensor.value}${sensor.unit}`} label={display(sensor.label)} />
+                      <SensorStatCard key={sensor.label} icon={sensor.icon} iconColor={sensor.value == null ? palette.muted : sensor.color} value={sensor.value == null ? "--" : `${sensor.value}${sensor.unit}`} label={display(sensor.label)} />
                     ))}
                   </View>
 
@@ -512,7 +514,7 @@ export default function MachineDetailsDashboard() {
                               <Text className="text-xs font-sans text-muted-foreground">{display(item.label)}</Text>
                               <Text
                                 className="text-base font-bold"
-                                style={{ color: item.value == null ? colors.gray.textIcon : colors.sensors.temperature }}
+                                style={{ color: item.value == null ? palette.muted : colors.sensors.temperature }}
                               >
                                 {item.value == null ? "--" : `${item.value}${item.unit}`}
                               </Text>
@@ -535,7 +537,7 @@ export default function MachineDetailsDashboard() {
                               <Text className="text-xs font-sans text-muted-foreground">{display(item.label)}</Text>
                               <Text
                                 className="text-base font-bold"
-                                style={{ color: item.value == null ? colors.gray.textIcon : colors.sensors.moisture }}
+                                style={{ color: item.value == null ? palette.muted : colors.sensors.moisture }}
                               >
                                 {item.value == null ? "--" : `${item.value}%`}
                               </Text>
@@ -564,7 +566,7 @@ export default function MachineDetailsDashboard() {
                         })
                       }
                     >
-                      <Text className="font-bold text-sm text-primary">
+                      <Text className="font-bold text-sm text-brand-accent">
                         {t('machines.viewLogs')}
                       </Text>
                     </Pressable>
@@ -574,8 +576,8 @@ export default function MachineDetailsDashboard() {
                       const Icon =
                         kind === "aeration" ? Fan : ShowerHead;
                       const color = automation?.enabled
-                        ? colors.brand[500]
-                        : colors.gray.textIcon;
+                        ? palette.accent
+                        : palette.muted;
                       const isAeration = kind === "aeration";
                       const CardComponent = isAeration ? Pressable : View;
                       return (
@@ -645,7 +647,7 @@ export default function MachineDetailsDashboard() {
                               </View>
                             </View>
                             {isAeration && (
-                              <ChevronRight size={20} color={colors.semantic.foreground} />
+                              <ChevronRight size={20} color={palette.icon} />
                             )}
                           </View>
                         </CardComponent>
@@ -678,8 +680,9 @@ function UpdatedAt({
   timestamp?: string;
   disconnected: boolean;
 }) {
+  const palette = useThemeColors();
   const { t, label: display } = useAppTranslation();
-  const color = disconnected ? colors.red[500] : colors.gray.textIcon;
+  const color = disconnected ? colors.red[500] : palette.muted;
   return (
     <View className="flex-row items-center justify-center gap-2 py-1">
       <Clock size={18} color={color} />

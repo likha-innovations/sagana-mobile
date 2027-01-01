@@ -1,3 +1,4 @@
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useRef } from "react";
 import { Pressable } from "react-native";
@@ -6,7 +7,6 @@ import { BottomSheetModal } from "@gorhom/bottom-sheet";
 import { ChevronDown } from "lucide-react-native";
 import { FilterBottomSheet } from "@/components/ui/filter-bottom-sheet";
 import { DateRangePicker } from "@/components/ui/date-range-picker";
-import { colors } from "@/constants";
 import type { DateRange } from "@/types/history";
 
 interface Props {
@@ -25,6 +25,7 @@ export function HistoryDateFilter({
   maxDate,
   onApply,
 }: Props) {
+  const palette = useThemeColors();
   const { t, label } = useAppTranslation();
   const filters = useRef<BottomSheetModal>(null);
   const dates = useRef<BottomSheetModal>(null);
@@ -40,7 +41,7 @@ export function HistoryDateFilter({
         <Text className="shrink text-base font-bold text-foreground">
           {label(selected)}
         </Text>
-        <ChevronDown size={20} color={colors.semantic.foreground} />
+        <ChevronDown size={20} color={palette.icon} />
       </Pressable>
       <FilterBottomSheet
         ref={filters}

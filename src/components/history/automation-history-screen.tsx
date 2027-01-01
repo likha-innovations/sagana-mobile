@@ -1,3 +1,4 @@
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { automationMessage } from '@/i18n/alerts';
 import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useMemo, useState } from "react";
@@ -18,7 +19,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { AutomationLogCard } from "@/components/devices/automation-log-card";
 import { colors } from "@/constants";
 
-function getLogVisuals(type: HistoryEvent["type"], message?: string) {
+function getLogVisuals(palette: ReturnType<typeof useThemeColors>, type: HistoryEvent["type"], message?: string) {
   const isSprinkler =
     type.startsWith("sprinkler") ||
     type.startsWith("moisture") ||
@@ -39,28 +40,29 @@ function getLogVisuals(type: HistoryEvent["type"], message?: string) {
     type === "moisture_dosing_start" ||
     type === "sprinkler_pulse_on"
   ) {
-    return { icon: ShowerHead, color: colors.brand[500] };
+    return { icon: ShowerHead, color: palette.accent };
   }
   if (
     type === "sprinkler_off" ||
     type === "moisture_recovery_reached" ||
     type === "sprinkler_pulse_rest"
   ) {
-    return { icon: ShowerHead, color: colors.gray.textIcon };
+    return { icon: ShowerHead, color: palette.muted };
   }
   if (type === "blower_on" || type === "blower_cycle_on") {
-    return { icon: Fan, color: colors.brand[500] };
+    return { icon: Fan, color: palette.accent };
   }
   if (type === "blower_off" || type === "blower_cycle_rest") {
-    return { icon: Fan, color: colors.gray.textIcon };
+    return { icon: Fan, color: palette.muted };
   }
   return {
     icon: isSprinkler ? ShowerHead : Fan,
-    color: colors.semantic.foreground,
+    color: palette.icon,
   };
 }
 
 export function AutomationHistoryScreen({ scope }: { scope: HistoryScope }) {
+  const palette = useThemeColors();
   const { t, label: display, language } = useAppTranslation();
   const { scrollPaddingBottom } = useDynamicLayout();
   const [filter, setFilter] = useState("All time");
@@ -156,12 +158,12 @@ export function AutomationHistoryScreen({ scope }: { scope: HistoryScope }) {
           ListFooterComponent={
             query.isFetchingNextPage ? (
               <View className="py-4 items-center">
-                <ActivityIndicator size="small" color={colors.brand[500]} />
+                <ActivityIndicator size="small" color={palette.accent} />
               </View>
             ) : null
           }
           renderItem={({ item }) => {
-            const visuals = getLogVisuals(item.type, item.message);
+            const visuals = getLogVisuals(palette, item.type, item.message);
             return (
               <AutomationLogCard
                 icon={visuals.icon}

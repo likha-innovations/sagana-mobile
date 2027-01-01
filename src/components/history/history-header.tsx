@@ -1,3 +1,4 @@
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { useAppTranslation } from '@/i18n/use-app-translation';
 import type { ReactNode } from "react";
 import { View, Pressable, useWindowDimensions } from "react-native";
@@ -7,7 +8,6 @@ import { type Href } from "expo-router";
 import { useSafeRouter } from "@/hooks/use-safe-router";
 import { usePressGuard } from "@/hooks/use-press-guard";
 import { useDynamicLayout } from "@/hooks/use-layout";
-import { colors } from "@/constants";
 
 export function HistoryHeader({
   title,
@@ -22,6 +22,7 @@ export function HistoryHeader({
   onBack?: () => void;
   fallbackHref?: Href;
 }) {
+  const palette = useThemeColors();
   const { t } = useAppTranslation();
   const router = useSafeRouter();
   const guardPress = usePressGuard();
@@ -60,7 +61,7 @@ export function HistoryHeader({
             onPress={handleBack}
             className="min-h-12 min-w-12 items-start justify-center"
           >
-            <ChevronLeft size={24} color={colors.semantic.foreground} />
+            <ChevronLeft size={24} color={palette.icon} />
           </Pressable>
         )}
         <Text

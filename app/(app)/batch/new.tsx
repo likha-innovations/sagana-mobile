@@ -1,3 +1,4 @@
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import {
@@ -44,6 +45,7 @@ interface SelectedFeedstockState {
 }
 
 export default function NewBatchScreen() {
+  const palette = useThemeColors();
   const { t, label: display } = useAppTranslation();
   const router = useSafeRouter();
   const params = useLocalSearchParams<{ machineId?: string }>();
@@ -275,7 +277,7 @@ export default function NewBatchScreen() {
                 hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
                 className="z-10"
               >
-                <ChevronLeft size={24} color="#414141" />
+                <ChevronLeft size={24} color={palette.icon} />
               </TouchableOpacity>
 
               <View className="absolute inset-x-0 items-center justify-center pointer-events-none">
@@ -320,13 +322,13 @@ export default function NewBatchScreen() {
                   </Text>
                   <ChevronDown
                     size={20}
-                    color={machineError ? '#E84C4C' : '#AFAEA7'}
+                    color={machineError ? '#E84C4C' : palette.muted}
                   />
                 </TouchableOpacity>
 
                 {/* Inline Error Helper */}
                 {machineError && (
-                  <Text className="text-sm font-sans text-destructive mt-1">
+                  <Text className="text-sm font-sans text-error-text mt-1">
                     {display(machineError)}
                   </Text>
                 )}
@@ -399,14 +401,14 @@ export default function NewBatchScreen() {
                 </Text>
 
                 {isFeedstocksLoading ? (
-                  <ActivityIndicator color="#718619" className="my-8" />
+                  <ActivityIndicator color={palette.accent} className="my-8" />
                 ) : isFeedstocksError ? (
                   <View className="items-center py-8">
                     <Text className="text-sm font-sans text-foreground text-center">
                       {t('batches.feedstocksCouldNotBeLoaded')}
                     </Text>
                     <TouchableOpacity onPress={() => refetchFeedstocks()} className="min-h-12 justify-center px-4">
-                      <Text className="text-sm font-bold text-primary">{t('common.tryAgain')}</Text>
+                      <Text className="text-sm font-bold text-brand-accent">{t('common.tryAgain')}</Text>
                     </TouchableOpacity>
                   </View>
                 ) : feedstocks.length === 0 ? (
@@ -427,7 +429,7 @@ export default function NewBatchScreen() {
                             {image ? (
                               <Image source={image} style={{ width: 72, height: 72 }} contentFit="contain" accessible={false} />
                             ) : (
-                              <Sprout size={32} color="#718619" />
+                              <Sprout size={32} color={palette.accent} />
                             )}
                           </View>
                           <Text className="text-xs font-sans text-foreground text-center mt-2 mb-3 min-h-9">
@@ -441,7 +443,7 @@ export default function NewBatchScreen() {
                               onChangeText={(text) => handleWeightChange(feedstock.id, text)}
                               className="flex-1 min-h-12 p-0 text-sm font-sans text-foreground"
                               placeholder="0"
-                              placeholderTextColor="#898981"
+                              placeholderTextColor={palette.placeholder}
                             />
                             <Text className="text-sm font-sans text-muted-foreground ml-1">kg</Text>
                           </View>
@@ -458,7 +460,7 @@ export default function NewBatchScreen() {
                 style={{ bottom: insets.bottom + 12 }}
               >
                 {weightError && (
-                  <Text className="text-sm font-sans text-destructive mb-2 text-center">
+                  <Text className="text-sm font-sans text-error-text mb-2 text-center">
                     {weightError}
                   </Text>
                 )}
@@ -532,12 +534,12 @@ export default function NewBatchScreen() {
             enablePanDownToClose
             backdropComponent={renderBackdrop}
             backgroundStyle={{
-              backgroundColor: '#FAF9EE',
+              backgroundColor: palette.sheet,
               borderTopLeftRadius: 32,
               borderTopRightRadius: 32,
             }}
             handleIndicatorStyle={{
-              backgroundColor: '#DCDBD5',
+              backgroundColor: palette.border,
               width: 40,
               height: 4,
             }}
@@ -547,7 +549,7 @@ export default function NewBatchScreen() {
               style={{ paddingBottom: Math.max(insets.bottom, 20) }}
             >
               {isMachinesLoading || batches.isPending ? (
-                <ActivityIndicator color="#718619" className="my-6" />
+                <ActivityIndicator color={palette.accent} className="my-6" />
               ) : sortedMachines.length === 0 ? (
                 <Text className="text-sm font-sans text-foreground py-4">
                   {t('batches.noMachinesAvailableYet')}
@@ -580,7 +582,7 @@ export default function NewBatchScreen() {
                       </Text>
                       <Text
                         className={`text-sm font-medium ${
-                          isAvailable ? 'text-primary' : 'text-destructive'
+                          isAvailable ? 'text-brand-accent' : 'text-error-text'
                         }`}
                       >
                         {isAvailable ? t('batches.available') : t('dashboard.unavailable')}

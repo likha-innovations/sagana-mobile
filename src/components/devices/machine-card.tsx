@@ -1,3 +1,4 @@
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { useAppTranslation } from '@/i18n/use-app-translation';
 import { View, Pressable, useWindowDimensions } from "react-native";
 import { Text } from "@/components/ui/text";
@@ -32,6 +33,7 @@ export function MachineCard({
   onPress,
   onSensorPress,
 }: MachineCardProps) {
+  const palette = useThemeColors();
   const { t, label: display, language } = useAppTranslation();
   const { width, fontScale } = useWindowDimensions();
   const guardPress = usePressGuard();
@@ -61,14 +63,14 @@ export function MachineCard({
       : `${machine.latestReadings.co2} ppm`;
 
   const tempColor = temp === "--"
-    ? colors.gray.textIcon
+    ? palette.muted
     : colors.sensors.temperature;
   const moistureColor = moisture === "--"
-    ? colors.gray.textIcon
+    ? palette.muted
     : colors.sensors.moisture;
-  const o2Color = o2 === "--" ? colors.gray.textIcon : colors.sensors.oxygen;
+  const o2Color = o2 === "--" ? palette.muted : colors.sensors.oxygen;
   const co2Color = co2 === "--"
-    ? colors.gray.textIcon
+    ? palette.muted
     : colors.sensors.carbonDioxide;
 
   const phaseName = activeBatch?.compostingPhases?.findLast((item) => item.status === "active")?.phaseName;
@@ -77,8 +79,8 @@ export function MachineCard({
     : activeBatch?.latestPrediction?.isStabilized
       ? "Ready to harvest"
       : phaseName || "Composting";
-  const phaseColorClass = isVacant ? "text-muted-foreground" : "text-primary";
-  const phaseIconColor = isVacant ? colors.gray.textIcon : colors.brand[500];
+  const phaseColorClass = isVacant ? "text-muted-foreground" : "text-brand-accent";
+  const phaseIconColor = isVacant ? palette.muted : palette.accent;
   const timeAgo = isVacant ? "--" : formatTimeAgo(machine.latestReadings?.updatedAt);
   const SensorTile = onSensorPress ? Pressable : View;
 
@@ -95,7 +97,7 @@ export function MachineCard({
           {isOffline ? (
             <RadioOff size={20} color={colors.red[500]} />
           ) : (
-            <Radio size={20} color={colors.brand[500]} />
+            <Radio size={20} color={palette.accent} />
           )}
           <Text
             numberOfLines={2}
@@ -107,7 +109,7 @@ export function MachineCard({
         </View>
         <ChevronRight
           size={20}
-          color={colors.semantic.foreground}
+          color={palette.icon}
           strokeWidth={2}
         />
       </View>
@@ -208,7 +210,7 @@ export function MachineCard({
       </View>
 
       {showOfflineWarning && (
-        <Text className="mb-3 text-sm font-sans text-destructive text-left">
+        <Text className="mb-3 text-sm font-sans text-error-text text-left">
           {t('machines.offlineReadingsMayBeOutdated')}
         </Text>
       )}
@@ -227,10 +229,10 @@ export function MachineCard({
         <View className="flex-row items-center gap-1.5 shrink">
           <History
             size={14}
-            color={showOfflineWarning ? colors.red[500] : colors.gray.textIcon}
+            color={showOfflineWarning ? colors.red[500] : palette.muted}
           />
           <Text
-            className={`shrink text-sm font-sans ${showOfflineWarning ? "text-destructive" : "text-muted-foreground"}`}
+            className={`shrink text-sm font-sans ${showOfflineWarning ? "text-error-text" : "text-muted-foreground"}`}
           >
             {display(timeAgo)}
           </Text>

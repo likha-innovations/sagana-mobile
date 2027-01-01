@@ -10,7 +10,6 @@ import { Text } from "@/components/ui/text";
 import { useFocusEffect } from "expo-router";
 import { useSafeRouter } from "@/hooks/use-safe-router";
 import { Box } from "lucide-react-native";
-import { colors } from "@/constants";
 import { useDynamicLayout, usePullToRefresh } from "@/hooks";
 import { useMachines } from "@/hooks/use-machines";
 import { useCompostBatches } from "@/hooks/use-batches";
@@ -75,9 +74,9 @@ export default function MachinesListScreen() {
                   <Pressable
                     accessibilityRole="button"
                     onPress={() => router.push("/(app)/machine-registration/new")}
-                    className="h-11 px-6 rounded-full border border-primary items-center justify-center active:opacity-85"
+                    className="h-11 px-6 rounded-full border border-brand-accent items-center justify-center active:opacity-85"
                   >
-                    <Text className="font-bold text-sm text-primary">
+                    <Text className="font-bold text-sm text-brand-accent">
                       {t('machines.addANewMachine')}
                     </Text>
                   </Pressable>

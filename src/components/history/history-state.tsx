@@ -1,8 +1,8 @@
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { useAppTranslation } from '@/i18n/use-app-translation';
 import { View, Pressable } from "react-native";
 import { Text } from "@/components/ui/text";
 import { CircleAlert } from "lucide-react-native";
-import { colors } from "@/constants";
 
 export function HistoryState({
   message,
@@ -13,17 +13,18 @@ export function HistoryState({
   onRetry?: () => void;
   retrying?: boolean;
 }) {
+  const palette = useThemeColors();
   const { t } = useAppTranslation();
   return (
     <View
       className={
         onRetry
-          ? "gap-3 rounded-2xl border border-brand-200 bg-brand-50 px-5 py-5"
+          ? "gap-3 rounded-2xl border border-info-border bg-info px-5 py-5"
           : "gap-2 px-4 py-6"
       }
     >
       <View className="flex-row items-start gap-3">
-        {onRetry && <CircleAlert size={20} color={colors.brand[700]} />}
+        {onRetry && <CircleAlert size={20} color={palette.strong} />}
         <View className="flex-1 gap-1">
           <Text
             accessibilityLiveRegion="polite"

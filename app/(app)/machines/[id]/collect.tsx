@@ -1,3 +1,4 @@
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useState, useCallback, useEffect, useRef } from "react";
 import {
@@ -40,6 +41,7 @@ const logger = createLogger("LinearActuatorCollectScreen");
 type FloorState = "lowered" | "raising" | "raised" | "dropping";
 
 export default function LinearActuatorCollectScreen() {
+  const palette = useThemeColors();
   const { t, label: display } = useAppTranslation();
   const { id, mode = "collect" } = useLocalSearchParams<{
     id: string;
@@ -616,7 +618,7 @@ export default function LinearActuatorCollectScreen() {
     floorState === "raised" || floorState === "dropping";
   const actuatorIconColor = isButtonDisabled
     ? colors.brand[300]
-    : colors.brand[700];
+    : palette.strong;
 
   return (
     <View
@@ -647,7 +649,7 @@ export default function LinearActuatorCollectScreen() {
             isMoving ? "opacity-30" : "active:opacity-75"
           }`}
         >
-          <ChevronLeft size={24} color={colors.semantic.foreground} />
+          <ChevronLeft size={24} color={palette.icon} />
         </Pressable>
 
         {/* Title & Description */}
@@ -662,7 +664,7 @@ export default function LinearActuatorCollectScreen() {
         <View className="rounded-2xl border border-border bg-card px-4 py-3.5">
           <Text
             className={`shrink text-center text-sm font-bold ${
-              isMiddleDoorOpen ? "text-primary" : "text-foreground"
+              isMiddleDoorOpen ? "text-brand-accent" : "text-foreground"
             }`}
           >
             {isMiddleDoorOpen
@@ -691,17 +693,17 @@ export default function LinearActuatorCollectScreen() {
 
         {/* Machine Offline notice callout */}
         {isMachineOffline && (
-          <View className="mt-4 p-4 rounded-2xl bg-red-50 border border-red-200 flex-row items-start gap-3">
+          <View className="mt-4 p-4 rounded-2xl bg-warning-surface border border-warning-border flex-row items-start gap-3">
             <WifiOff
               size={20}
               color={colors.red[500]}
               style={{ marginTop: 2, flexShrink: 0 }}
             />
             <View className="flex-1">
-              <Text className="text-sm font-bold text-red-900">
+              <Text className="text-sm font-bold text-warning-title">
                 {t('collection.machineIsOffline')}
               </Text>
-              <Text className="text-xs font-sans text-red-700 mt-1 leading-5">
+              <Text className="text-xs font-sans text-warning-copy mt-1 leading-5">
                 {t('collection.theMachineIsCurrentlyDisconnectedFromWiFi')}
               </Text>
             </View>
@@ -718,12 +720,12 @@ export default function LinearActuatorCollectScreen() {
             onPress={handleActuatorToggle}
             className={`w-full min-h-11 px-6 rounded-full border flex-row items-center justify-center gap-2 ${
               isButtonDisabled && !isMoving
-                ? "border-brand-200 bg-background opacity-70"
-                : "border-brand-500 bg-background active:opacity-75"
+                ? "border-info-border bg-background opacity-70"
+                : "border-brand-accent bg-background active:opacity-75"
             }`}
           >
             {isMoving && (
-              <ActivityIndicator size="small" color={colors.brand[700]} />
+              <ActivityIndicator size="small" color={palette.strong} />
             )}
             {!isMoving &&
               !isMachineOffline &&
@@ -736,7 +738,7 @@ export default function LinearActuatorCollectScreen() {
               className={`shrink text-center text-sm font-bold ${
                 isButtonDisabled && !isMoving
                   ? "text-brand-300"
-                  : "text-brand-700"
+                  : "text-brand-strong"
               }`}
             >
               {isMachineOffline && !isMoving
@@ -751,7 +753,7 @@ export default function LinearActuatorCollectScreen() {
           <Text
             className={`shrink text-center text-sm font-bold ${
               floorStatusCard.tone === "success"
-                ? "text-primary"
+                ? "text-brand-accent"
                 : floorStatusCard.tone === "muted"
                   ? "text-muted-foreground"
                   : "text-foreground"
@@ -783,7 +785,7 @@ export default function LinearActuatorCollectScreen() {
         className={`min-h-12 rounded-full items-center justify-center ${
           isReadyToFinish
             ? "bg-primary active:opacity-85"
-            : "bg-brand-200 opacity-60"
+            : "bg-disabled-action opacity-60"
         }`}
       >
         {finishBatch.isPending ? (

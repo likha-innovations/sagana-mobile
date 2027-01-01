@@ -1,3 +1,4 @@
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useState } from "react";
 import { View, useWindowDimensions } from "react-native";
@@ -6,7 +7,6 @@ import { type LucideIcon } from "lucide-react-native";
 import { LineChart, type lineDataItem } from "react-native-gifted-charts";
 import { format, parseISO } from "date-fns";
 import type { ChartPoint } from "@/lib/history";
-import { colors } from "@/constants/colors";
 
 interface SensorTrendGraphProps {
   title: string;
@@ -25,6 +25,7 @@ export function SensorTrendGraph({
   unit,
   maxVal,
 }: SensorTrendGraphProps) {
+  const palette = useThemeColors();
   const { t, label: display } = useAppTranslation();
   const [width, setWidth] = useState(0);
   const { fontScale } = useWindowDimensions();
@@ -98,12 +99,12 @@ export function SensorTrendGraph({
                 xAxisThickness={0}
                 yAxisLabelWidth={44 * fontScale}
                 yAxisTextStyle={{
-                  color: colors.semantic.foreground,
+                  color: palette.icon,
                   fontSize: 11,
                   fontFamily: "SpotifyMix-Regular",
                 }}
                 xAxisLabelTextStyle={{
-                  color: colors.semantic.foreground,
+                  color: palette.icon,
                   fontSize: 11,
                   fontFamily: "SpotifyMix-Regular",
                   width: labelWidth,
@@ -117,7 +118,7 @@ export function SensorTrendGraph({
                 }
                 showFractionalValues
                 roundToDigits={3}
-                rulesColor={colors.semantic.border}
+                rulesColor={palette.border}
                 rulesThickness={1}
                 pointerConfig={{
                   activatePointersOnLongPress: false,
@@ -125,7 +126,7 @@ export function SensorTrendGraph({
                   persistPointer: true,
                   pointerColor: iconColor,
                   radius: 3,
-                  pointerStripColor: colors.neutral[300],
+                  pointerStripColor: palette.subtle,
                   pointerStripWidth: 1,
                   hidePointerForMissingValues: true,
                   autoAdjustPointerLabelPosition: true,

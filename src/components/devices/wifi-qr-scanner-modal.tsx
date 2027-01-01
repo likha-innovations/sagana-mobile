@@ -1,3 +1,4 @@
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useEffect, useRef, useState } from 'react';
 import { Linking, Modal, Pressable, View } from 'react-native';
@@ -19,6 +20,7 @@ export function WifiQrScannerModal({
   onClose,
   onScanned,
 }: WifiQrScannerModalProps) {
+  const palette = useThemeColors();
   const { t } = useAppTranslation();
   const insets = useSafeAreaInsets();
   const [permission, requestPermission] = useCameraPermissions();
@@ -82,14 +84,14 @@ export function WifiQrScannerModal({
             accessibilityLabel={t('registration.closeQrScanner')}
             className="w-11 h-11 rounded-full bg-card border border-border items-center justify-center active:opacity-70"
           >
-            <X size={20} color="#262626" />
+            <X size={20} color={palette.close} />
           </Pressable>
         </View>
 
         {!permission?.granted ? (
           <View className="flex-1 items-center justify-center px-8">
             <View className="w-16 h-16 rounded-2xl bg-card border border-border items-center justify-center mb-4">
-              <Camera size={28} color="#718619" />
+              <Camera size={28} color={palette.accent} />
             </View>
             <Text className="text-lg font-bold text-foreground text-center">
               {t('registration.cameraPermissionNeeded')}
@@ -121,13 +123,13 @@ export function WifiQrScannerModal({
             </View>
 
             {scanError && (
-              <View className="mt-4 p-4 rounded-2xl bg-red-50 border border-destructive/20 flex-row items-center gap-3">
+              <View className="mt-4 p-4 rounded-2xl bg-warning-surface border border-destructive/20 flex-row items-center gap-3">
                 <AlertCircle size={18} color="#E84C4C" style={{ flexShrink: 0 }} />
-                <Text className="text-xs font-sans text-destructive flex-1 leading-relaxed">
+                <Text className="text-xs font-sans text-error-text flex-1 leading-relaxed">
                   {scanError}
                 </Text>
                 <Pressable onPress={handleRetryScan} className="px-2 py-1 active:opacity-70">
-                  <Text className="text-xs font-bold text-primary">{t('common.retry')}</Text>
+                  <Text className="text-xs font-bold text-brand-accent">{t('common.retry')}</Text>
                 </Pressable>
               </View>
             )}

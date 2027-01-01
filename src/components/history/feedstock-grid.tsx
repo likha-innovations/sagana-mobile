@@ -1,9 +1,9 @@
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { useAppTranslation } from '@/i18n/use-app-translation';
 import { View, useWindowDimensions } from "react-native";
 import { Text } from "@/components/ui/text";
 import { Image } from "expo-image";
 import { Sprout } from "lucide-react-native";
-import { colors } from "@/constants";
 import type { BatchFeedstock } from "@/types/batch";
 import { getFeedstockImage } from "@/constants/feedstocks";
 
@@ -12,6 +12,7 @@ export function FeedstockGrid({
 }: {
   feedstocks: BatchFeedstock[];
 }) {
+  const palette = useThemeColors();
   const { label } = useAppTranslation();
   const { width, fontScale } = useWindowDimensions();
   const columns = fontScale > 1.6 ? 1 : width < 360 || fontScale > 1.2 ? 2 : 3;
@@ -34,7 +35,7 @@ export function FeedstockGrid({
               />
             ) : (
               <View className="h-15 w-18.5 items-center justify-center">
-                <Sprout size={24} color={colors.brand[700]} />
+                <Sprout size={24} color={palette.strong} />
               </View>
             )}
             <View className="gap-1">

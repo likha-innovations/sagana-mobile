@@ -1,3 +1,4 @@
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useState } from 'react';
 import { View, Pressable, Platform, Linking, useWindowDimensions } from 'react-native';
@@ -75,6 +76,7 @@ function DeviceCard({
   hasError: boolean;
   onConnect: () => void;
 }) {
+  const palette = useThemeColors();
   const { t } = useAppTranslation();
   const showError = hasError && !isConnecting;
 
@@ -82,16 +84,16 @@ function DeviceCard({
     <Pressable
       onPress={onConnect}
       disabled={isConnecting}
-      className={`flex-row items-center px-4 py-4 mb-3 bg-card border rounded-2xl active:bg-neutral-100 ${
+      className={`flex-row items-center px-4 py-4 mb-3 bg-card border rounded-2xl active:bg-selection-muted ${
         showError ? 'border-destructive' : 'border-border'
       }`}
     >
       <View className="mr-4">
-        <Bluetooth size={20} color={showError ? '#E84C4C' : '#718619'} />
+        <Bluetooth size={20} color={showError ? '#E84C4C' : palette.accent} />
       </View>
       <Text
         className={`flex-1 text-base font-semibold ${
-          showError ? 'text-destructive' : 'text-foreground'
+          showError ? 'text-error-text' : 'text-foreground'
         }`}
       >
         {device.name || t('registration.unknownDevice')}
@@ -100,7 +102,7 @@ function DeviceCard({
         <Text className="text-sm font-sans text-muted-foreground">{t('registration.connecting')}</Text>
       )}
       {showError && (
-        <Text className="text-sm font-semibold text-destructive">{t('registration.errorTryAgain')}</Text>
+        <Text className="text-sm font-semibold text-error-text">{t('registration.errorTryAgain')}</Text>
       )}
     </Pressable>
   );
@@ -125,6 +127,7 @@ export function ConnectStep({
   onConnect: (d: Device) => void;
   onRetry: () => void;
 }) {
+  const palette = useThemeColors();
   const { t, label: display } = useAppTranslation();
   const isBtOffOrDenied =
     !!errorMessage &&
@@ -159,13 +162,13 @@ export function ConnectStep({
         <View className="mt-6">
           <View className="flex-row items-center gap-2 mb-3">
             <AlertCircle size={16} color="#E84C4C" />
-            <Text className="text-sm font-sans text-destructive flex-1">
+            <Text className="text-sm font-sans text-error-text flex-1">
               {display(errorMessage ?? 'Cannot proceed because Bluetooth is turned off.')}
             </Text>
           </View>
           {isBtOffOrDenied ? (
             <Pressable onPress={handleEnableBluetooth}>
-              <Text className="text-sm font-bold text-primary">{t('registration.turnOnMyBluetooth')}</Text>
+              <Text className="text-sm font-bold text-brand-accent">{t('registration.turnOnMyBluetooth')}</Text>
             </Pressable>
           ) : (
             <Pressable
@@ -173,7 +176,7 @@ export function ConnectStep({
               accessibilityRole="button"
               className="self-start active:opacity-70"
             >
-              <Text className="text-sm font-bold text-primary">{t('common.tryAgain')}</Text>
+              <Text className="text-sm font-bold text-brand-accent">{t('common.tryAgain')}</Text>
             </Pressable>
           )}
         </View>
@@ -191,14 +194,14 @@ export function ConnectStep({
 
           {status === 'connected' && connectedDevice ? (
             <View>
-              <Pressable className="flex-row items-center px-4 py-4 mb-3 bg-card border border-primary rounded-2xl">
+              <Pressable className="flex-row items-center px-4 py-4 mb-3 bg-card border border-brand-accent rounded-2xl">
                 <View className="mr-4">
-                  <Bluetooth size={20} color="#718619" />
+                  <Bluetooth size={20} color={palette.accent} />
                 </View>
                 <Text className="flex-1 text-base font-semibold text-foreground">
                   {connectedDevice.name || t('registration.unknownDevice')}
                 </Text>
-                <Text className="text-sm font-bold text-primary">{t('registration.connected')}</Text>
+                <Text className="text-sm font-bold text-brand-accent">{t('registration.connected')}</Text>
               </Pressable>
               {devices
                 .filter((d) => d.id !== connectedDevice.id)
@@ -248,6 +251,7 @@ export function WifiCredentialsStep({
   onDismissError?: () => void;
   onQrAutoSubmit?: () => void;
 }) {
+  const palette = useThemeColors();
   const { t } = useAppTranslation();
   const { fetchWifi, isFetching } = useCurrentWifi();
   const [qrScannerVisible, setQrScannerVisible] = useState(false);
@@ -324,7 +328,7 @@ export function WifiCredentialsStep({
         disabled={isConnecting || isFetching}
         className="self-start mb-4 active:opacity-70 disabled:opacity-40"
       >
-        <Text className="text-sm font-bold text-primary">{t('controls.useMyCurrentWiFiName')}</Text>
+        <Text className="text-sm font-bold text-brand-accent">{t('controls.useMyCurrentWiFiName')}</Text>
       </Pressable>
 
       <View className="flex-row items-center gap-3 mb-4">
@@ -338,10 +342,10 @@ export function WifiCredentialsStep({
         disabled={isConnecting}
         accessibilityRole="button"
         accessibilityLabel={t('registration.scanYourWiFiSQrCode')}
-        className="w-full min-h-12 rounded-full border border-primary flex-row items-center justify-center gap-2 mb-5 active:opacity-75 disabled:opacity-40"
+        className="w-full min-h-12 rounded-full border border-brand-accent flex-row items-center justify-center gap-2 mb-5 active:opacity-75 disabled:opacity-40"
       >
-        <QrCode size={18} color="#718619" />
-        <Text className="text-sm font-bold text-primary">{t('registration.scanYourWiFiSQrCode')}</Text>
+        <QrCode size={18} color={palette.accent} />
+        <Text className="text-sm font-bold text-brand-accent">{t('registration.scanYourWiFiSQrCode')}</Text>
       </Pressable>
 
       <WifiQrScannerModal
@@ -357,7 +361,7 @@ export function WifiCredentialsStep({
       />
 
       <View className="flex-row">
-        <Info size={16} color="#AFAEA7" style={{ marginTop: 2, marginRight: 8, flexShrink: 0 }} />
+        <Info size={16} color={palette.muted} style={{ marginTop: 2, marginRight: 8, flexShrink: 0 }} />
         <Text className="text-xs font-sans text-muted-foreground flex-1 leading-relaxed">
           {t('registration.ifYouEverChangeYourWiFiCredentials')}
         </Text>

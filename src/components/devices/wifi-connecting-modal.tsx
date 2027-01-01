@@ -1,3 +1,4 @@
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { useAppTranslation } from '@/i18n/use-app-translation';
 import { ActivityIndicator, Modal, Pressable, StyleSheet, View } from 'react-native';
 import { BlurView } from 'expo-blur';
@@ -17,6 +18,7 @@ export function WifiConnectingModal({
   errorMessage,
   onDismissError,
 }: WifiConnectingModalProps) {
+  const palette = useThemeColors();
   const { t } = useAppTranslation();
   const showError = !isConnecting && Boolean(errorMessage);
 
@@ -47,7 +49,7 @@ export function WifiConnectingModal({
         >
           {isConnecting ? (
             <View className="items-center py-2">
-              <ActivityIndicator size="large" color="#718619" className="mb-4" />
+              <ActivityIndicator size="large" color={palette.accent} className="mb-4" />
               <Text className="text-base font-bold text-foreground text-center">
                 {t('registration.connectingDeviceToWifi')}
               </Text>

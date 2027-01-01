@@ -1,3 +1,4 @@
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { useAppTranslation } from '@/i18n/use-app-translation';
 import { createLogger } from "@/lib/logger";
 import { useCallback } from "react";
@@ -24,6 +25,7 @@ import { colors } from "@/constants";
 const logger = createLogger("CompletedBatchScreen");
 
 export default function CompletedBatchScreen() {
+  const palette = useThemeColors();
   const { t, label: display } = useAppTranslation();
   const { batchId } = useLocalSearchParams<{ batchId: string }>();
   useFocusEffect(
@@ -67,7 +69,7 @@ export default function CompletedBatchScreen() {
           <View className="gap-8">
             <View className="gap-3">
               <LinearGradient
-                colors={colors.gradient.actionButton.colors}
+                colors={palette.actionGradient}
                 locations={colors.gradient.actionButton.locations}
                 start={colors.gradient.actionButton.start}
                 end={colors.gradient.actionButton.end}
@@ -149,7 +151,7 @@ export default function CompletedBatchScreen() {
                 }
                 className="min-h-15 flex-row items-center gap-4 rounded-lg border border-input px-4 py-3"
               >
-                <ChartSpline size={20} color={colors.semantic.foreground} />
+                <ChartSpline size={20} color={palette.icon} />
                 <Text className="flex-1 text-sm font-sans text-foreground">
                   {t('history.viewSensorReadingsHistory')}
                 </Text>
@@ -164,7 +166,7 @@ export default function CompletedBatchScreen() {
                 }
                 className="min-h-15 flex-row items-center gap-4 rounded-lg border border-input px-4 py-3"
               >
-                <ListClock size={20} color={colors.semantic.foreground} />
+                <ListClock size={20} color={palette.icon} />
                 <Text className="flex-1 text-sm font-sans text-foreground">
                   {t('history.viewAutomationLogs')}
                 </Text>

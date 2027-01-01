@@ -1,3 +1,4 @@
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { useAppTranslation } from '@/i18n/use-app-translation';
 import * as Haptics from "expo-haptics";
 import { useCallback, useState } from "react";
@@ -52,6 +53,7 @@ const logger = createLogger("MachineSettingsScreen");
 type SettingsView = "menu" | "rename" | "wifi-scan" | "wifi-form";
 
 export default function MachineSettingsScreen() {
+  const palette = useThemeColors();
   const { t, label: display } = useAppTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useSafeRouter();
@@ -298,7 +300,7 @@ export default function MachineSettingsScreen() {
           accessibilityState={{ disabled: pending }}
           className="min-h-12 min-w-12 items-center justify-center -ml-3"
         >
-          <ChevronLeft size={24} color={colors.semantic.foreground} />
+          <ChevronLeft size={24} color={palette.icon} />
         </Pressable>
         <Text className="flex-1 text-base font-bold text-foreground">
           {view === "menu"
@@ -318,9 +320,9 @@ export default function MachineSettingsScreen() {
             className="min-h-12 min-w-12 items-center justify-center"
           >
             {pending ? (
-              <ActivityIndicator color={colors.brand[500]} />
+              <ActivityIndicator color={palette.accent} />
             ) : (
-              <Text className="text-sm font-bold text-primary">{t('common.save')}</Text>
+              <Text className="text-sm font-bold text-brand-accent">{t('common.save')}</Text>
             )}
           </Pressable>
         )}
@@ -369,7 +371,7 @@ export default function MachineSettingsScreen() {
                     onPress={openRename}
                     className="min-h-15 rounded-lg border border-border px-4 py-4 flex-row items-center gap-4 bg-card active:bg-muted"
                   >
-                    <PencilLine size={24} color={colors.semantic.foreground} />
+                    <PencilLine size={24} color={palette.icon} />
                     <Text className="flex-1 text-sm font-sans text-foreground">
                       {t('controls.renameMachine2')}
                     </Text>
@@ -380,7 +382,7 @@ export default function MachineSettingsScreen() {
                     onPress={openWifiScan}
                     className="min-h-15 rounded-lg border border-border px-4 py-4 flex-row items-center gap-4 bg-card active:bg-muted"
                   >
-                    <Wifi size={24} color={colors.semantic.foreground} />
+                    <Wifi size={24} color={palette.icon} />
                     <View className="flex-1">
                       <Text className="text-sm font-sans text-foreground">
                         {t('controls.changeWiFiCredentials2')}
@@ -414,7 +416,7 @@ export default function MachineSettingsScreen() {
                   >
                     <AlertTriangle size={24} color={colors.red[500]} />
                     <View className="flex-1">
-                      <Text className="text-sm font-sans text-destructive">
+                      <Text className="text-sm font-sans text-error-text">
                         {t('collection.rejectCurrentBatch')}
                       </Text>
                       {(!activeBatch || disconnected) && (
@@ -433,7 +435,7 @@ export default function MachineSettingsScreen() {
                     className="min-h-15 rounded-lg border border-border px-4 py-4 flex-row items-center gap-4 bg-card active:bg-muted"
                   >
                     <Trash2 size={24} color={colors.red[500]} />
-                    <Text className="flex-1 text-sm font-sans text-destructive">
+                    <Text className="flex-1 text-sm font-sans text-error-text">
                       {t('controls.removeMachine')}
                     </Text>
                   </Pressable>
@@ -463,8 +465,8 @@ export default function MachineSettingsScreen() {
 
               {view === "wifi-scan" && (
                 <View className="flex-1">
-                  <View className="p-4 mb-4 bg-brand-50 border border-brand-200 rounded-2xl flex-row items-center gap-3">
-                    <Info size={20} color="#718619" style={{ flexShrink: 0 }} />
+                  <View className="p-4 mb-4 bg-info border border-info-border rounded-2xl flex-row items-center gap-3">
+                    <Info size={20} color={palette.accent} style={{ flexShrink: 0 }} />
                     <Text className="text-xs font-sans text-foreground flex-1 leading-relaxed">
                       {t('controls.ensureYourMachineIsNearbyAndInPairing')}
                     </Text>
@@ -513,17 +515,17 @@ export default function MachineSettingsScreen() {
                   />
 
                   {error && !provisioningError && !pending && (
-                    <View className="p-4 mb-4 bg-red-50 border border-destructive/20 rounded-2xl flex-row items-center gap-3">
+                    <View className="p-4 mb-4 bg-warning-surface border border-destructive/20 rounded-2xl flex-row items-center gap-3">
                       <AlertCircle
                         size={20}
                         color="#E84C4C"
                         style={{ flexShrink: 0 }}
                       />
                       <View className="flex-1">
-                        <Text className="text-sm font-semibold text-destructive">
+                        <Text className="text-sm font-semibold text-error-text">
                           {t('registration.connectionFailed')}
                         </Text>
-                        <Text className="text-sm font-sans text-destructive mt-0.5 leading-relaxed">
+                        <Text className="text-sm font-sans text-error-text mt-0.5 leading-relaxed">
                           {display(error || provisioningError || "")}
                         </Text>
                       </View>
@@ -566,7 +568,7 @@ export default function MachineSettingsScreen() {
                       disabled={pending || isFetchingWifi}
                       className="active:opacity-70 disabled:opacity-40"
                     >
-                      <Text className="text-sm font-bold text-primary">
+                      <Text className="text-sm font-bold text-brand-accent">
                         {t('controls.useMyCurrentWiFiName')}
                       </Text>
                     </Pressable>
@@ -576,8 +578,8 @@ export default function MachineSettingsScreen() {
                       disabled={pending}
                       className="flex-row items-center gap-1.5 active:opacity-70 disabled:opacity-40"
                     >
-                      <QrCode size={16} color="#718619" />
-                      <Text className="text-sm font-bold text-primary">
+                      <QrCode size={16} color={palette.accent} />
+                      <Text className="text-sm font-bold text-brand-accent">
                         {t('controls.scanWiFiQr')}
                       </Text>
                     </Pressable>

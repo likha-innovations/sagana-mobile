@@ -1,3 +1,4 @@
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useState, useCallback, useEffect } from "react";
 import {
@@ -40,6 +41,7 @@ import {
 const logger = createLogger("AerationSettingsScreen");
 
 export default function AerationSettingsScreen() {
+  const palette = useThemeColors();
   const { t } = useAppTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useSafeRouter();
@@ -318,7 +320,7 @@ export default function AerationSettingsScreen() {
             accessibilityLabel={t('common.back')}
             className="min-h-12 min-w-12 items-center justify-center -ml-3 active:opacity-75"
           >
-            <ChevronLeft size={24} color={colors.semantic.foreground} />
+            <ChevronLeft size={24} color={palette.icon} />
           </Pressable>
           <Text className="text-base font-bold text-foreground ml-1">
             {t('controls.aerationSettings')}
@@ -345,7 +347,7 @@ export default function AerationSettingsScreen() {
             <Text
               className="text-sm font-bold"
               style={{
-                color: isAerationOn ? colors.brand[500] : colors.gray.textIcon,
+                color: isAerationOn ? palette.accent : palette.muted,
               }}
             >
               {isAerationOn ? t('controls.on') : t('controls.off')}
@@ -384,27 +386,27 @@ export default function AerationSettingsScreen() {
             onPress={handleSelectDefaultMode}
             className={`rounded-2xl p-4 flex-row items-center justify-between mb-3 border ${
               isDefaultMode
-                ? "border-brand-500 bg-brand-50/50"
+                ? "border-brand-accent bg-info/50"
                 : "border-border bg-card active:opacity-75"
             }`}
           >
             <View className="flex-row items-center gap-3.5 flex-1 pr-2">
               <View
                 className={`w-10 h-10 rounded-full items-center justify-center ${
-                  isDefaultMode ? "bg-brand-100" : "bg-neutral-100"
+                  isDefaultMode ? "bg-selection" : "bg-selection-muted"
                 }`}
               >
                 <Fan
                   size={20}
                   color={
-                    isDefaultMode ? colors.brand[500] : colors.gray.textIcon
+                    isDefaultMode ? palette.accent : palette.muted
                   }
                 />
               </View>
               <View className="flex-1">
                 <Text
                   className={`text-sm font-bold ${
-                    isDefaultMode ? "text-brand-900" : "text-foreground"
+                    isDefaultMode ? "text-info-foreground" : "text-foreground"
                   }`}
                 >
                   {t('controls.defaultMode')}
@@ -429,7 +431,7 @@ export default function AerationSettingsScreen() {
             onPress={handleOpenCustomModal}
             className={`rounded-2xl p-4 border ${
               isCustomMode
-                ? "border-brand-500 bg-brand-50/50"
+                ? "border-brand-accent bg-info/50"
                 : "border-border bg-card active:opacity-75"
             }`}
           >
@@ -437,20 +439,20 @@ export default function AerationSettingsScreen() {
               <View className="flex-row items-center gap-3.5 flex-1 pr-2">
                 <View
                   className={`w-10 h-10 rounded-full items-center justify-center ${
-                    isCustomMode ? "bg-brand-100" : "bg-neutral-100"
+                    isCustomMode ? "bg-selection" : "bg-selection-muted"
                   }`}
                 >
                   <Settings2
                     size={20}
                     color={
-                      isCustomMode ? colors.brand[500] : colors.gray.textIcon
+                      isCustomMode ? palette.accent : palette.muted
                     }
                   />
                 </View>
                 <View className="flex-1">
                   <Text
                     className={`text-sm font-bold ${
-                      isCustomMode ? "text-brand-900" : "text-foreground"
+                      isCustomMode ? "text-info-foreground" : "text-foreground"
                     }`}
                   >
                     {t('controls.customMode')}
@@ -463,18 +465,18 @@ export default function AerationSettingsScreen() {
               <ChevronRight
                 size={20}
                 color={
-                  isCustomMode ? colors.brand[700] : colors.gray.textIcon
+                  isCustomMode ? palette.strong : palette.muted
                 }
               />
             </View>
 
             {/* When Custom Mode is active, show the current ON / OFF duration */}
             {isCustomMode && (
-              <View className="mt-3 pt-3 border-t border-brand-200/60 flex-row items-center justify-between">
+              <View className="mt-3 pt-3 border-t border-info-border/60 flex-row items-center justify-between">
                 <Text className="text-xs font-sans text-muted-foreground">
                   {t('controls.configuredCycle')}
                 </Text>
-                <Text className="text-xs font-bold text-brand-700">
+                <Text className="text-xs font-bold text-brand-strong">
                   {t('common.cycle', { count: config.onMinutes, off: config.offMinutes })}
                 </Text>
               </View>
@@ -514,7 +516,7 @@ export default function AerationSettingsScreen() {
                   <Text className="text-sm font-sans text-foreground">
                     {t('controls.onDuration')}
                   </Text>
-                  <View className="flex-row items-center bg-brand-100 rounded-full p-1.5 gap-3">
+                  <View className="flex-row items-center bg-selection rounded-full p-1.5 gap-3">
                     <Pressable
                       accessibilityRole="button"
                       accessibilityLabel={t('controls.decreaseOnDuration')}
@@ -555,7 +557,7 @@ export default function AerationSettingsScreen() {
                   <Text className="text-sm font-sans text-foreground">
                     {t('controls.offDuration')}
                   </Text>
-                  <View className="flex-row items-center bg-brand-100 rounded-full p-1.5 gap-3">
+                  <View className="flex-row items-center bg-selection rounded-full p-1.5 gap-3">
                     <Pressable
                       accessibilityRole="button"
                       accessibilityLabel={t('controls.decreaseOffInterval')}
@@ -592,7 +594,7 @@ export default function AerationSettingsScreen() {
                 </View>
 
                 {/* Cycle Summary */}
-                <Text className="text-sm font-bold text-primary text-center mt-6">
+                <Text className="text-sm font-bold text-brand-accent text-center mt-6">
                   {t('common.cycle', { count: tempOnMinutes, off: tempOffMinutes })}
                 </Text>
 

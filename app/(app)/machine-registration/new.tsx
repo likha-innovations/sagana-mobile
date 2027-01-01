@@ -1,3 +1,4 @@
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useEffect, useState } from 'react';
 import {
@@ -41,6 +42,7 @@ import {
 const logger = createLogger('AddMachineScreen');
 
 export default function AddMachineScreen() {
+  const palette = useThemeColors();
   const { t, label: display } = useAppTranslation();
   const router = useSafeRouter();
   const { user } = useAuthContext();
@@ -359,7 +361,7 @@ export default function AddMachineScreen() {
           isBluetoothOn ? (
             <View className="mb-4 items-center">
               <View className="flex-row items-start gap-2 mb-2.5 px-2">
-                <Info size={16} color="#AFAEA7" style={{ marginTop: 1, flexShrink: 0 }} />
+                <Info size={16} color={palette.muted} style={{ marginTop: 1, flexShrink: 0 }} />
                 <Text className="text-xs font-sans text-muted-foreground flex-1 leading-relaxed">
                   {t('registration.bluetoothIsNoLongerNeededSinceYourMachine')}
                 </Text>
@@ -370,7 +372,7 @@ export default function AddMachineScreen() {
                 accessibilityLabel={t('registration.turnOffMyBluetooth')}
                 className="py-1.5 active:opacity-70"
               >
-                <Text className="text-sm font-bold text-primary">
+                <Text className="text-sm font-bold text-brand-accent">
                   {t('registration.turnOffMyBluetooth')}
                 </Text>
               </Pressable>
@@ -398,7 +400,7 @@ export default function AddMachineScreen() {
                   accessibilityRole="button"
                   accessibilityLabel={t('common.goBack')}
                 >
-                  <ChevronLeft size={24} color="#414141" />
+                  <ChevronLeft size={24} color={palette.icon} />
                 </Pressable>
               ) : (
                 <View className="w-11" />
