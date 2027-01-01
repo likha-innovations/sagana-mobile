@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import { Uniwind } from "uniwind";
 import { StatusBar } from "expo-status-bar";
 import { Stack, Redirect } from "expo-router";
@@ -7,13 +7,17 @@ import { useSocket } from "@/hooks/use-socket";
 import { useUserSettings } from "@/hooks/use-user-settings";
 import { LoadingScreen } from "@/components/ui/loading-screen";
 
-export default function AppLayout() {
-  const { isSignedIn, isLoaded, user } = useAuthContext();
+function AppTheme() {
   const theme = useUserSettings().data?.theme ?? "light";
-  useEffect(() => {
+  useLayoutEffect(() => {
     Uniwind.setTheme(theme);
   }, [theme]);
   useEffect(() => () => Uniwind.setTheme("light"), []);
+  return <StatusBar style={theme === "dark" ? "light" : "dark"} />;
+}
+
+export default function AppLayout() {
+  const { isSignedIn, isLoaded, user } = useAuthContext();
   useSocket();
 
   if (!isLoaded) return <LoadingScreen />;
@@ -24,7 +28,7 @@ export default function AppLayout() {
 
   return (
     <>
-      <StatusBar style={theme === "dark" ? "light" : "dark"} />
+      <AppTheme />
       <Stack
         screenOptions={{ headerShown: false, animation: "slide_from_right" }}
       >

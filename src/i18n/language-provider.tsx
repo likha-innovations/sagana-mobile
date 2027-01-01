@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { I18nextProvider } from 'react-i18next';
 import { LocaleConfig } from 'react-native-calendars';
 import { useAuthContext } from '@/context/auth-context';
@@ -24,6 +24,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const { data } = useUserSettings();
   const [guest, setGuestLanguage] = useState<Language>('en');
   const language = resolveLanguage(isSignedIn, data?.language, guest);
+  // A theme or notification update should not invalidate every translated screen.
+  const value = useMemo(() => ({ language, setGuestLanguage }), [language]);
 
   useEffect(() => {
     LocaleConfig.defaultLocale = language === 'tl' ? 'tl' : defaultLocale;
@@ -35,7 +37,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   return (
     <I18nextProvider i18n={i18n}>
-      <LanguageContext.Provider value={{ language, setGuestLanguage }}>
+      <LanguageContext.Provider value={value}>
         {children}
       </LanguageContext.Provider>
     </I18nextProvider>

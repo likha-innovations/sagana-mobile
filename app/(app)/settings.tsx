@@ -1,4 +1,4 @@
-import { useAppTranslation } from '@/i18n/use-app-translation';
+import { useAppTranslation } from "@/i18n/use-app-translation";
 import { Pressable, ScrollView, View, useWindowDimensions } from "react-native";
 import {
   Bell,
@@ -8,6 +8,8 @@ import {
   Smartphone,
   Sun,
 } from "lucide-react-native";
+import Animated, { useReducedMotion } from "react-native-reanimated";
+import { useCSSVariable } from "uniwind";
 import { Button } from "@/components/ui/button";
 import { SettingsSwitch } from "@/components/ui/settings-switch";
 import { Text } from "@/components/ui/text";
@@ -28,19 +30,36 @@ export default function SettingsScreen() {
   const { mutateAsync, isPending, isError: saveFailed } = useUpdateSettings();
   const dark = data?.theme === "dark";
   const ink = dark ? colors.neutral[50] : colors.neutral[500];
+  const reducedMotion = useReducedMotion();
+  const [background, card, border, secondary] = useCSSVariable([
+    "--color-background",
+    "--color-card",
+    "--color-border",
+    "--color-secondary",
+  ]);
+  const fade = {
+    transitionProperty: ["backgroundColor", "borderColor"],
+    transitionDuration: reducedMotion ? 0 : 180,
+    transitionTimingFunction: "ease-out" as const,
+  };
+  const cardStyle = {
+    ...fade,
+    backgroundColor: typeof card === "string" ? card : colors.semantic.card,
+    borderColor: typeof border === "string" ? border : colors.semantic.border,
+  };
   const choices = [
     {
       key: "theme",
-      title: t('settings.appearance'),
+      title: t("settings.appearance"),
       Icon: dark ? Moon : Sun,
       options: [
-        ["light", t('settings.light')],
-        ["dark", t('settings.dark')],
+        ["light", t("settings.light")],
+        ["dark", t("settings.dark")],
       ],
     },
     {
       key: "language",
-      title: t('settings.language'),
+      title: t("settings.language"),
       Icon: Languages,
       options: [
         ["en", "English"],
@@ -50,13 +69,20 @@ export default function SettingsScreen() {
   ] as const;
 
   return (
-    <View
-      className="flex-1 bg-background px-4"
-      style={{ paddingTop: screenPaddingTop }}
+    <Animated.View
+      className="flex-1 px-4"
+      style={{
+        ...fade,
+        backgroundColor:
+          typeof background === "string"
+            ? background
+            : colors.semantic.background,
+        paddingTop: screenPaddingTop,
+      }}
     >
       <View className="mb-5 flex-row items-center">
         <Pressable
-          accessibilityLabel={t('common.back')}
+          accessibilityLabel={t("common.back")}
           accessibilityRole="button"
           className="-ml-3 h-12 w-12 items-center justify-center"
           onPress={() =>
@@ -69,7 +95,7 @@ export default function SettingsScreen() {
           accessibilityRole="header"
           className="text-base font-bold text-foreground"
         >
-          {t('settings.settings')}
+          {t("settings.settings")}
         </Text>
       </View>
       <ScrollView
@@ -83,16 +109,18 @@ export default function SettingsScreen() {
                 accessibilityRole="alert"
                 className="text-sm text-foreground"
               >
-                {t('settings.couldnTLoadSettings')}
+                {t("settings.couldnTLoadSettings")}
               </Text>
               <Button
                 variant="outline"
-                title={t('common.tryAgain')}
+                title={t("common.tryAgain")}
                 onPress={() => void refetch()}
               />
             </View>
           ) : (
-            <Text className="text-sm text-foreground">{t('settings.loadingSettings')}</Text>
+            <Text className="text-sm text-foreground">
+              {t("settings.loadingSettings")}
+            </Text>
           )
         ) : (
           <View className="gap-8">
@@ -102,29 +130,34 @@ export default function SettingsScreen() {
                   accessibilityRole="header"
                   className="text-base font-bold text-foreground"
                 >
-                  {t('dashboard.notifications')}
+                  {t("dashboard.notifications")}
                 </Text>
                 {(["inApp", "push"] as const).map((key) => {
                   const checked = data.notifications?.[key] ?? false;
                   return (
-                    <SettingsSwitch
+                    <Animated.View
                       key={key}
-                      label={
-                        key === "inApp"
-                          ? t('settings.inAppNotifications')
-                          : t('settings.pushNotifications')
-                      }
-                      icon={key === "inApp" ? Bell : Smartphone}
-                      checked={checked}
-                      disabled={isPending}
-                      onToggle={() =>
-                        mutateAsync({ notifications: { [key]: !checked } })
-                      }
-                    />
+                      className="rounded-lg border"
+                      style={cardStyle}
+                    >
+                      <SettingsSwitch
+                        label={
+                          key === "inApp"
+                            ? t("settings.inAppNotifications")
+                            : t("settings.pushNotifications")
+                        }
+                        icon={key === "inApp" ? Bell : Smartphone}
+                        checked={checked}
+                        disabled={isPending}
+                        onToggle={() =>
+                          mutateAsync({ notifications: { [key]: !checked } })
+                        }
+                      />
+                    </Animated.View>
                   );
                 })}
                 <Text className="text-xs font-sans text-foreground/75">
-                  {t('settings.yourPushPreferenceWillApplyWhenPushAlerts')}
+                  {t("settings.yourPushPreferenceWillApplyWhenPushAlerts")}
                 </Text>
               </View>
             )}
@@ -133,12 +166,13 @@ export default function SettingsScreen() {
                 accessibilityRole="header"
                 className="text-base font-bold text-foreground"
               >
-                {t('settings.preferences')}
+                {t("settings.preferences")}
               </Text>
               {choices.map(({ key, title, Icon, options }) => (
-                <View
+                <Animated.View
                   key={key}
-                  className={`min-h-15 rounded-lg border border-border bg-card px-4.5 ${compact ? "gap-3 py-3" : "flex-row items-center gap-2 py-1"}`}
+                  style={cardStyle}
+                  className={`min-h-15 rounded-lg border px-4.5 ${compact ? "gap-3 py-3" : "flex-row items-center gap-2 py-1"}`}
                 >
                   <View
                     className={`flex-row items-center gap-5 ${compact ? "" : "flex-1"}`}
@@ -148,10 +182,17 @@ export default function SettingsScreen() {
                       {title}
                     </Text>
                   </View>
-                  <View
+                  <Animated.View
+                    style={{
+                      ...fade,
+                      backgroundColor:
+                        typeof secondary === "string"
+                          ? secondary
+                          : colors.semantic.secondary,
+                    }}
                     accessibilityRole="radiogroup"
                     accessibilityLabel={title}
-                    className="flex-row rounded-full bg-secondary p-1"
+                    className="flex-row rounded-full p-1"
                   >
                     {options.map(([value, label]) => {
                       const selected = data[key] === value;
@@ -176,8 +217,8 @@ export default function SettingsScreen() {
                         </Pressable>
                       );
                     })}
-                  </View>
-                </View>
+                  </Animated.View>
+                </Animated.View>
               ))}
             </View>
             {saveFailed && (
@@ -185,12 +226,12 @@ export default function SettingsScreen() {
                 accessibilityRole="alert"
                 className="text-sm text-foreground"
               >
-                {t('settings.couldnTSaveYourChangePleaseTryAgain')}
+                {t("settings.couldnTSaveYourChangePleaseTryAgain")}
               </Text>
             )}
           </View>
         )}
       </ScrollView>
-    </View>
+    </Animated.View>
   );
 }
