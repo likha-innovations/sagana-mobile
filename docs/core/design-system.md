@@ -1,6 +1,6 @@
 # Design System & Uniwind
 
-The app uses **Uniwind + Tailwind CSS v4** and local **Spotify Mix** fonts. This page describes the source at `38b132d`; it does not certify visual parity or accessibility on devices.
+The app uses **Uniwind + Tailwind CSS v4** and local **Spotify Mix** fonts.
 
 ## Styling entry points
 
@@ -10,28 +10,69 @@ The app uses **Uniwind + Tailwind CSS v4** and local **Spotify Mix** fonts. This
 | `metro.config.js` | Wraps Expo's Metro config with `withUniwindConfig`, using `global.css` and generating `src/uniwind-types.d.ts` |
 | `babel.config.js` | Uses `babel-preset-expo` |
 | `uniwind-env.d.ts` | References `uniwind/types` and declares CSS modules |
-| `src/constants/colors.ts` | Color constants for native styles, icons and gradients |
+| `src/constants/colors.ts` | Base palette, sensor colors and gradients |
+| `src/hooks/use-theme-colors.ts` | Theme-aware native color props for icons, charts, sheets and gradients |
 | `src/constants/layout.ts` + `src/hooks/use-layout.ts` | Shared layout dimensions and safe-area offsets |
 | `app/_layout.tsx` | Imports CSS and loads bundled font files before rendering |
 
-The NativeWind setup has been replaced. Keep CSS tokens and native color constants aligned when changing shared colors.
+## Light and dark mode
 
-## Palette
+**Every new or modified screen and component must support both themes.** Settings applies the signed-in user's preference through Uniwind. Let the existing theme binding drive the UI. Do not add a screen-level theme store, read the OS scheme to pick colors or hardcode hex values in components.
 
-| Purpose | Token | Value |
+### Choose tokens by purpose
+
+Reuse the existing classes in `global.css`. Pair each surface with its intended text color. For example, links and filled buttons use different greens in dark mode.
+
+| Purpose | Surface and border | Content |
 | --- | --- | --- |
-| Page / card | `background`, `card` | `#FAF9EE` |
-| Text | `foreground` | `#414141` |
-| Primary action | `primary` | `#718619` |
-| Secondary surface | `secondary` | `#E2E1DC` |
-| Muted text | `muted-foreground` | `#AFAEA7` |
-| Border / input | `border`, `input` | `#DCDBD5`, `#C8C7BE` |
-| Loading placeholder | `skeleton` | `#E9E8D9` |
-| Error / destructive | `destructive` | `#E84C4C` |
-| Temperature / moisture | `temp`, `moisture` | `#AB6DD5`, `#51A7B1` |
-| Oxygen / CO2 | `o2`, `co2` | `#DBCC41`, `#6CAD6C` |
+| Screen | `bg-background` | `text-foreground`, `text-muted-foreground` |
+| Card | `bg-card border border-border` | `text-card-foreground` |
+| Primary button | `bg-primary` | `text-primary-foreground` |
+| Secondary button | `bg-secondary` | `text-secondary-foreground` |
+| Link or inline action | Parent surface | `text-brand-accent` |
+| Dashboard metric | `bg-metric` | `text-metric-value`, `text-metric-label` |
+| Information banner | `bg-info border border-info-border` | `text-info-foreground` |
+| Selected row | `bg-selection` | `text-foreground` |
+| Warning | `bg-warning-surface border border-warning-border` | `text-warning-title`, `text-warning-copy` |
+| Form error | Existing form surface | `text-error-text` |
+| Loading placeholder | `bg-skeleton` | No text |
 
-Brand and sensor shade ramps live in `global.css` and `colors.ts`. Dashboard cards/actions use the existing green gradient (`#C9E752` to `#518251`). Reuse those definitions.
+### Native colors
+
+For props such as `color`, `placeholderTextColor`, `tintColor` and chart labels, call `useThemeColors()` inside the component. Static constants such as `colors.semantic.foreground` do not update when the theme changes. Include the palette in memo dependencies when deriving styles.
+
+```tsx
+import { View } from "react-native";
+import { Info } from "lucide-react-native";
+import { Text } from "@/components/ui/text";
+import { useThemeColors } from "@/hooks/use-theme-colors";
+import { useAppTranslation } from "@/i18n/use-app-translation";
+
+export function OfflineNotice() {
+  const palette = useThemeColors();
+  const { t } = useAppTranslation();
+
+  return (
+    <View className="flex-row items-center gap-2 rounded-lg border border-info-border bg-info p-4">
+      <Info size={18} color={palette.strong} />
+      <Text className="flex-1 text-sm text-info-foreground">
+        {t("common.youReNotConnected")}
+      </Text>
+    </View>
+  );
+}
+```
+
+Use `palette.icon` for navigation icons, `palette.muted` for supporting details and `palette.accent` for interactive icons. Preserve the existing sensor and safety meanings. Pair color with a label or icon. Prefer transparent artwork and inspect image edges on both surfaces. Reuse `FeedstockImage` for the catalog PNGs with cream backgrounds.
+
+If a role is genuinely missing, define its default, light and dark values together in `global.css`. Add the corresponding native role to both palettes in `use-theme-colors.ts` when needed. Extend `tests/theme.test.js` to cover the new pairing and preserve existing light colors.
+
+### Review checklist
+
+- Switch from light to dark and back in Settings. Revisit the affected screen and confirm colors update without restarting, losing input or resetting navigation.
+- Check applicable default, pressed, selected, focused, disabled, loading, empty, offline and error states. Open sheets, dialogs and pickers. Inspect icons, placeholders, images and chart labels in both themes.
+- Check English and Tagalog at narrow widths. Target at least 4.5:1 contrast for normal text and 3:1 for large text and essential icons against their actual surfaces.
+- Run `pnpm run typecheck` and `pnpm exec jest --runInBand tests/theme.test.js tests/theme-transition.test.js`. Run the relevant feature tests too. Record the platforms and states checked on-device and flag anything still unverified.
 
 ## Typography
 
@@ -96,4 +137,4 @@ Always use existing tokens instead of arbitrary brackets (`rounded-[14px]` or `m
 
 Use `scrollPaddingBottom` and `floatingBottom` from `useDynamicLayout()` inside tabs; use `stackScrollPadding` outside tabs. These account for device insets and the tab bar.
 
-For form changes, preserve keyboard avoidance, scrollable inputs, tap-to-dismiss behavior and visible submit buttons. Check loading, disabled, validation and dismissal states on a device. `userInterfaceStyle: automatic` is configured, but the audited CSS defines one palette; this is not proof of a complete dark theme.
+For form changes, preserve keyboard avoidance, scrollable inputs, tap-to-dismiss behavior and visible submit buttons. Check loading, disabled, validation and dismissal states on a device.

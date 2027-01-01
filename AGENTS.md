@@ -31,6 +31,12 @@ Example request: "Use mobile-ui to implement the machine settings screen from th
   - **Spacing & Dimensions**: Use standard Tailwind spacing scale (`px / 4`, e.g., `p-4`, `gap-3`, `h-12`, `w-66`, `min-h-25`) rather than `[...px]` brackets (`min-h-[99px]`). Only 1px hairlines (`border-[1px]`) and percentages (`w-[48%]`) are exempt.
   - **Text Primitive**: Use `<Text>` from `@/components/ui/text` for shared UI primitives and dense layout components to enforce `maxFontSizeMultiplier={1.15}` and protect layouts from breaking under large accessibility scaling.
 
+## Required light and dark mode support
+
+- Every new or modified screen and component must work in both light and dark mode. Preserve existing light-mode styling when fixing dark mode.
+- Use existing semantic Uniwind classes from `global.css` for surfaces, text, borders and states. For native color props, call `useThemeColors()` from `@/hooks/use-theme-colors` inside the component. Do not hardcode theme colors, copy palettes into screens or choose colors from the OS scheme.
+- Check both themes, including icons, images, sheets, loading, empty, error, disabled and selected states. Follow the [theme checklist](docs/core/design-system.md#light-and-dark-mode) and report any unverified device behavior.
+
 ## Required localization for mobile UI
 
 - Every new or changed app-owned string must use i18n. Add or update matching keys in `src/i18n/en` and `src/i18n/tl` in the same change. Include placeholders, validation, toasts, dialogs, loading states and accessibility labels and hints.

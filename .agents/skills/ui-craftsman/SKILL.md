@@ -28,7 +28,9 @@ Every new or edited app-owned label, sentence, error, placeholder and accessibil
 
 ## Design system
 
-- Read `global.css` and relevant exports from `src/constants/colors.ts`. Reuse semantic tokens and native color constants; do not maintain another copied palette in this skill.
+- Every new or edited screen and component must support light and dark mode. Preserve the existing light appearance when correcting dark mode.
+- Use existing semantic utilities in `global.css` and `useThemeColors()` from `@/hooks/use-theme-colors` for native props. Avoid hardcoded colors, local palettes and OS-based theme selection. Follow [Light and dark mode](../../../docs/core/design-system.md#light-and-dark-mode).
+- Check both themes for readable text, visible controls, image backgrounds and all applicable interaction and feedback states. Report any device checks that remain pending.
 - **Strictly use existing semantic design tokens**: Never use arbitrary bracketed pixel classes like `text-[14px]` or `rounded-[14px]`.
   - **Typography**: Use standard semantic tokens (`text-xs`, `text-sm`, `text-base`, `text-lg`, `text-xl`, `text-2xl`, `text-3xl`). These carry matched unitless line-heights in `global.css` to prevent font clipping.
   - **Border Radii**: Use semantic tokens (`rounded-md`, `rounded-lg`, `rounded-xl`, `rounded-2xl`, `rounded-3xl`, `rounded-full`).

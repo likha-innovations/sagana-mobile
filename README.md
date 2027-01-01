@@ -38,6 +38,8 @@ Machine information is backed by the API. Batch creation is currently local to t
 - **Batch workflows:** Select feedstocks, enter weights, and create a local batch. Browse batch and history screens with search and date filters.
 - **Dashboard:** View machines and summary information from available data.
 
+Every new or edited screen and component must support [light and dark mode](docs/core/design-system.md#light-and-dark-mode) using the existing semantic color tokens and `useThemeColors()`.
+
 All new and edited mobile UI text must use the English and Tagalog dictionaries. Follow [Writing localized UI](docs/guide/localization.md) before adding copy.
 
 See [feature status](docs/guide/ui-status.md) for current implementation details and limitations.
