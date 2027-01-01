@@ -9,12 +9,13 @@ import {
   Smartphone,
   Sun,
 } from "lucide-react-native";
-import Animated, { useReducedMotion } from "react-native-reanimated";
-import { useCSSVariable } from "uniwind";
+import { useCallback, useState } from "react";
+import { useReducedMotion } from "react-native-reanimated";
+import { ThemeTransition } from "@/components/ui/theme-transition";
+import type { UserSettings } from "@/types/user-settings";
 import { Button } from "@/components/ui/button";
 import { SettingsSwitch } from "@/components/ui/settings-switch";
 import { Text } from "@/components/ui/text";
-import { colors } from "@/constants";
 import { useDynamicLayout } from "@/hooks/use-layout";
 import { usePressGuard } from "@/hooks/use-press-guard";
 import { useSafeRouter } from "@/hooks/use-safe-router";
@@ -29,26 +30,33 @@ export default function SettingsScreen() {
   const { width, fontScale } = useWindowDimensions();
   const compact = width < 360 || fontScale > 1.2;
   const { data, isError, isPaused, refetch } = useUserSettings();
-  const { mutateAsync, isPending, isError: saveFailed } = useUpdateSettings();
+  const {
+    mutate,
+    mutateAsync,
+    isPending,
+    isError: saveFailed,
+  } = useUpdateSettings();
   const dark = data?.theme === "dark";
   const ink = palette.icon;
   const reducedMotion = useReducedMotion();
-  const [background, card, border, secondary] = useCSSVariable([
-    "--color-background",
-    "--color-card",
-    "--color-border",
-    "--color-secondary",
-  ]);
-  const fade = {
-    transitionProperty: ["backgroundColor", "borderColor"],
-    transitionDuration: reducedMotion ? 0 : 180,
-    transitionTimingFunction: "ease-out" as const,
-  };
-  const cardStyle = {
-    ...fade,
-    backgroundColor: typeof card === "string" ? card : colors.semantic.card,
-    borderColor: typeof border === "string" ? border : colors.semantic.border,
-  };
+  const [target, setTarget] = useState<UserSettings["theme"] | null>(null);
+  const busy = isPending || target !== null;
+  const finishTransition = useCallback(() => setTarget(null), []);
+  const applyTheme = useCallback(
+    (theme: UserSettings["theme"]) => {
+      mutate(
+        { theme },
+        {
+          onError: finishTransition,
+          onSuccess: (saved) => {
+            if (saved.theme !== theme) finishTransition();
+          },
+        },
+      );
+    },
+    [mutate, finishTransition],
+  );
+
   const choices = [
     {
       key: "theme",
@@ -71,16 +79,9 @@ export default function SettingsScreen() {
   ] as const;
 
   return (
-    <Animated.View
-      className="flex-1 px-4"
-      style={{
-        ...fade,
-        backgroundColor:
-          typeof background === "string"
-            ? background
-            : colors.semantic.background,
-        paddingTop: screenPaddingTop,
-      }}
+    <View
+      className="flex-1 bg-background px-4"
+      style={{ paddingTop: screenPaddingTop }}
     >
       <View className="mb-5 flex-row items-center">
         <Pressable
@@ -137,10 +138,9 @@ export default function SettingsScreen() {
                 {(["inApp", "push"] as const).map((key) => {
                   const checked = data.notifications?.[key] ?? false;
                   return (
-                    <Animated.View
+                    <View
                       key={key}
-                      className="rounded-lg border"
-                      style={cardStyle}
+                      className="rounded-lg border border-border bg-card"
                     >
                       <SettingsSwitch
                         label={
@@ -150,12 +150,12 @@ export default function SettingsScreen() {
                         }
                         icon={key === "inApp" ? Bell : Smartphone}
                         checked={checked}
-                        disabled={isPending}
+                        disabled={busy}
                         onToggle={() =>
                           mutateAsync({ notifications: { [key]: !checked } })
                         }
                       />
-                    </Animated.View>
+                    </View>
                   );
                 })}
                 <Text className="text-xs font-sans text-foreground/75">
@@ -171,10 +171,9 @@ export default function SettingsScreen() {
                 {t("settings.preferences")}
               </Text>
               {choices.map(({ key, title, Icon, options }) => (
-                <Animated.View
+                <View
                   key={key}
-                  style={cardStyle}
-                  className={`min-h-15 rounded-lg border px-4.5 ${compact ? "gap-3 py-3" : "flex-row items-center gap-2 py-1"}`}
+                  className={`min-h-15 rounded-lg border border-border bg-card px-4.5 ${compact ? "gap-3 py-3" : "flex-row items-center gap-2 py-1"}`}
                 >
                   <View
                     className={`flex-row items-center gap-5 ${compact ? "" : "flex-1"}`}
@@ -184,17 +183,10 @@ export default function SettingsScreen() {
                       {title}
                     </Text>
                   </View>
-                  <Animated.View
-                    style={{
-                      ...fade,
-                      backgroundColor:
-                        typeof secondary === "string"
-                          ? secondary
-                          : colors.semantic.secondary,
-                    }}
+                  <View
                     accessibilityRole="radiogroup"
                     accessibilityLabel={title}
-                    className="flex-row rounded-full p-1"
+                    className="flex-row rounded-full bg-secondary p-1"
                   >
                     {options.map(([value, label]) => {
                       const selected = data[key] === value;
@@ -204,11 +196,18 @@ export default function SettingsScreen() {
                           accessibilityRole="radio"
                           accessibilityState={{
                             checked: selected,
-                            disabled: isPending,
+                            disabled: busy,
                           }}
-                          disabled={isPending || selected}
+                          disabled={busy || selected}
                           hitSlop={{ top: 6, bottom: 6 }}
-                          onPress={guard(() => mutateAsync({ [key]: value }))}
+                          onPress={guard(() => {
+                            if (value === "light" || value === "dark") {
+                              if (reducedMotion) applyTheme(value);
+                              else setTarget(value);
+                              return;
+                            }
+                            return mutateAsync({ language: value });
+                          })}
                           className={`min-h-9 min-w-16 items-center justify-center rounded-full px-2 ${compact ? "flex-1" : ""} ${selected ? "bg-brand-700" : ""}`}
                         >
                           <Text
@@ -219,8 +218,8 @@ export default function SettingsScreen() {
                         </Pressable>
                       );
                     })}
-                  </Animated.View>
-                </Animated.View>
+                  </View>
+                </View>
               ))}
             </View>
             {saveFailed && (
@@ -234,6 +233,14 @@ export default function SettingsScreen() {
           </View>
         )}
       </ScrollView>
-    </Animated.View>
+      {target && (
+        <ThemeTransition
+          target={target}
+          applied={palette.scheme === target}
+          onCovered={applyTheme}
+          onFinish={finishTransition}
+        />
+      )}
+    </View>
   );
 }

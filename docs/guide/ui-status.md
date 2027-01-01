@@ -67,7 +67,7 @@ TypeScript, the documentation build, and an Android JavaScript export (5,115 mod
 
 ## Appearance
 
-Settings applies the account theme through Uniwind. The Settings screen fades surfaces and borders for 180 ms unless reduced motion is enabled. The app returns to light mode on sign-out.
+Settings applies the account theme through Uniwind. Settings fades in a full-screen sun or moon for 120 ms, applies the theme under it, then reveals the updated screen over 180 ms. Reduced motion skips the overlay. The app returns to light mode on sign-out.
 
 Use the semantic classes in `global.css` for surfaces and copy. Dashboard cards use `bg-metric` with `text-metric-value` and `text-metric-label`. Pairing notices and offline banners use `bg-info` and `border-info-border`. Use `text-brand-accent` for links and `bg-primary` for filled actions. Native props such as SVG strokes, chart labels and calendar colors use `useThemeColors()`.
 
