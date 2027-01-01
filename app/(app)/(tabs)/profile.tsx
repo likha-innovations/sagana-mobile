@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { View, ScrollView, TouchableOpacity, Modal, Platform } from 'react-native';
 import { Text } from '@/components/ui/text';
-import { Lock, User as UserIcon } from 'lucide-react-native';
+import { Lock, Settings, User as UserIcon } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Constants from 'expo-constants';
 import * as Haptics from 'expo-haptics';
@@ -9,6 +9,7 @@ import { useSafeRouter } from '@/hooks/use-safe-router';
 import { useAuthContext } from '@/context/auth-context';
 import { useProfile, useBarangays, useDynamicLayout, usePullToRefresh } from '@/hooks';
 import { GoogleIcon } from '@/components/icons';
+import { useUserSettings } from '@/hooks/use-user-settings';
 import { colors } from '@/constants';
 import { getBarangayName } from '@/lib/utils';
 
@@ -18,6 +19,7 @@ export default function ProfileScreen() {
   const router = useSafeRouter();
   const { user: authUser, signOut, clerkUser } = useAuthContext();
   const { data: profileData } = useProfile();
+  const tl = useUserSettings().data?.language === 'tl';
   const { data: barangays = [] } = useBarangays();
   const [isLogoutModalVisible, setIsLogoutModalVisible] = useState(false);
   const isGoogleUser = clerkUser?.externalAccounts?.some(
@@ -61,7 +63,7 @@ export default function ProfileScreen() {
         <View className="gap-8">
           {/* Header */}
           <Text className="text-3xl font-bold text-foreground">
-            Account
+            {tl ? 'Aking account' : 'Account'}
           </Text>
 
           {/* User Card */}
@@ -73,7 +75,7 @@ export default function ProfileScreen() {
               style={{ borderRadius: 28 }}
               className="w-14 h-14 items-center justify-center"
             >
-              <Text className="text-xl font-bold text-background">{userInitials}</Text>
+              <Text className="text-xl font-bold text-primary-foreground">{userInitials}</Text>
             </LinearGradient>
             
             <View className="flex-1 gap-1">
@@ -107,7 +109,7 @@ export default function ProfileScreen() {
                 <UserIcon size={18} color="#96958F" />
               </View>
               <Text className="text-sm text-foreground font-sans flex-1">
-                Profile Information
+                {tl ? 'Impormasyon ng profile' : 'Profile Information'}
               </Text>
             </TouchableOpacity>
 
@@ -115,7 +117,7 @@ export default function ProfileScreen() {
               <View className="flex-row items-center h-15 px-4.5 bg-card border border-border rounded-lg gap-4">
                 <GoogleIcon size={18} />
                 <Text className="text-sm text-foreground font-sans flex-1">
-                  Signed in with Google
+                  {tl ? 'Naka-sign in gamit ang Google' : 'Signed in with Google'}
                 </Text>
               </View>
             ) : (
@@ -128,10 +130,23 @@ export default function ProfileScreen() {
               >
                 <Lock size={18} color="#96958F" />
                 <Text className="text-sm text-foreground font-sans flex-1">
-                  Change Password
+                  {tl ? 'Palitan ang password' : 'Change Password'}
                 </Text>
               </TouchableOpacity>
             )}
+            <TouchableOpacity
+              accessibilityRole="button"
+              activeOpacity={0.8}
+              onPress={() => router.push('/settings')}
+              className="flex-row items-center h-15 px-4.5 bg-card border border-border rounded-lg gap-4"
+            >
+              <View className="mr-1">
+                <Settings size={18} color={colors.neutral[300]} />
+              </View>
+              <Text className="text-sm text-foreground font-sans flex-1">
+                {tl ? 'Mga setting' : 'Settings'}
+              </Text>
+            </TouchableOpacity>
           </View>
 
           {/* Log Out Button */}
@@ -143,7 +158,7 @@ export default function ProfileScreen() {
             className="h-11.25 bg-destructive/[0.08] rounded-full items-center justify-center mt-4"
           >
             <Text className="text-sm font-bold text-destructive">
-              Log Out
+              {tl ? 'Mag-log out' : 'Log Out'}
             </Text>
           </TouchableOpacity>
 
@@ -166,10 +181,10 @@ export default function ProfileScreen() {
           <View className="w-full bg-card border border-border rounded-2xl p-6 gap-6 items-center shadow-md">
             <View className="gap-2.5 items-center">
               <Text className="text-sm font-bold text-foreground">
-                Log Out?
+                {tl ? 'Mag-log out?' : 'Log Out?'}
               </Text>
               <Text className="text-sm text-foreground font-sans text-center">
-                You can still log in anytime.
+                {tl ? 'Puwede kang mag-log in muli kahit kailan.' : 'You can still log in anytime.'}
               </Text>
             </View>
             
@@ -180,7 +195,7 @@ export default function ProfileScreen() {
                 className="flex-1 h-11.25 bg-secondary rounded-full items-center justify-center"
               >
                 <Text className="text-sm font-bold text-foreground">
-                  Cancel
+                  {tl ? 'Kanselahin' : 'Cancel'}
                 </Text>
               </TouchableOpacity>
               
@@ -190,7 +205,7 @@ export default function ProfileScreen() {
                 className="flex-1 h-11.25 bg-destructive rounded-full items-center justify-center"
               >
                 <Text className="text-sm font-bold text-primary-foreground">
-                  Log Out
+                  {tl ? 'Mag-log out' : 'Log Out'}
                 </Text>
               </TouchableOpacity>
             </View>

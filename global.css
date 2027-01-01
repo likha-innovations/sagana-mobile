@@ -142,6 +142,40 @@
 
 @layer base {
   :root {
+    @variant light {
+      --color-background: #F7F6F1;
+      --color-foreground: #414141;
+      --color-card: #F7F6F1;
+      --color-card-foreground: #414141;
+      --color-popover: #F7F6F1;
+      --color-popover-foreground: #414141;
+      --color-secondary: #E2E1DC;
+      --color-secondary-foreground: #414141;
+      --color-muted: #E2E1DC;
+      --color-muted-foreground: #AFAEA7;
+      --color-accent: #E2E1DC;
+      --color-accent-foreground: #414141;
+      --color-border: #DCDBD5;
+      --color-input: #C8C7BE;
+      --color-skeleton: #E9E8D9;
+    }
+    @variant dark {
+      --color-background: #171717;
+      --color-foreground: #F5F5F3;
+      --color-card: #292929;
+      --color-card-foreground: #F5F5F3;
+      --color-popover: #292929;
+      --color-popover-foreground: #F5F5F3;
+      --color-secondary: #414141;
+      --color-secondary-foreground: #F5F5F3;
+      --color-muted: #414141;
+      --color-muted-foreground: #C8C8C2;
+      --color-accent: #414141;
+      --color-accent-foreground: #F5F5F3;
+      --color-border: #414141;
+      --color-input: #8E8E87;
+      --color-skeleton: #414141;
+    }
     --background: #F7F6F1;
     --foreground: #414141;
     --card: #F7F6F1;
