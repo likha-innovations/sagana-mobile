@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { AppState } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
 import { getSocket, getSocketUrl, disconnectSocket } from '@/lib/socket';
 import { TelemetryData, RealtimeEventLog } from '@/types';
@@ -7,6 +8,8 @@ import type { NotificationItem } from '@/types/notification';
 import { useAuthContext } from '@/context/auth-context';
 import { notificationKeys } from '@/hooks/use-notifications';
 import { scheduleLocalNotification } from '@/lib/notifications';
+import { settingsKey } from '@/hooks/use-user-settings';
+import type { UserSettings } from '@/types/user-settings';
 import { createLogger } from '@/lib/logger';
 
 const logger = createLogger('useSocket');
@@ -469,8 +472,10 @@ export function useSocket() {
         return;
       }
 
-      // Present foreground banner via expo-notifications
-      void scheduleLocalNotification(payload);
+      const settings = queryClient.getQueryData<UserSettings>(settingsKey(user?.id));
+      if (AppState.currentState === 'active' && settings?.notifications?.inApp) {
+        void scheduleLocalNotification(payload);
+      }
 
       // Instantly update unread count cache
       queryClient.setQueryData<number>(
