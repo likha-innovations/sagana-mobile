@@ -7,6 +7,7 @@ import { createLogger } from "@/lib/logger";
 import { navigationGuard } from "@/lib/navigation-guard";
 import { useTabBarHeight } from "@/hooks/use-tab-bar-height";
 import { colors } from "@/constants";
+import { useUniwind } from "uniwind";
 
 const logger = createLogger("Navigation");
 
@@ -21,10 +22,12 @@ export function BottomTabBar({
   navigation,
 }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
+  const dark = useUniwind().theme === "dark";
   const setHeight = useTabBarHeight((state) => state.setHeight);
 
   return (
     <View
+      className="bg-background border-border"
       onLayout={(event) => setHeight(event.nativeEvent.layout.height)}
       style={[
         styles.wrapper,
@@ -69,8 +72,8 @@ export function BottomTabBar({
             });
           };
 
-          const activeColor = colors.brand[500];
-          const inactiveColor = colors.gray.textIcon;
+          const activeColor = dark ? colors.brand[300] : colors.brand[500];
+          const inactiveColor = dark ? colors.neutral[200] : colors.gray.textIcon;
           const color = isFocused ? activeColor : inactiveColor;
 
           return (
@@ -91,7 +94,7 @@ export function BottomTabBar({
                   size: 24,
                 })}
               </View>
-              <Text style={[styles.tabLabel, { color }]} numberOfLines={1}>
+              <Text style={[styles.tabLabel, { color }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
                 {typeof label === "string" ? label : ""}
               </Text>
             </Pressable>
@@ -108,9 +111,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: colors.white.bg,
     borderTopWidth: 1,
-    borderTopColor: colors.gray.border,
     zIndex: 100,
   },
   tabContainer: {
@@ -118,10 +119,11 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: 40,
+    paddingHorizontal: 8,
     paddingTop: 15,
   },
   tabButton: {
+    flex: 1,
     minWidth: 48,
     minHeight: 48,
     flexDirection: "column",

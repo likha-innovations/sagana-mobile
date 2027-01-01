@@ -7,8 +7,10 @@ import {
 import { Tabs } from "expo-router";
 import { House, Box, User, ChartColumnBig } from "lucide-react-native";
 import { BottomTabBar } from "@/components/navigation/bottom-tab-bar";
+import { useUserSettings } from "@/hooks/use-user-settings";
 
 export default function TabsLayout() {
+  const tl = useUserSettings().data?.language === "tl";
   return (
     <Tabs
       tabBar={(props) => <BottomTabBar {...props} />}
@@ -17,7 +19,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: "Home",
+          title: tl ? "Simula" : "Home",
           tabBarIcon: ({ focused, color, size }) =>
             focused ? (
               <HomeSolid color={color} width={size} height={size} />
@@ -29,7 +31,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="machines"
         options={{
-          title: "Machines",
+          title: tl ? "Mga makina" : "Machines",
           tabBarIcon: ({ focused, color, size }) =>
             focused ? (
               <MachinesSolid color={color} width={size} height={size} />
@@ -41,7 +43,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="history"
         options={{
-          title: "History",
+          title: tl ? "Kasaysayan" : "History",
           tabBarIcon: ({ focused, color, size }) =>
             focused ? (
               <HistorySolid color={color} width={size} height={size} />
