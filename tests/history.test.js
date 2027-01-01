@@ -191,22 +191,45 @@ test("fixtures validate, stay inside their batches and preserve initial feedstoc
 
 test("translated date choices preserve the raw draft and inclusive range", () => {
   const { label } = require("./i18n-harness").useAppTranslation("tl");
-  const render = sheetHarness("src/components/ui/filter-bottom-sheet.tsx", "FilterBottomSheet");
+  const render = sheetHarness(
+    "src/components/ui/filter-bottom-sheet.tsx",
+    "FilterBottomSheet",
+  );
   const applied = [];
-  const options = ["All time", "Today", "Last 7 days", "Last 31 days", "This month", "Last 6 months", "Last 12 months", "Per day", "Per week", "Per month"];
-  const props = { options, selectedFilter: "Today", renderLabel: label,
-    onSelectFilter: value => applied.push(value), onApply: value => applied.push(value) };
+  const options = [
+    "All time",
+    "Today",
+    "Last 7 days",
+    "Last 31 days",
+    "This month",
+    "Last 6 months",
+    "Last 12 months",
+    "Per day",
+    "Per week",
+    "Per month",
+  ];
+  const props = {
+    options,
+    selectedFilter: "Today",
+    renderLabel: label,
+    onSelectFilter: (value) => applied.push(value),
+    onApply: (value) => applied.push(value),
+  };
   for (const [index, raw] of options.entries()) {
     const tree = render(props);
     expect(nodes(tree, "Text")[index].props.children).toBe(label(raw));
     nodes(tree, "Pressable")[index].props.onPress();
-    nodes(render({ ...props, renderLabel: undefined }), "Button")[0].props.onPress();
+    nodes(
+      render({ ...props, renderLabel: undefined }),
+      "Button",
+    )[0].props.onPress();
     expect(applied[index]).toBe(raw);
   }
   nodes(render(props), "Pressable")[options.length].props.onPress();
   expect(applied.at(-1)).toBe("Custom range");
   expect(h.historyRange(applied[2], undefined, new Date(2027, 0, 10))).toEqual({
-    startDate: "2027-01-04", endDate: "2027-01-10",
+    startDate: "2027-01-04",
+    endDate: "2027-01-10",
   });
 });
 

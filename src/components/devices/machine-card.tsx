@@ -32,12 +32,12 @@ export function MachineCard({
   onPress,
   onSensorPress,
 }: MachineCardProps) {
-  const { t, label: display } = useAppTranslation();
+  const { t, label: display, language } = useAppTranslation();
   const { width, fontScale } = useWindowDimensions();
   const guardPress = usePressGuard();
   const guardedOnPress = guardPress(onPress);
   const guardedOnSensorPress = onSensorPress ? guardPress(onSensorPress) : undefined;
-  const wrapSensors = width < 360 || fontScale > 1.2;
+  const wrapSensors = language === "tl" || width < 360 || fontScale > 1.2;
   const { vacant: isVacant, disconnected: isOffline } = getMachineState(
     machine,
     activeBatch,

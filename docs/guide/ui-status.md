@@ -33,7 +33,7 @@ Paths below omit `.tsx` and are relative to `app/`.
 | New batch · `(app)/batch/new` | Select machine -> confirm power -> feedstock weights (40–70 kg cap) -> transfer instructions -> success | Validates input and persists batch via backend |
 | Add machine · `(app)/machine-registration/new` | Power instructions -> BLE auto-scan/connect -> Wi-Fi (SSID/QR scan) -> name -> backend registration + Bluetooth-off prompt | Native BLE (`use-bluetooth.ts`), Wi-Fi QR modal, and `POST /machines/register` wired |
 | Account · `(app)/(tabs)/profile` | Profile, password or Google account, Settings, logout | Opens the dedicated Settings screen. |
-| Settings · `(app)/settings` | In-app and push switches, Light/Dark and English/Tagalog choices | Saves via `/me/settings`. In-app controls foreground banners. Push delivery is pending. Language covers Settings, Account and tab titles. |
+| Settings · `(app)/settings` | In-app and push switches, Light/Dark and English/Tagalog choices | Saves via `/me/settings`. In-app controls foreground banners. Push delivery is pending. English and Tagalog cover Settings, Account, tabs, dashboard, history, machine and batch workflows, and account access. See [language coverage](#language-coverage). |
 | Edit profile · `(app)/edit-profile` | Read/edit modes, name, birthday sheet, barangay sheet, save and discard confirmation | `GET/PATCH /me` |
 | Change password · `(app)/change-password/` | `current-password` -> `new-password` -> `success` | Clerk wired |
 | Not found · `+not-found` | Unknown-route fallback | Navigation only |
@@ -64,3 +64,13 @@ See [styling and spacing rules](/core/design-system) before adding another share
 3. Native visual comparison, Android back behavior, BLE permission denial/drop recovery, and live MQTT/Socket.IO flows require testing on a physical development client build.
 
 TypeScript, the documentation build, and an Android JavaScript export (5,115 modules including all six feedstock images) pass. All 20 focused tests pass, including occupancy without telemetry, disconnected combinations, snapshot validation, separate weights, settings validation and unchanged Dashboard totals. Test-file ESLint passes; the existing configuration skips TS/TSX. No Android device is connected, so native visual comparison, keyboard behavior, accessibility scaling, and tap/back interactions remain pending. Web preview is unavailable without the existing missing react-native-web dependency.
+
+## Language coverage
+
+Signed-in operators choose English or Tagalog under Account → Settings → Preferences. The settings query supplies the language. A failed save restores the previous selection. Sign-in also offers a session-only choice. Bundled i18next resources work without a translation service. Cold starts default to English until the saved preference loads.
+
+Keep filter values, routes, validation rules, API fields, commands, machine states and measurements in their original form. Translate labels when rendering. The history tests exercise all date options and a language change with an open draft. The sensor card tests check both languages at 320, 360, 390, 412 and 430dp with normal and enlarged text settings.
+
+Only recognized alert templates with matching data are localized. These include machine connectivity, high temperature, lid, door, floor and emergency-stop messages. Blower schedules, sprinkler targets, generic events and unrecognized messages retain their original wording. Legal copy and “Ready to harvest” await owner review. Safety terminology also needs operator review.
+
+Native layout, screen readers, form focus and full machine command comparisons still need device QA. The automated layout checks inspect component properties and cannot verify native line breaks.

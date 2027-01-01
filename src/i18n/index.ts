@@ -41,6 +41,14 @@ export function displayValue(value: string, t: Translate, language: Language = '
   }
   const month = /^(January|February|March|April|May|June|July|August|September|October|November|December)(?= \d)/.exec(value);
   if (month) return displayValue(month[1], t, language) + value.slice(month[1].length);
+  if (language === 'tl') {
+    const minimum = /^Minimum total feedstock weight is (\d+(?:\.\d+)?) kg$/.exec(value);
+    if (minimum) return t('validation.minimumTotalFeedstockWeightIsKg', { minKg: minimum[1] });
+    const maximum = /^Maximum capacity reached \((\d+(?:\.\d+)?) kg max\)$/.exec(value);
+    if (maximum) return t('validation.maximumCapacityReachedKgMax', { maxKg: maximum[1] });
+    const verification = /^Verification failed with status: ([\w-]+)$/.exec(value);
+    if (verification) return t('validation.verificationFailedWithStatus', { status: verification[1] });
+  }
   const ago = /^(\d+)([mhd]) ago$/.exec(value);
   if (ago) {
     if (ago[2] === 'm') return t('dates.mAgo', { minutes: ago[1] });

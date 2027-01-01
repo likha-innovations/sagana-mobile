@@ -1,6 +1,6 @@
 import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useState, useEffect, type RefObject, type ReactNode } from 'react';
-import { View, TextInput, Pressable, type TextInputProps } from 'react-native';
+import { View, TextInput, Pressable, useWindowDimensions, type TextInputProps } from 'react-native';
 import { Text } from '@/components/ui/text';
 import Animated, {
   useSharedValue,
@@ -56,6 +56,8 @@ export function FloatingInputField({
   const [showPassword, setShowPassword] = useState(false);
 
   const hasValue = value.length > 0;
+  const { width, fontScale } = useWindowDimensions();
+  const stacked = width < 360 || fontScale > 1.15 || label.length > 21;
   const isFloating = isFocused || hasValue;
 
   const floatProgress = useSharedValue(hasValue ? 1 : 0);
@@ -96,7 +98,8 @@ export function FloatingInputField({
     <Pressable
       onPress={handleContainerPress}
       className={cn(
-        'w-full h-14.5 rounded-2xl border-[1.5px] px-5 flex-row items-center justify-between bg-background transition-colors',
+        stacked ? 'min-h-14.5 py-2' : 'h-14.5',
+        'w-full rounded-2xl border-[1.5px] px-5 flex-row items-center justify-between bg-background transition-colors',
         hasError
           ? 'border-destructive bg-destructive/[0.03]'
           : isFocused
@@ -105,29 +108,35 @@ export function FloatingInputField({
         !editable && 'opacity-60',
       )}
     >
-      <View className="flex-1 justify-center h-full relative">
-        <Animated.View
-          pointerEvents="none"
-          style={[
-            {
-              position: 'absolute',
-              left: 0,
-              top: 19,
-            },
-            animatedLabelStyle,
-          ]}
-        >
-          <Text
-            className={cn(
-              'text-sm select-none',
-              hasError
-                ? 'text-destructive font-medium'
-                : 'text-muted-foreground font-sans'
-            )}
-          >
+      <View className={cn('flex-1 justify-center relative', !stacked && 'h-full')}>
+        {stacked ? (
+          <Text className={cn('text-sm font-sans', hasError ? 'text-destructive' : 'text-muted-foreground')}>
             {label}
           </Text>
-        </Animated.View>
+        ) : (
+          <Animated.View
+            pointerEvents="none"
+            style={[
+              {
+                position: 'absolute',
+                left: 0,
+                top: 19,
+              },
+              animatedLabelStyle,
+            ]}
+          >
+            <Text
+              className={cn(
+                'text-sm select-none',
+                hasError
+                  ? 'text-destructive font-medium'
+                  : 'text-muted-foreground font-sans'
+              )}
+            >
+              {label}
+            </Text>
+          </Animated.View>
+        )}
 
         <TextInput
           ref={inputRef}
@@ -146,9 +155,10 @@ export function FloatingInputField({
           maxLength={maxLength}
           pointerEvents={editable ? 'auto' : 'none'}
           style={{
-            paddingTop: isFloating ? 14 : 0,
+            paddingTop: !stacked && isFloating ? 14 : 0,
           }}
-          className="text-sm font-sans text-foreground p-0 m-0 w-full h-full"
+          accessibilityLabel={label}
+          className={cn('text-sm font-sans text-foreground p-0 m-0 w-full', !stacked && 'h-full')}
         />
       </View>
 

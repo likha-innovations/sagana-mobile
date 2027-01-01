@@ -1,4 +1,5 @@
 import { View } from "react-native";
+import { useAppTranslation } from "@/i18n/use-app-translation";
 import { Text } from "@/components/ui/text";
 import {
   Box,
@@ -45,6 +46,7 @@ export function OfflineCompletedBatchCard() {
 }
 
 export function OfflineMachineCard({ stacked = false }: { stacked?: boolean }) {
+  const { t, language } = useAppTranslation();
   return (
     <View className="bg-card rounded-2xl border border-border px-4 py-6">
       <View className="flex-row items-center justify-between mb-4">
@@ -67,14 +69,14 @@ export function OfflineMachineCard({ stacked = false }: { stacked?: boolean }) {
 
       <View className="flex-row flex-wrap justify-between mb-4 gap-2">
         {[
-          { id: "temp", label: "Temp.", Icon: Thermometer },
-          { id: "moisture", label: "Moisture", Icon: Droplets },
+          { id: "temp", label: t("machines.temp"), Icon: Thermometer },
+          { id: "moisture", label: t("machines.moisture"), Icon: Droplets },
           { id: "o2", label: "O2", Icon: Wind },
           { id: "co2", label: "CO2", Icon: Cloud },
         ].map(({ id, label, Icon }) => (
           <View
             key={id}
-            style={{ flexBasis: stacked ? "47%" : 0, flexGrow: 1 }}
+            style={{ flexBasis: stacked || language === "tl" ? "47%" : 0, flexGrow: 1 }}
             className="min-h-25 items-center justify-center border border-border rounded-lg px-1 py-3"
           >
             <Icon size={24} color={colors.gray.textIcon} className="mb-2" />
@@ -85,7 +87,6 @@ export function OfflineMachineCard({ stacked = false }: { stacked?: boolean }) {
               --
             </Text>
             <Text
-              numberOfLines={1}
               className="text-xs font-sans text-muted-foreground mt-0.5 text-center"
             >
               {label}

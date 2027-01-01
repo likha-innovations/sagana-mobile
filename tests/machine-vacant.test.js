@@ -235,13 +235,17 @@ test("an offline active machine keeps readings and automation cards without inve
   ).toBe(false);
 });
 
-test("machine cards match all 4 Figma states (online/offline x active/vacant)", () => {
+function loadMachineCard(dimensions, language = "en") {
   const { MachineCard } = load("src/components/devices/machine-card.tsx", {
+    "@/i18n/use-app-translation": {
+      useAppTranslation: () =>
+        require("./i18n-harness").useAppTranslation(language),
+    },
     "react-native": {
       View: "View",
       Text: "Text",
       Pressable: "Pressable",
-      useWindowDimensions: () => ({ width: 390, fontScale: 1 }),
+      useWindowDimensions: () => dimensions,
     },
     "@/components/ui/text": { Text: "Text" },
     "react/jsx-runtime": require("react/jsx-runtime"),
@@ -258,6 +262,45 @@ test("machine cards match all 4 Figma states (online/offline x active/vacant)", 
     "@/hooks/use-press-guard": { usePressGuard: () => (fn) => fn },
   });
 
+  return MachineCard;
+}
+
+test.each(["en", "tl"])(
+  "sensor rows adapt without changing readings or sending commands (%s)",
+  (language) => {
+    const dimensions = {};
+    const Card = loadMachineCard(dimensions, language);
+    const onPress = jestMock.fn();
+    for (const width of [320, 360, 390, 412, 430]) {
+      for (const fontScale of [1, 1.5]) {
+        Object.assign(dimensions, { width, fontScale });
+        const tree = nodes(
+          Card({ machine, activeBatch: { compostingPhases: [] }, onPress }),
+        );
+        const tiles = tree.filter(
+          (n) => n.props?.style?.flexBasis !== undefined,
+        );
+        expect(tiles).toHaveLength(4);
+        const stacked = language === "tl" || width === 320 || fontScale > 1.2;
+        for (const tile of tiles) {
+          expect(tile.props.style.flexBasis).toBe(stacked ? "47%" : 0);
+        }
+        expect(tree.some((n) => n.props?.children === "37°C")).toBe(true);
+        const moisture = tree.find(
+          (n) =>
+            n.props?.children ===
+            (language === "tl" ? "Halumigmig" : "Moisture"),
+        );
+        expect(moisture).toBeDefined();
+        expect(moisture.props.numberOfLines).toBeUndefined();
+      }
+    }
+    expect(onPress).not.toHaveBeenCalled();
+  },
+);
+
+test("machine cards match all 4 Figma states (online/offline x active/vacant)", () => {
+  const MachineCard = loadMachineCard({ width: 390, fontScale: 1 });
   // 1. Online + Vacant: "--" sensors, "Vacant", no offline warning
   const onlineVacant = nodes(
     MachineCard({ machine, activeBatch: null, onPress: jestMock.fn() }),
