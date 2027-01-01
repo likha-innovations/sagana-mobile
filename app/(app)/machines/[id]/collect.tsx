@@ -1,3 +1,4 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useState, useCallback, useEffect, useRef } from "react";
 import {
   View,
@@ -39,6 +40,7 @@ const logger = createLogger("LinearActuatorCollectScreen");
 type FloorState = "lowered" | "raising" | "raised" | "dropping";
 
 export default function LinearActuatorCollectScreen() {
+  const { t, label: display } = useAppTranslation();
   const { id, mode = "collect" } = useLocalSearchParams<{
     id: string;
     mode?: "collect" | "reject";
@@ -277,8 +279,8 @@ export default function LinearActuatorCollectScreen() {
         }
         setFloorState(lastConfirmedPositionRef.current);
         toast({
-          title: "Command rejected",
-          message: log.message ?? "The machine could not perform this operation safely.",
+          title: t('collection.commandRejected'),
+          message: log.message ?? t('collection.theMachineCouldNotPerformThisOperationSafely'),
           preset: "error",
         });
       } else if (log.type === "actuator_extended") {
@@ -311,8 +313,8 @@ export default function LinearActuatorCollectScreen() {
         }
         setFloorState(lastConfirmedPositionRef.current);
         toast({
-          title: "Movement interrupted",
-          message: log.message ?? "Actuator stopped before completing stroke.",
+          title: t('collection.movementInterrupted'),
+          message: log.message ?? t('collection.actuatorStoppedBeforeCompletingStroke'),
           preset: "error",
         });
       }
@@ -375,8 +377,8 @@ export default function LinearActuatorCollectScreen() {
       // so the user can retry rather than showing a false completed state.
       setFloorState(lastConfirmedPositionRef.current);
       toast({
-        title: "No confirmation received",
-        message: "The machine did not confirm the move completed. Check the machine and try again.",
+        title: t('collection.noConfirmationReceived'),
+        message: t('collection.theMachineDidNotConfirmTheMoveCompleted'),
         preset: "error",
       });
     }, 19000);
@@ -389,8 +391,8 @@ export default function LinearActuatorCollectScreen() {
 
     if (isMachineOffline) {
       toast({
-        title: "Machine is offline",
-        message: "Cannot operate the floor while the machine is disconnected from Wi-Fi.",
+        title: t('collection.machineIsOffline'),
+        message: t('collection.cannotOperateTheFloorWhileTheMachineIs'),
         preset: "error",
       });
       return;
@@ -398,8 +400,8 @@ export default function LinearActuatorCollectScreen() {
 
     if (!machine?.macAddress) {
       toast({
-        title: "Missing device address",
-        message: "Could not identify machine device address.",
+        title: t('collection.missingDeviceAddress'),
+        message: t('collection.couldNotIdentifyMachineDeviceAddress'),
         preset: "error",
       });
       return;
@@ -427,8 +429,8 @@ export default function LinearActuatorCollectScreen() {
       ackTimeoutRef.current = null;
       setFloorState(revertFloorState);
       toast({
-        title: "Machine did not respond",
-        message: "The machine did not receive the instruction. Please ensure it is powered on and connected to Wi-Fi.",
+        title: t('collection.machineDidNotRespond'),
+        message: t('collection.theMachineDidNotReceiveTheInstructionPlease'),
         preset: "error",
       });
     }, 4000);
@@ -449,8 +451,8 @@ export default function LinearActuatorCollectScreen() {
       setFloorState(revertFloorState);
       logger.warn(`Failed to dispatch ${commandAction}`, err);
       toast({
-        title: "Command failed",
-        message: "Could not send instruction to server. Please check your internet connection.",
+        title: t('collection.commandFailed'),
+        message: t('collection.couldNotSendInstructionToServerPleaseCheck'),
         preset: "error",
       });
     }
@@ -469,8 +471,8 @@ export default function LinearActuatorCollectScreen() {
 
     if (!activeBatch?.id) {
       toast({
-        title: "No Active Batch",
-        message: "No active batch was found to finalize.",
+        title: t('collection.noActiveBatch'),
+        message: t('collection.noActiveBatchWasFoundToFinalize'),
         preset: "error",
       });
       return;
@@ -499,11 +501,11 @@ export default function LinearActuatorCollectScreen() {
         onError: (err) => {
           logger.warn("Failed to finalize batch", err);
           toast({
-            title: "Finalization Failed",
+            title: t('collection.finalizationFailed'),
             message:
               err instanceof Error
                 ? err.message
-                : "Could not complete batch. Please try again.",
+                : t('collection.couldNotCompleteBatchPleaseTryAgain'),
             preset: "error",
           });
         },
@@ -530,13 +532,13 @@ export default function LinearActuatorCollectScreen() {
   if (isSuccess) {
     return (
       <SuccessScreen
-        title={isReject ? "Compost batch rejected" : "Compost batch completed!"}
+        title={isReject ? t('collection.compostBatchRejected') : t('collection.compostBatchCompleted')}
         description={
           isReject
-            ? "You can now view this batch in the history tab in this app. The machine chamber is now vacant."
-            : "You can now view this batch in the history tab in this app. Congrats on your new curing-ready compost!"
+            ? t('collection.youCanNowViewThisBatchInThe')
+            : t('collection.youCanNowViewThisBatchInThe2')
         }
-        buttonText="Done"
+        buttonText={t('common.done')}
         alignText="left"
         mascotWidth={332}
         mascotHeight={259}
@@ -640,7 +642,7 @@ export default function LinearActuatorCollectScreen() {
             }
           }}
           accessibilityRole="button"
-          accessibilityLabel="Back"
+          accessibilityLabel={t('common.back')}
           className={`min-h-12 min-w-12 items-center justify-center -ml-3 self-start ${
             isMoving ? "opacity-30" : "active:opacity-75"
           }`}
@@ -650,24 +652,24 @@ export default function LinearActuatorCollectScreen() {
 
         {/* Title & Description */}
         <View className="mt-2 mb-6">
-          <Text className="text-xl font-bold text-foreground">{title}</Text>
+          <Text className="text-xl font-bold text-foreground">{display(title)}</Text>
           <Text className="text-sm font-sans text-muted-foreground mt-2 leading-5">
-            {description}
+            {display(description)}
           </Text>
         </View>
 
         {/* Door Status Card */}
         <View className="rounded-2xl border border-border bg-card px-4 py-3.5">
           <Text
-            className={`text-sm font-bold ${
+            className={`shrink text-center text-sm font-bold ${
               isMiddleDoorOpen ? "text-primary" : "text-foreground"
             }`}
           >
             {isMiddleDoorOpen
-              ? "Front door is opened!"
+              ? t('collection.frontDoorIsOpened')
               : isReject
-                ? "Front door is closed, open it to reject the batch"
-                : "Front door is closed, open it to collect the batch"}
+                ? t('collection.frontDoorIsClosedOpenItToReject')
+                : t('collection.frontDoorIsClosedOpenItToCollect')}
           </Text>
         </View>
 
@@ -683,7 +685,7 @@ export default function LinearActuatorCollectScreen() {
             {displayWeight}
           </Text>
           <Text className="text-xs font-sans text-muted-foreground mt-1">
-            Current weight
+            {t('collection.currentWeight')}
           </Text>
         </View>
 
@@ -697,11 +699,10 @@ export default function LinearActuatorCollectScreen() {
             />
             <View className="flex-1">
               <Text className="text-sm font-bold text-red-900">
-                Machine is offline
+                {t('collection.machineIsOffline')}
               </Text>
               <Text className="text-xs font-sans text-red-700 mt-1 leading-5">
-                The machine is currently disconnected from Wi-Fi. Please check
-                its power and network connection to operate the floor.
+                {t('collection.theMachineIsCurrentlyDisconnectedFromWiFi')}
               </Text>
             </View>
           </View>
@@ -732,15 +733,15 @@ export default function LinearActuatorCollectScreen() {
                 <ArrowUpFromLine size={16} color={actuatorIconColor} />
               ))}
             <Text
-              className={`text-sm font-bold ${
+              className={`shrink text-center text-sm font-bold ${
                 isButtonDisabled && !isMoving
                   ? "text-brand-300"
                   : "text-brand-700"
               }`}
             >
               {isMachineOffline && !isMoving
-                ? "Machine offline"
-                : getActuatorButtonText()}
+                ? t('collection.machineOffline')
+                : display(getActuatorButtonText())}
             </Text>
           </Pressable>
         </View>
@@ -748,7 +749,7 @@ export default function LinearActuatorCollectScreen() {
         {/* Floor Status Card */}
         <View className="mt-4 rounded-2xl border border-border bg-card p-4">
           <Text
-            className={`text-sm font-bold ${
+            className={`shrink text-center text-sm font-bold ${
               floorStatusCard.tone === "success"
                 ? "text-primary"
                 : floorStatusCard.tone === "muted"
@@ -756,11 +757,11 @@ export default function LinearActuatorCollectScreen() {
                   : "text-foreground"
             }`}
           >
-            {floorStatusCard.title}
+            {display(floorStatusCard.title)}
           </Text>
           {floorStatusCard.subtitle && (
             <Text className="text-xs font-sans text-muted-foreground mt-1 leading-4">
-              {floorStatusCard.subtitle}
+              {display(floorStatusCard.subtitle)}
             </Text>
           )}
         </View>
@@ -773,9 +774,9 @@ export default function LinearActuatorCollectScreen() {
         accessibilityLabel={
           isReadyToFinish
             ? isReject
-              ? "Reject batch"
-              : "Finish off batch"
-            : "Next"
+              ? t('collection.rejectBatch')
+              : t('collection.finishOffBatch')
+            : t('common.next')
         }
         accessibilityState={{ disabled: !isReadyToFinish }}
         onPress={handleNext}
@@ -794,9 +795,9 @@ export default function LinearActuatorCollectScreen() {
           <Text className="text-sm font-bold text-primary-foreground">
             {isReadyToFinish
               ? isReject
-                ? "Reject batch"
-                : "Finish off batch"
-              : "Next"}
+                ? t('collection.rejectBatch')
+                : t('collection.finishOffBatch')
+              : t('common.next')}
           </Text>
         )}
       </Pressable>

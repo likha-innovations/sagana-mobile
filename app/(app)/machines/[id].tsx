@@ -1,3 +1,4 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useCallback, useState, useEffect, useRef } from "react";
 import {
   View,
@@ -128,6 +129,7 @@ let machineDetailScrollView: ScrollView | null = null;
 let lastScrolledSensorKey = "";
 
 export default function MachineDetailsDashboard() {
+  const { t, label: display } = useAppTranslation();
   const { id, section } = useLocalSearchParams<{ id: string; section?: string }>();
   const router = useSafeRouter();
   const scrollKey = `${id}:${section ?? ""}`;
@@ -184,8 +186,8 @@ export default function MachineDetailsDashboard() {
     !latestPrediction?.isStabilized &&
     latestPrediction?.estimatedCoolingDaysRemaining != null
       ? latestPrediction.estimatedCoolingDaysRemaining < 1
-        ? `~${latestPrediction.estimatedCoolingDaysRemaining.toFixed(1)} days remaining`
-        : `~${Math.ceil(latestPrediction.estimatedCoolingDaysRemaining)} days remaining`
+        ? t('machines.daysRemaining', { days: latestPrediction.estimatedCoolingDaysRemaining.toFixed(1) })
+        : t('machines.daysRemaining', { days: Math.ceil(latestPrediction.estimatedCoolingDaysRemaining) })
       : null;
   return (
     <View className="flex-1 bg-background">
@@ -202,7 +204,7 @@ export default function MachineDetailsDashboard() {
             }
           }}
           accessibilityRole="button"
-          accessibilityLabel="Back"
+          accessibilityLabel={t('common.back')}
           className="min-h-12 min-w-12 items-center justify-center -ml-3"
         >
           <ChevronLeft size={24} color={colors.semantic.foreground} />
@@ -216,8 +218,8 @@ export default function MachineDetailsDashboard() {
               accessible
               accessibilityLabel={
                 state.disconnected
-                  ? "Machine disconnected"
-                  : "Machine connected"
+                  ? t('machines.machineDisconnected')
+                  : t('machines.machineConnected')
               }
             >
               {state.disconnected ? (
@@ -228,7 +230,7 @@ export default function MachineDetailsDashboard() {
             </View>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Machine settings"
+              accessibilityLabel={t('machines.machineSettings')}
               className="min-h-12 min-w-12 items-center justify-center"
               onPress={() =>
                 router.push({
@@ -261,8 +263,8 @@ export default function MachineDetailsDashboard() {
           <HistoryState
             message={
               machineQuery.error?.message === "Machine not found"
-                ? "This machine could not be found."
-                : "Could not refresh machine details."
+                ? t('machines.thisMachineCouldNotBeFound')
+                : t('machines.couldNotRefreshMachineDetails')
             }
             retrying={retrying}
             onRetry={retry}
@@ -273,7 +275,7 @@ export default function MachineDetailsDashboard() {
             accessible
             accessibilityRole="progressbar"
             accessibilityState={{ busy: true }}
-            accessibilityLabel="Loading machine details"
+            accessibilityLabel={t('machines.loadingMachineDetails')}
             className="gap-3"
           >
             <Skeleton className="h-32.5 rounded-2xl" />
@@ -290,7 +292,7 @@ export default function MachineDetailsDashboard() {
           (state.vacant ? (
             <View className="flex-1 items-center justify-center">
               <EmptyState
-                message="This machine is vacant."
+                message={t('machines.thisMachineIsVacant')}
                 action={
                   <Pressable
                     disabled={state.disconnected}
@@ -302,10 +304,10 @@ export default function MachineDetailsDashboard() {
                         params: { machineId: id },
                       })
                     }
-                    className={`h-11 px-6 rounded-full border border-primary items-center justify-center ${state.disconnected ? "opacity-60" : "active:opacity-85"}`}
+                    className={`min-h-11 py-2 px-6 rounded-full border border-primary items-center justify-center ${state.disconnected ? "opacity-60" : "active:opacity-85"}`}
                   >
                     <Text className="font-bold text-sm text-primary">
-                      Start a new batch
+                      {t('machines.startANewBatch')}
                     </Text>
                   </Pressable>
                 }
@@ -328,21 +330,21 @@ export default function MachineDetailsDashboard() {
                         <Text className="font-bold text-sm text-primary-foreground">
                           {latestPrediction?.isStabilized
                             ? "Ready to harvest"
-                            : "Batch is composting.."}
+                            : t('machines.batchIsComposting')}
                         </Text>
                         <Text className="font-sans text-xs text-primary-foreground">
                           {phase === null
-                            ? "Phase unavailable"
+                            ? t('machines.phaseUnavailable')
                             : [
-                                "Mesophilic Phase",
-                                "Thermophilic Phase",
-                                "Cooling Phase",
+                                t('machines.mesophilicPhase'),
+                                t('machines.thermophilicPhase'),
+                                t('machines.coolingPhase'),
                               ][phase]}
                           {remainingDaysText ? ` (${remainingDaysText})` : ""}
                         </Text>
                       </View>
                       <Text className="font-sans text-xs text-primary-foreground">
-                        {formatTimeAgo(machine.latestReadings?.updatedAt)}
+                        {display(formatTimeAgo(machine.latestReadings?.updatedAt))}
                       </Text>
                     </View>
                     <View className="flex-row items-center">
@@ -374,7 +376,7 @@ export default function MachineDetailsDashboard() {
                   </View>
                   <View className={stacked ? "gap-3" : "flex-row gap-3"}>
                     {[
-                      { value: `${days} Days`, label: "Composting" },
+                      { value: t('history.daysElapsed', { days }), label: "Composting" },
                       {
                         value:
                           overview?.currentWeight == null
@@ -391,7 +393,7 @@ export default function MachineDetailsDashboard() {
                           {stat.value}
                         </Text>
                         <Text className="text-xs font-sans text-center text-foreground">
-                          {stat.label}
+                          {display(stat.label)}
                         </Text>
                       </View>
                     ))}
@@ -403,7 +405,7 @@ export default function MachineDetailsDashboard() {
                       ["Initial feedstock weight", `${batch.totalWeight} kg`],
                       [
                         "Started on",
-                        format(parseISO(batch.startDate), "MMMM d, yyyy"),
+                        display(format(parseISO(batch.startDate), "MMMM d, yyyy")),
                       ],
                     ].map(([label, value]) => (
                       <View
@@ -413,7 +415,7 @@ export default function MachineDetailsDashboard() {
                         }
                       >
                         <Text className="flex-1 text-sm font-sans text-foreground">
-                          {label}
+                          {display(label)}
                         </Text>
                         <Text
                           className={`flex-1 text-sm font-bold text-foreground ${stacked ? "" : "text-right"}`}
@@ -429,8 +431,8 @@ export default function MachineDetailsDashboard() {
                     accessibilityState={{ disabled: state.disconnected }}
                     accessibilityLabel={
                       state.disconnected
-                        ? "Finish and collect compost batch (disabled while machine is offline)"
-                        : "Finish and collect compost batch"
+                        ? t('machines.finishAndCollectCompostBatchDisabledWhileMachine')
+                        : t('machines.finishAndCollectCompostBatch')
                     }
                     onPress={() =>
                       router.push({
@@ -443,11 +445,11 @@ export default function MachineDetailsDashboard() {
                     }`}
                   >
                     <Text className="text-sm text-center font-bold text-foreground">
-                      Finish and collect compost batch
+                      {t('machines.finishAndCollectCompostBatch')}
                     </Text>
                     {state.disconnected && (
                       <Text className="text-xs text-center font-sans text-muted-foreground mt-0.5">
-                        Machine is offline — must be online to collect
+                        {t('machines.machineIsOfflineMustBeOnlineToCollect')}
                       </Text>
                     )}
                   </Pressable>
@@ -465,13 +467,13 @@ export default function MachineDetailsDashboard() {
                   }}
                 >
                   <View className="flex-row flex-wrap items-center justify-between gap-2">
-                    <Text className="text-base font-bold text-foreground">Live Sensor Readings</Text>
+                    <Text className="text-base font-bold text-foreground">{t('machines.liveSensorReadings')}</Text>
                     <Pressable
                       className="min-h-12 justify-center"
                       accessibilityRole="button"
                       onPress={() => router.push({ pathname: "/(app)/machines/[id]/sensors-history", params: { id } })}
                     >
-                      <Text className="font-bold text-sm text-primary">View history</Text>
+                      <Text className="font-bold text-sm text-primary">{t('machines.viewHistory')}</Text>
                     </Pressable>
                   </View>
                   <View className="flex-row flex-wrap gap-3" style={{ opacity: state.disconnected ? 0.55 : 1 }}>
@@ -481,7 +483,7 @@ export default function MachineDetailsDashboard() {
                       { label: "Oxygen", icon: Wind, color: colors.sensors.oxygen, value: machine.latestReadings?.oxygen, unit: "%" },
                       { label: "Carbon Dioxide", icon: Cloud, color: colors.sensors.carbonDioxide, value: machine.latestReadings?.co2, unit: " ppm" },
                     ].map((sensor) => (
-                      <SensorStatCard key={sensor.label} icon={sensor.icon} iconColor={sensor.value == null ? colors.gray.textIcon : sensor.color} value={sensor.value == null ? "--" : `${sensor.value}${sensor.unit}`} label={sensor.label} />
+                      <SensorStatCard key={sensor.label} icon={sensor.icon} iconColor={sensor.value == null ? colors.gray.textIcon : sensor.color} value={sensor.value == null ? "--" : `${sensor.value}${sensor.unit}`} label={display(sensor.label)} />
                     ))}
                   </View>
 
@@ -490,7 +492,7 @@ export default function MachineDetailsDashboard() {
                       <View className="bg-card rounded-2xl border border-border p-4 gap-3">
                         <View className="flex-row items-center gap-2">
                           <Thermometer size={18} color={colors.sensors.temperature} strokeWidth={1.75} />
-                          <Text className="text-sm font-bold text-foreground">Temperature Placement</Text>
+                          <Text className="text-sm font-bold text-foreground">{t('machines.temperaturePlacement')}</Text>
                         </View>
                         <View className="flex-row flex-wrap gap-3">
                           {[
@@ -507,7 +509,7 @@ export default function MachineDetailsDashboard() {
                             },
                           ].map((item) => (
                             <View key={item.label} className="w-[47%] flex-grow bg-background rounded-xl border border-border px-3 py-2.5 gap-0.5">
-                              <Text className="text-xs font-sans text-muted-foreground">{item.label}</Text>
+                              <Text className="text-xs font-sans text-muted-foreground">{display(item.label)}</Text>
                               <Text
                                 className="text-base font-bold"
                                 style={{ color: item.value == null ? colors.gray.textIcon : colors.sensors.temperature }}
@@ -522,7 +524,7 @@ export default function MachineDetailsDashboard() {
                       <View className="bg-card rounded-2xl border border-border p-4 gap-3">
                         <View className="flex-row items-center gap-2">
                           <Droplets size={18} color={colors.sensors.moisture} strokeWidth={1.75} />
-                          <Text className="text-sm font-bold text-foreground">Moisture Placement</Text>
+                          <Text className="text-sm font-bold text-foreground">{t('machines.moisturePlacement')}</Text>
                         </View>
                         <View className="flex-row gap-3">
                           {[
@@ -530,7 +532,7 @@ export default function MachineDetailsDashboard() {
                             { label: "Right", value: machine.latestReadings.details.moisture.right },
                           ].map((item) => (
                             <View key={item.label} className="flex-1 bg-background rounded-xl border border-border px-3 py-2.5 gap-0.5">
-                              <Text className="text-xs font-sans text-muted-foreground">{item.label}</Text>
+                              <Text className="text-xs font-sans text-muted-foreground">{display(item.label)}</Text>
                               <Text
                                 className="text-base font-bold"
                                 style={{ color: item.value == null ? colors.gray.textIcon : colors.sensors.moisture }}
@@ -549,7 +551,7 @@ export default function MachineDetailsDashboard() {
                 <View className="gap-3">
                   <View className="flex-row flex-wrap items-center justify-between gap-2">
                     <Text className="text-base font-bold text-foreground">
-                      Automations
+                      {t('machines.automations')}
                     </Text>
                     <Pressable
                       className="min-h-12 justify-center"
@@ -563,7 +565,7 @@ export default function MachineDetailsDashboard() {
                       }
                     >
                       <Text className="font-bold text-sm text-primary">
-                        View logs
+                        {t('machines.viewLogs')}
                       </Text>
                     </Pressable>
                   </View>
@@ -592,7 +594,7 @@ export default function MachineDetailsDashboard() {
                           }
                           accessibilityRole={isAeration ? "button" : undefined}
                           accessibilityLabel={
-                            isAeration ? "Aeration settings" : undefined
+                            isAeration ? t('machines.aerationSettings') : undefined
                           }
                           className={`rounded-2xl border border-border p-5 gap-4 ${
                             isAeration ? "active:opacity-75" : ""
@@ -607,17 +609,17 @@ export default function MachineDetailsDashboard() {
                             <View className="gap-0.5">
                               <Text className="font-bold text-sm text-foreground">
                                 {kind === "aeration"
-                                  ? "Aeration"
-                                  : "Sprinkler"}
+                                  ? t('machines.aeration')
+                                  : t('machines.sprinkler')}
                               </Text>
                               <Text
                                 className="font-sans text-xs"
                                 style={{ color }}
                               >
                                 {state.disconnected
-                                  ? "Offline"
+                                  ? t('machines.offline')
                                   : automation
-                                    ? (automation.enabled ? "On" : "Off")
+                                    ? (automation.enabled ? t('machines.on') : t('machines.off'))
                                     : "--"}
                               </Text>
                             </View>
@@ -626,10 +628,10 @@ export default function MachineDetailsDashboard() {
                             <View className="gap-0.5 items-end">
                               <Text className="font-sans text-xs text-muted-foreground">
                                 {state.disconnected
-                                  ? "Until"
+                                  ? t('machines.until')
                                   : automation
-                                    ? (automation.enabled ? "On until" : "Off until")
-                                    : "Until"}
+                                    ? (automation.enabled ? t('machines.onUntil') : t('machines.offUntil'))
+                                    : t('machines.until')}
                               </Text>
                               <View className="flex-row items-center gap-1.5">
                                 <Clock size={16} color={color} />
@@ -656,7 +658,7 @@ export default function MachineDetailsDashboard() {
                 </View>
                 <View className="gap-3">
                   <Text className="text-base font-bold text-foreground">
-                    Feedstocks
+                    {t('history.feedstocks')}
                   </Text>
                   <FeedstockGrid feedstocks={batch.feedstocks} />
                 </View>
@@ -676,13 +678,14 @@ function UpdatedAt({
   timestamp?: string;
   disconnected: boolean;
 }) {
+  const { t, label: display } = useAppTranslation();
   const color = disconnected ? colors.red[500] : colors.gray.textIcon;
   return (
     <View className="flex-row items-center justify-center gap-2 py-1">
       <Clock size={18} color={color} />
-      <Text className="text-sm font-sans" style={{ color }}>
-        {disconnected ? "Disconnected · " : ""}
-        {timestamp ? formatTimeAgo(timestamp) : "No recorded update"}
+      <Text className="shrink text-sm font-sans" style={{ color }}>
+        {disconnected ? display("Disconnected ·") + " " : ""}
+        {timestamp ? display(formatTimeAgo(timestamp)) : t('machines.noRecordedUpdate')}
       </Text>
     </View>
   );

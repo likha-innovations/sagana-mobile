@@ -1,3 +1,4 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useState, useCallback } from 'react';
 import NetInfo from '@react-native-community/netinfo';
 import { Platform, PermissionsAndroid } from 'react-native';
@@ -5,6 +6,7 @@ import * as Location from 'expo-location';
 import * as burnt from 'burnt';
 
 export function useCurrentWifi() {
+  const { t } = useAppTranslation();
   const [ssid, setSsid] = useState<string | null>(null);
   const [isFetching, setIsFetching] = useState(false);
 
@@ -15,8 +17,8 @@ export function useCurrentWifi() {
       const locationEnabled = await Location.hasServicesEnabledAsync();
       if (!locationEnabled) {
         burnt.toast({
-          title: 'Enable Location Services',
-          message: 'Android requires Location to be ON to read your Wi-Fi name.',
+          title: t('registration.enableLocationServices'),
+          message: t('registration.androidRequiresLocationToBeOnToRead'),
           preset: 'error',
         });
         setIsFetching(false);
@@ -28,7 +30,7 @@ export function useCurrentWifi() {
           PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
         );
         if (granted !== PermissionsAndroid.RESULTS.GRANTED) {
-          burnt.toast({ title: 'Location permission required to read Wi-Fi', preset: 'error' });
+          burnt.toast({ title: t('registration.locationPermissionRequiredToReadWiFi'), preset: 'error' });
           setIsFetching(false);
           return null;
         }
@@ -47,23 +49,23 @@ export function useCurrentWifi() {
         if (networkSsid && networkSsid !== '<unknown ssid>') {
           setSsid(networkSsid);
           setIsFetching(false);
-          burnt.toast({ title: 'Wi-Fi SSID retrieved!', preset: 'done' });
+          burnt.toast({ title: t('registration.wiFiSsidRetrieved'), preset: 'done' });
           return networkSsid;
         } else {
-          burnt.toast({ title: 'Could not read SSID. Ensure Location is enabled.', preset: 'error' });
+          burnt.toast({ title: t('registration.couldNotReadSsidEnsureLocationIsEnabled'), preset: 'error' });
         }
       } else {
-        burnt.toast({ title: 'Not connected to a Wi-Fi network.', preset: 'error' });
+        burnt.toast({ title: t('registration.notConnectedToAWiFiNetwork'), preset: 'error' });
       }
 
       setIsFetching(false);
       return null;
     } catch {
-      burnt.toast({ title: 'Failed to read network information', preset: 'error' });
+      burnt.toast({ title: t('registration.failedToReadNetworkInformation'), preset: 'error' });
       setIsFetching(false);
       return null;
     }
-  }, []);
+  }, [t]);
 
   return { ssid, isFetching, fetchWifi };
 }

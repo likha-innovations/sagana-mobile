@@ -32,7 +32,10 @@ export const useToast = create<ToastState>((set) => ({
   hideToast: () => set({ isVisible: false }),
 }));
 
+import { useAppTranslation } from '@/i18n/use-app-translation';
+
 export function Toast() {
+  const { label } = useAppTranslation();
   const { message, type, isVisible, hideToast } = useToast();
   const insets = useSafeAreaInsets();
   const translateY = useSharedValue(150);
@@ -82,7 +85,7 @@ export function Toast() {
           <XCircle color="white" size={20} />
         )}
         <Text className="text-white font-medium text-sm flex-1">
-          {message}
+          {label(message)}
         </Text>
       </View>
     </Animated.View>

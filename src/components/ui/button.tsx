@@ -25,9 +25,9 @@ export const buttonVariants = cva(
         link: 'bg-transparent underline-offset-4',
       },
       size: {
-        default: 'h-12 px-5 py-3',
-        sm: 'h-10 px-3.5',
-        lg: 'h-14 px-8',
+        default: 'min-h-12 px-5 py-3',
+        sm: 'min-h-10 px-3.5',
+        lg: 'min-h-14 px-8',
         icon: 'h-10 w-10 p-0',
       },
     },
@@ -38,7 +38,7 @@ export const buttonVariants = cva(
   }
 );
 
-export const buttonTextVariants = cva('font-semibold text-center select-none', {
+export const buttonTextVariants = cva('shrink font-semibold text-center select-none', {
   variants: {
     variant: {
       default: 'text-primary-foreground',

@@ -1,12 +1,14 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import { View } from "react-native";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export function MachineSkeletons({ stacked }: { stacked: boolean }) {
+  const { t } = useAppTranslation();
   return (
     <View
       accessible
       accessibilityRole="progressbar"
-      accessibilityLabel="Loading machines"
+      accessibilityLabel={t('machines.loadingMachines')}
       accessibilityState={{ busy: true }}
       className="gap-3"
     >

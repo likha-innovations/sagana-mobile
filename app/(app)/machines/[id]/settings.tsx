@@ -1,3 +1,4 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import * as Haptics from "expo-haptics";
 import { useCallback, useState } from "react";
 import {
@@ -51,6 +52,7 @@ const logger = createLogger("MachineSettingsScreen");
 type SettingsView = "menu" | "rename" | "wifi-scan" | "wifi-form";
 
 export default function MachineSettingsScreen() {
+  const { t, label: display } = useAppTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useSafeRouter();
   const { headerPaddingTop, scrollPaddingBottom } = useDynamicLayout();
@@ -292,7 +294,7 @@ export default function MachineSettingsScreen() {
           onPress={back}
           disabled={pending}
           accessibilityRole="button"
-          accessibilityLabel="Back"
+          accessibilityLabel={t('common.back')}
           accessibilityState={{ disabled: pending }}
           className="min-h-12 min-w-12 items-center justify-center -ml-3"
         >
@@ -300,12 +302,12 @@ export default function MachineSettingsScreen() {
         </Pressable>
         <Text className="flex-1 text-base font-bold text-foreground">
           {view === "menu"
-            ? "Machine Settings"
+            ? t('controls.machineSettings')
             : view === "rename"
-              ? "Rename Machine"
+              ? t('controls.renameMachine')
               : view === "wifi-scan"
-                ? "Select Machine to Re-configure"
-                : "Change Wi-Fi Credentials"}
+                ? t('controls.selectMachineToReConfigure')
+                : t('controls.changeWiFiCredentials')}
         </Text>
         {view === "rename" && (name.trim() !== machine?.name || error) && (
           <Pressable
@@ -318,7 +320,7 @@ export default function MachineSettingsScreen() {
             {pending ? (
               <ActivityIndicator color={colors.brand[500]} />
             ) : (
-              <Text className="text-sm font-bold text-primary">Save</Text>
+              <Text className="text-sm font-bold text-primary">{t('common.save')}</Text>
             )}
           </Pressable>
         )}
@@ -337,8 +339,8 @@ export default function MachineSettingsScreen() {
           <HistoryState
             message={
               query.error?.message === "Machine not found"
-                ? "This machine could not be found."
-                : "Could not load machine settings."
+                ? t('machines.thisMachineCouldNotBeFound')
+                : t('controls.couldNotLoadMachineSettings')
             }
             onRetry={() => void query.refetch()}
             retrying={query.isFetching}
@@ -349,7 +351,7 @@ export default function MachineSettingsScreen() {
           <View
             accessible
             accessibilityRole="progressbar"
-            accessibilityLabel="Loading machine settings"
+            accessibilityLabel={t('controls.loadingMachineSettings')}
             accessibilityState={{ busy: true }}
             className="gap-3"
           >
@@ -369,7 +371,7 @@ export default function MachineSettingsScreen() {
                   >
                     <PencilLine size={24} color={colors.semantic.foreground} />
                     <Text className="flex-1 text-sm font-sans text-foreground">
-                      Rename machine
+                      {t('controls.renameMachine2')}
                     </Text>
                   </Pressable>
 
@@ -381,10 +383,10 @@ export default function MachineSettingsScreen() {
                     <Wifi size={24} color={colors.semantic.foreground} />
                     <View className="flex-1">
                       <Text className="text-sm font-sans text-foreground">
-                        Change Wi-Fi credentials
+                        {t('controls.changeWiFiCredentials2')}
                       </Text>
                       <Text className="text-xs font-sans text-muted-foreground mt-0.5">
-                        Requires Bluetooth to update hardware
+                        {t('controls.requiresBluetoothToUpdateHardware')}
                       </Text>
                     </View>
                   </Pressable>
@@ -395,10 +397,10 @@ export default function MachineSettingsScreen() {
                     accessibilityState={{ disabled: !activeBatch || disconnected }}
                     accessibilityLabel={
                       !activeBatch
-                        ? "No active batch to reject"
+                        ? t('controls.noActiveBatchToReject')
                         : disconnected
-                          ? "Machine is offline. Connect machine to reject batch."
-                          : "Reject current batch"
+                          ? t('controls.machineIsOfflineConnectMachineToRejectBatch')
+                          : t('collection.rejectCurrentBatch')
                     }
                     onPress={() =>
                       router.push({
@@ -413,13 +415,13 @@ export default function MachineSettingsScreen() {
                     <AlertTriangle size={24} color={colors.red[500]} />
                     <View className="flex-1">
                       <Text className="text-sm font-sans text-destructive">
-                        Reject current batch
+                        {t('collection.rejectCurrentBatch')}
                       </Text>
                       {(!activeBatch || disconnected) && (
                         <Text className="text-xs font-sans text-muted-foreground mt-0.5">
                           {!activeBatch
-                            ? "No active batch in machine"
-                            : "Machine is offline — must be online to reject"}
+                            ? t('controls.noActiveBatchInMachine')
+                            : t('controls.machineIsOfflineMustBeOnlineToReject')}
                         </Text>
                       )}
                     </View>
@@ -432,7 +434,7 @@ export default function MachineSettingsScreen() {
                   >
                     <Trash2 size={24} color={colors.red[500]} />
                     <Text className="flex-1 text-sm font-sans text-destructive">
-                      Remove machine
+                      {t('controls.removeMachine')}
                     </Text>
                   </Pressable>
                 </View>
@@ -441,8 +443,8 @@ export default function MachineSettingsScreen() {
               {view === "rename" && (
                 <View className="mt-2">
                   <Input
-                    label="Machine Name"
-                    accessibilityLabel="Machine Name"
+                    label={t('controls.machineName')}
+                    accessibilityLabel={t('controls.machineName')}
                     value={name}
                     maxLength={30}
                     onChangeText={(value) => {
@@ -464,8 +466,7 @@ export default function MachineSettingsScreen() {
                   <View className="p-4 mb-4 bg-brand-50 border border-brand-200 rounded-2xl flex-row items-center gap-3">
                     <Info size={20} color="#718619" style={{ flexShrink: 0 }} />
                     <Text className="text-xs font-sans text-foreground flex-1 leading-relaxed">
-                      Ensure your machine is nearby and in pairing mode with the LED blinking orange
-                      (press and hold the orange button on the machine for 3 seconds if not broadcasting).
+                      {t('controls.ensureYourMachineIsNearbyAndInPairing')}
                     </Text>
                   </View>
 
@@ -486,7 +487,7 @@ export default function MachineSettingsScreen() {
                 <View className="flex-1 mt-2">
                   <View className="rounded-2xl border border-border p-4 gap-2 mb-4 bg-card">
                     <Text className="text-xs font-sans text-muted-foreground">
-                      Target Machine:
+                      {t('controls.targetMachine')}
                     </Text>
                     <Text className="text-sm font-bold text-foreground">
                       {connectedDevice?.name || machine.name} (
@@ -520,18 +521,18 @@ export default function MachineSettingsScreen() {
                       />
                       <View className="flex-1">
                         <Text className="text-sm font-semibold text-destructive">
-                          Connection Failed
+                          {t('registration.connectionFailed')}
                         </Text>
                         <Text className="text-sm font-sans text-destructive mt-0.5 leading-relaxed">
-                          {error || provisioningError}
+                          {display(error || provisioningError || "")}
                         </Text>
                       </View>
                     </View>
                   )}
 
                   <Input
-                    placeholder="SSID"
-                    accessibilityLabel="SSID"
+                    placeholder={t('controls.ssid')}
+                    accessibilityLabel={t('controls.ssid')}
                     value={ssid}
                     onChangeText={(value) => {
                       setSsid(value);
@@ -545,8 +546,8 @@ export default function MachineSettingsScreen() {
                   />
 
                   <Input
-                    placeholder="Wi-Fi password"
-                    accessibilityLabel="Wi-Fi password"
+                    placeholder={t('registration.wiFiPassword')}
+                    accessibilityLabel={t('registration.wiFiPassword')}
                     value={password}
                     onChangeText={(value) => {
                       setPassword(value);
@@ -566,7 +567,7 @@ export default function MachineSettingsScreen() {
                       className="active:opacity-70 disabled:opacity-40"
                     >
                       <Text className="text-sm font-bold text-primary">
-                        Use my current Wi-Fi name
+                        {t('controls.useMyCurrentWiFiName')}
                       </Text>
                     </Pressable>
 
@@ -577,7 +578,7 @@ export default function MachineSettingsScreen() {
                     >
                       <QrCode size={16} color="#718619" />
                       <Text className="text-sm font-bold text-primary">
-                        Scan Wi-Fi QR
+                        {t('controls.scanWiFiQr')}
                       </Text>
                     </Pressable>
                   </View>
@@ -599,8 +600,8 @@ export default function MachineSettingsScreen() {
                     <Button
                       title={
                         pending
-                          ? "Connecting to Wi-Fi..."
-                          : "Update Machine Wi-Fi"
+                          ? t('controls.connectingToWiFi')
+                          : t('controls.updateMachineWiFi')
                       }
                       loading={pending}
                       disabled={pending || !ssid.trim() || !password.trim()}
@@ -618,9 +619,9 @@ export default function MachineSettingsScreen() {
       <ConfirmModal
         visible={connectionLost && (view === "wifi-scan" || view === "wifi-form")}
         singleButton
-        title="Connection with machine failed"
-        description="Your Bluetooth or the machine may have been turned off. Please make sure both are turned on and restart the process."
-        confirmText="Okay"
+        title={t('registration.connectionWithMachineFailed')}
+        description={t('registration.yourBluetoothOrTheMachineMayHaveBeen')}
+        confirmText={t('common.okay')}
         onCancel={handleConnectionLostConfirm}
         onConfirm={handleConnectionLostConfirm}
       />
@@ -628,13 +629,13 @@ export default function MachineSettingsScreen() {
       <ConfirmModal
         visible={removeVisible}
         singleButton={Boolean(activeBatch)}
-        title={activeBatch ? "Machine cannot be removed" : "Remove machine?"}
+        title={activeBatch ? t('controls.machineCannotBeRemoved') : t('controls.removeMachine2')}
         description={
           activeBatch
-            ? "This machine currently has an active batch. Remove or collect it first to remove the machine from your barangay."
-            : "Are you sure you want to remove this machine from your barangay? You will no longer see it in your machines list."
+            ? t('controls.thisMachineCurrentlyHasAnActiveBatchRemove')
+            : t('controls.areYouSureYouWantToRemoveThis')
         }
-        confirmText={activeBatch ? "Okay" : "Yes, remove it"}
+        confirmText={activeBatch ? t('common.okay') : t('controls.yesRemoveIt')}
         isDestructive={!activeBatch}
         pending={remove.isPending}
         onCancel={() => {

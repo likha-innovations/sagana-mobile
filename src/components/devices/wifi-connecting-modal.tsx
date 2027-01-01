@@ -1,3 +1,4 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import { ActivityIndicator, Modal, Pressable, StyleSheet, View } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { Button } from '@/components/ui/button';
@@ -16,6 +17,7 @@ export function WifiConnectingModal({
   errorMessage,
   onDismissError,
 }: WifiConnectingModalProps) {
+  const { t } = useAppTranslation();
   const showError = !isConnecting && Boolean(errorMessage);
 
   return (
@@ -47,16 +49,16 @@ export function WifiConnectingModal({
             <View className="items-center py-2">
               <ActivityIndicator size="large" color="#718619" className="mb-4" />
               <Text className="text-base font-bold text-foreground text-center">
-                Connecting device to WiFi...
+                {t('registration.connectingDeviceToWifi')}
               </Text>
               <Text className="text-sm font-sans text-muted-foreground text-center mt-1.5 leading-relaxed">
-                Testing Wi-Fi connection with your machine. This may take 10-20 seconds.
+                {t('registration.testingWiFiConnectionWithYourMachineThis')}
               </Text>
             </View>
           ) : showError ? (
             <>
               <Text className="text-base font-bold text-foreground text-center">
-                Connection Failed
+                {t('registration.connectionFailed')}
               </Text>
               <Text className="text-sm font-sans text-foreground text-center mt-1.5 mb-6 leading-relaxed">
                 {errorMessage ||
@@ -70,7 +72,7 @@ export function WifiConnectingModal({
                   className="flex-1 w-auto h-auto min-h-12"
                   textClassName="text-sm font-bold"
                 >
-                  Okay
+                  {t('common.okay')}
                 </Button>
               </View>
             </>

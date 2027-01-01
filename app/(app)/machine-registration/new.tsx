@@ -1,3 +1,4 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useEffect, useState } from 'react';
 import {
   View,
@@ -40,6 +41,7 @@ import {
 const logger = createLogger('AddMachineScreen');
 
 export default function AddMachineScreen() {
+  const { t, label: display } = useAppTranslation();
   const router = useSafeRouter();
   const { user } = useAuthContext();
   const { insets, stackScrollPadding } = useDynamicLayout();
@@ -92,8 +94,8 @@ export default function AddMachineScreen() {
       clearProvisioningError();
       if (connectionLost) return;
       toast({
-        title: 'Bluetooth Disconnected',
-        message: errorMessage ?? 'Please reconnect to your machine via Bluetooth.',
+        title: t('registration.bluetoothDisconnected'),
+        message: errorMessage ?? t('registration.pleaseReconnectToYourMachineViaBluetooth'),
         preset: 'error',
       });
       setStep(2);
@@ -112,16 +114,16 @@ export default function AddMachineScreen() {
     if (error instanceof ApiError) {
       if (error.statusCode === 409) {
         toast({
-          title: 'Device Already Registered',
-          message: 'This machine is already registered in the system.',
+          title: t('registration.deviceAlreadyRegistered'),
+          message: t('registration.thisMachineIsAlreadyRegisteredInTheSystem'),
           preset: 'error',
         });
         return;
       }
       if (error.statusCode === 404) {
         toast({
-          title: 'Barangay Not Assigned',
-          message: 'Your account is not assigned to a barangay. Contact your administrator.',
+          title: t('registration.barangayNotAssigned'),
+          message: t('registration.yourAccountIsNotAssignedToABarangay'),
           preset: 'error',
         });
         return;
@@ -142,7 +144,7 @@ export default function AddMachineScreen() {
     // Step 2 & 3: Connection phase
     if (step === 2 || step === 3) {
       if (status !== 'connected') {
-        toast({ title: 'Please select and connect to a machine first.', preset: 'error' });
+        toast({ title: t('registration.pleaseSelectAndConnectToAMachineFirst'), preset: 'error' });
         return;
       }
       setStep(4);
@@ -179,7 +181,7 @@ export default function AddMachineScreen() {
         }
 
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-        toast({ title: 'Wi-Fi Connected!', preset: 'done' });
+        toast({ title: t('registration.wiFiConnected'), preset: 'done' });
         setIsWriting(false);
         setStep(5);
       } catch (error) {
@@ -212,7 +214,7 @@ export default function AddMachineScreen() {
       const macAddress = confirmedMac || hardwareMac || connectedDevice?.id;
 
       if (!registeredMachineId && !macAddress) {
-        toast({ title: 'Device Missing', message: 'Machine connection was lost. Please reconnect.', preset: 'error' });
+        toast({ title: t('registration.deviceMissing'), message: t('registration.machineConnectionWasLostPleaseReconnect'), preset: 'error' });
         return;
       }
 
@@ -241,7 +243,7 @@ export default function AddMachineScreen() {
         }
 
         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-        toast({ title: 'Machine Registered!', preset: 'done' });
+        toast({ title: t('registration.machineRegistered'), preset: 'done' });
         setIsWriting(false);
         setStep(6);
       } catch (error) {
@@ -346,9 +348,9 @@ export default function AddMachineScreen() {
   if (step === 6) {
     return (
       <SuccessScreen
-        title="Your machine has been registered!"
-        description="You can now start a compost batch using your newly registered device."
-        buttonText="Done"
+        title={t('registration.yourMachineHasBeenRegistered')}
+        description={t('registration.youCanNowStartACompostBatchUsing')}
+        buttonText={t('common.done')}
         alignText="left"
         mascotWidth={332}
         mascotHeight={259}
@@ -359,17 +361,17 @@ export default function AddMachineScreen() {
               <View className="flex-row items-start gap-2 mb-2.5 px-2">
                 <Info size={16} color="#AFAEA7" style={{ marginTop: 1, flexShrink: 0 }} />
                 <Text className="text-xs font-sans text-muted-foreground flex-1 leading-relaxed">
-                  Bluetooth is no longer needed since your machine is now registered.
+                  {t('registration.bluetoothIsNoLongerNeededSinceYourMachine')}
                 </Text>
               </View>
               <Pressable
                 onPress={handleDisableBluetooth}
                 accessibilityRole="button"
-                accessibilityLabel="Turn off my Bluetooth"
+                accessibilityLabel={t('registration.turnOffMyBluetooth')}
                 className="py-1.5 active:opacity-70"
               >
                 <Text className="text-sm font-bold text-primary">
-                  Turn off my Bluetooth
+                  {t('registration.turnOffMyBluetooth')}
                 </Text>
               </Pressable>
             </View>
@@ -394,7 +396,7 @@ export default function AddMachineScreen() {
                   disabled={isConnectingWifi || isWriting}
                   className="w-11 h-11 items-center justify-center -ml-2 rounded-full active:bg-muted disabled:opacity-30"
                   accessibilityRole="button"
-                  accessibilityLabel="Go back"
+                  accessibilityLabel={t('common.goBack')}
                 >
                   <ChevronLeft size={24} color="#414141" />
                 </Pressable>
@@ -447,7 +449,7 @@ export default function AddMachineScreen() {
 
             <View className="mt-auto pt-4">
               <Button
-                title={nextButtonLabel()}
+                title={display(nextButtonLabel())}
                 onPress={handlePrimaryAction}
                 disabled={
                   isConnectingWifi ||
@@ -463,9 +465,9 @@ export default function AddMachineScreen() {
           <ConfirmModal
             visible={connectionLost && step >= 2 && step <= 4}
             singleButton
-            title="Connection with machine failed"
-            description="Your Bluetooth or the machine may have been turned off. Please make sure both are turned on and restart the process."
-            confirmText="Okay"
+            title={t('registration.connectionWithMachineFailed')}
+            description={t('registration.yourBluetoothOrTheMachineMayHaveBeen')}
+            confirmText={t('common.okay')}
             onCancel={handleConnectionLostConfirm}
             onConfirm={handleConnectionLostConfirm}
           />

@@ -1,3 +1,4 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useEffect, useRef, useState } from 'react';
 import { Linking, Modal, Pressable, View } from 'react-native';
 import { CameraView, useCameraPermissions, type BarcodeScanningResult } from 'expo-camera';
@@ -18,6 +19,7 @@ export function WifiQrScannerModal({
   onClose,
   onScanned,
 }: WifiQrScannerModalProps) {
+  const { t } = useAppTranslation();
   const insets = useSafeAreaInsets();
   const [permission, requestPermission] = useCameraPermissions();
   const [scanError, setScanError] = useState<string | null>(null);
@@ -69,15 +71,15 @@ export function WifiQrScannerModal({
       >
         <View className="flex-row items-center justify-between px-6 pb-4">
           <View className="flex-1 pr-3">
-            <Text className="text-xl font-bold text-foreground">Scan Wi-Fi QR</Text>
+            <Text className="text-xl font-bold text-foreground">{t('controls.scanWiFiQr')}</Text>
             <Text className="text-xs font-sans text-muted-foreground mt-0.5">
-              Point your camera at a Wi-Fi QR code to fill SSID and password.
+              {t('registration.pointYourCameraAtAWiFiQr')}
             </Text>
           </View>
           <Pressable
             onPress={onClose}
             accessibilityRole="button"
-            accessibilityLabel="Close QR scanner"
+            accessibilityLabel={t('registration.closeQrScanner')}
             className="w-11 h-11 rounded-full bg-card border border-border items-center justify-center active:opacity-70"
           >
             <X size={20} color="#262626" />
@@ -90,15 +92,15 @@ export function WifiQrScannerModal({
               <Camera size={28} color="#718619" />
             </View>
             <Text className="text-lg font-bold text-foreground text-center">
-              Camera permission needed
+              {t('registration.cameraPermissionNeeded')}
             </Text>
             <Text className="text-sm font-sans text-muted-foreground text-center mt-2 mb-6 leading-relaxed">
-              Allow camera access to scan a Wi-Fi QR code from your router or another phone.
+              {t('registration.allowCameraAccessToScanAWiFi')}
             </Text>
             {permission?.canAskAgain ? (
-              <Button title="Allow Camera" onPress={() => void requestPermission()} haptic />
+              <Button title={t('registration.allowCamera')} onPress={() => void requestPermission()} haptic />
             ) : (
-              <Button title="Open Settings" onPress={() => void Linking.openSettings()} haptic />
+              <Button title={t('registration.openSettings')} onPress={() => void Linking.openSettings()} haptic />
             )}
           </View>
         ) : (
@@ -125,7 +127,7 @@ export function WifiQrScannerModal({
                   {scanError}
                 </Text>
                 <Pressable onPress={handleRetryScan} className="px-2 py-1 active:opacity-70">
-                  <Text className="text-xs font-bold text-primary">Retry</Text>
+                  <Text className="text-xs font-bold text-primary">{t('common.retry')}</Text>
                 </Pressable>
               </View>
             )}

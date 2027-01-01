@@ -1,3 +1,4 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import {
   View,
@@ -43,6 +44,7 @@ interface SelectedFeedstockState {
 }
 
 export default function NewBatchScreen() {
+  const { t, label: display } = useAppTranslation();
   const router = useSafeRouter();
   const params = useLocalSearchParams<{ machineId?: string }>();
   const { insets, headerPaddingTop, stackScrollPadding } = useDynamicLayout();
@@ -162,13 +164,13 @@ export default function NewBatchScreen() {
 
   const weightError = useMemo(() => {
     if (totalWeightKg > MAX_BATCH_WEIGHT_KG) {
-      return `Maximum capacity reached (${MAX_BATCH_WEIGHT_KG} kg max total feedstock weight).`;
+      return t('batches.maximumCapacityReachedKgMaxTotalFeedstockWeight', { maxKg: MAX_BATCH_WEIGHT_KG });
     }
     if (totalWeightKg > 0 && totalWeightKg < MIN_BATCH_WEIGHT_KG) {
-      return `Minimum total feedstock weight is ${MIN_BATCH_WEIGHT_KG} kg.`;
+      return t('batches.minimumTotalFeedstockWeightIsKg', { minKg: MIN_BATCH_WEIGHT_KG });
     }
     return null;
-  }, [totalWeightKg]);
+  }, [totalWeightKg, t]);
 
   const isStep3Valid =
     !hasMalformedWeight &&
@@ -232,7 +234,7 @@ export default function NewBatchScreen() {
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to create batch';
       toast({
-        title: 'Batch Creation Failed',
+        title: t('batches.batchCreationFailed'),
         message,
         preset: 'error',
       });
@@ -247,9 +249,9 @@ export default function NewBatchScreen() {
   if (step === 5) {
     return (
       <SuccessScreen
-        title="Batch has been started!"
-        description="Your compost batch has been initialized. You can now monitor aeration, moisture, and temperature progress through the dashboard."
-        buttonText="Done"
+        title={t('batches.batchHasBeenStarted')}
+        description={t('batches.yourCompostBatchHasBeenInitializedYouCan')}
+        buttonText={t('common.done')}
         alignText="left"
         mascotWidth={332}
         mascotHeight={259}
@@ -290,10 +292,10 @@ export default function NewBatchScreen() {
             <View className="flex-1 justify-between" style={{ paddingBottom: stackScrollPadding }}>
               <View>
                 <Text className="text-xl font-bold text-foreground">
-                  Select available machine
+                  {t('batches.selectAvailableMachine')}
                 </Text>
                 <Text className="text-sm font-sans text-foreground mt-1 mb-8">
-                  Select a machine where you want to start your compost batch.
+                  {t('batches.selectAMachineWhereYouWantToStart')}
                 </Text>
 
                 {/* Dropdown Input */}
@@ -314,7 +316,7 @@ export default function NewBatchScreen() {
                         : 'font-sans text-muted-foreground'
                     }`}
                   >
-                    {selectedMachine ? selectedMachine.name : 'Machine'}
+                    {selectedMachine ? selectedMachine.name : t('batches.machine')}
                   </Text>
                   <ChevronDown
                     size={20}
@@ -325,7 +327,7 @@ export default function NewBatchScreen() {
                 {/* Inline Error Helper */}
                 {machineError && (
                   <Text className="text-sm font-sans text-destructive mt-1">
-                    {machineError}
+                    {display(machineError)}
                   </Text>
                 )}
               </View>
@@ -336,7 +338,7 @@ export default function NewBatchScreen() {
                 onPress={handleStep1Next}
                 className="h-11.25 rounded-full bg-primary items-center justify-center"
               >
-                <Text className="text-sm font-bold text-[#FAF9EE]">Next</Text>
+                <Text className="text-sm font-bold text-[#FAF9EE]">{t('common.next')}</Text>
               </TouchableOpacity>
             </View>
           )}
@@ -346,10 +348,10 @@ export default function NewBatchScreen() {
             <View className="flex-1 justify-between" style={{ paddingBottom: stackScrollPadding }}>
               <View>
                 <Text className="text-xl font-bold text-foreground">
-                  Make sure your machine is on
+                  {t('batches.makeSureYourMachineIsOn')}
                 </Text>
                 <Text className="text-sm font-sans text-foreground mt-1 mb-8">
-                  Before you create a compost batch, make sure that your machine is on.
+                  {t('batches.beforeYouCreateACompostBatchMakeSure')}
                 </Text>
               </View>
 
@@ -372,7 +374,7 @@ export default function NewBatchScreen() {
                 className="h-11.25 rounded-full bg-primary items-center justify-center"
               >
                 <Text className="text-sm font-bold text-[#FAF9EE]">
-                  My machine is now turned on
+                  {t('batches.myMachineIsNowTurnedOn')}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -387,13 +389,13 @@ export default function NewBatchScreen() {
                 contentContainerStyle={{ paddingBottom: stackScrollPadding + 96 }}
               >
                 <Text className="text-xl font-bold text-foreground">
-                  What are your feedstocks?
+                  {t('batches.whatAreYourFeedstocks')}
                 </Text>
                 <Text className="text-sm font-sans text-foreground mt-1 mb-2">
-                  Select the feedstocks you will put into the machine and their weight.
+                  {t('batches.selectTheFeedstocksYouWillPutIntoThe')}
                 </Text>
                 <Text className="text-xs font-medium text-muted-foreground mb-6">
-                  Total: {totalWeightKg} / {MAX_BATCH_WEIGHT_KG} kg (min {MIN_BATCH_WEIGHT_KG} kg)
+                  {t('batches.totalKgMinKg', { weight: totalWeightKg, maxKg: MAX_BATCH_WEIGHT_KG, minKg: MIN_BATCH_WEIGHT_KG })}
                 </Text>
 
                 {isFeedstocksLoading ? (
@@ -401,15 +403,15 @@ export default function NewBatchScreen() {
                 ) : isFeedstocksError ? (
                   <View className="items-center py-8">
                     <Text className="text-sm font-sans text-foreground text-center">
-                      Feedstocks could not be loaded.
+                      {t('batches.feedstocksCouldNotBeLoaded')}
                     </Text>
                     <TouchableOpacity onPress={() => refetchFeedstocks()} className="min-h-12 justify-center px-4">
-                      <Text className="text-sm font-bold text-primary">Try again</Text>
+                      <Text className="text-sm font-bold text-primary">{t('common.tryAgain')}</Text>
                     </TouchableOpacity>
                   </View>
                 ) : feedstocks.length === 0 ? (
                   <Text className="text-sm font-sans text-foreground">
-                    No feedstocks available yet.
+                    {t('batches.noFeedstocksAvailableYet')}
                   </Text>
                 ) : (
                   <View className="flex-row flex-wrap">
@@ -429,11 +431,11 @@ export default function NewBatchScreen() {
                             )}
                           </View>
                           <Text className="text-xs font-sans text-foreground text-center mt-2 mb-3 min-h-9">
-                            {feedstock.name}
+                            {display(feedstock.name)}
                           </Text>
                           <View className="w-full max-w-27.5 min-h-12 flex-row items-center rounded-xl border border-border px-3">
                             <TextInput
-                              accessibilityLabel={`${feedstock.name} weight in kilograms`}
+                              accessibilityLabel={t('batches.weightInKilograms', { feedstock: display(feedstock.name) })}
                               keyboardType="decimal-pad"
                               value={selectedFeedstocks[feedstock.id] ?? ''}
                               onChangeText={(text) => handleWeightChange(feedstock.id, text)}
@@ -473,7 +475,7 @@ export default function NewBatchScreen() {
                       isStep3Valid ? 'text-[#FAF9EE]' : 'text-muted-foreground'
                     }`}
                   >
-                    Next
+                    {t('common.next')}
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -485,10 +487,10 @@ export default function NewBatchScreen() {
             <View className="flex-1 justify-between" style={{ paddingBottom: stackScrollPadding }}>
               <View>
                 <Text className="text-xl font-bold text-foreground">
-                  Transfer the feedstocks to the machine
+                  {t('batches.transferTheFeedstocksToTheMachine')}
                 </Text>
                 <Text className="text-sm font-sans text-foreground mt-1 mb-8">
-                  Make sure to distribute the feedstock evenly inside the machine.
+                  {t('batches.makeSureToDistributeTheFeedstockEvenlyInside')}
                 </Text>
               </View>
 
@@ -515,7 +517,7 @@ export default function NewBatchScreen() {
                   <ActivityIndicator color="#FAF9EE" />
                 ) : (
                   <Text className="text-sm font-bold text-[#FAF9EE]">
-                    I have transferred the feedstocks
+                    {t('batches.iHaveTransferredTheFeedstocks')}
                   </Text>
                 )}
               </TouchableOpacity>
@@ -548,7 +550,7 @@ export default function NewBatchScreen() {
                 <ActivityIndicator color="#718619" className="my-6" />
               ) : sortedMachines.length === 0 ? (
                 <Text className="text-sm font-sans text-foreground py-4">
-                  No machines available yet.
+                  {t('batches.noMachinesAvailableYet')}
                 </Text>
               ) : (
                 sortedMachines.map((m) => {
@@ -565,7 +567,7 @@ export default function NewBatchScreen() {
                         Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
                       }}
                       activeOpacity={0.7}
-                      className={`h-15 rounded-2xl border border-border px-4 flex-row items-center justify-between mb-3 bg-card ${
+                      className={`min-h-15 py-2 rounded-2xl border border-border px-4 flex-row items-center justify-between mb-3 bg-card ${
                         !isAvailable ? 'opacity-70' : ''
                       }`}
                     >
@@ -581,7 +583,7 @@ export default function NewBatchScreen() {
                           isAvailable ? 'text-primary' : 'text-destructive'
                         }`}
                       >
-                        {isAvailable ? 'Available' : 'Unavailable'}
+                        {isAvailable ? t('batches.available') : t('dashboard.unavailable')}
                       </Text>
                     </TouchableOpacity>
                   );

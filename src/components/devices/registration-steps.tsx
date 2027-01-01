@@ -1,3 +1,4 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useState } from 'react';
 import { View, Pressable, Platform, Linking, useWindowDimensions } from 'react-native';
 import LottieView from 'lottie-react-native';
@@ -15,17 +16,16 @@ import type { BleStatus } from '@/hooks/use-bluetooth';
 import { useCurrentWifi } from '@/hooks';
 
 export function TurnOnStep() {
+  const { t, label: display } = useAppTranslation();
   const { width, height } = useWindowDimensions();
   const mascotSize = Math.min(width * 0.75, height * 0.36, 290);
 
   return (
     <View className="flex-1 justify-between pt-2 pb-6">
       <View>
-        <Text className="text-xl font-bold text-foreground">Turn on your machine</Text>
+        <Text className="text-xl font-bold text-foreground">{t('registration.turnOnYourMachine')}</Text>
         <Text className="text-sm font-sans text-muted-foreground mt-2 leading-relaxed">
-          Once powered on, your{' '}
-          <Text className="text-sm font-bold text-foreground">SAGANA AIVSP Machine</Text>
-          {' '}should blink 3 times in order to proceed.
+          {t('registration.oncePoweredOnYourSaganaAivspMachineShould')}
         </Text>
       </View>
 
@@ -75,6 +75,7 @@ function DeviceCard({
   hasError: boolean;
   onConnect: () => void;
 }) {
+  const { t, label: display } = useAppTranslation();
   const showError = hasError && !isConnecting;
 
   return (
@@ -93,13 +94,13 @@ function DeviceCard({
           showError ? 'text-destructive' : 'text-foreground'
         }`}
       >
-        {device.name || 'Unknown Device'}
+        {device.name || t('registration.unknownDevice')}
       </Text>
       {isConnecting && (
-        <Text className="text-sm font-sans text-muted-foreground">Connecting...</Text>
+        <Text className="text-sm font-sans text-muted-foreground">{t('registration.connecting')}</Text>
       )}
       {showError && (
-        <Text className="text-sm font-semibold text-destructive">Error, try again!</Text>
+        <Text className="text-sm font-semibold text-destructive">{t('registration.errorTryAgain')}</Text>
       )}
     </Pressable>
   );
@@ -124,6 +125,7 @@ export function ConnectStep({
   onConnect: (d: Device) => void;
   onRetry: () => void;
 }) {
+  const { t, label: display } = useAppTranslation();
   const isBtOffOrDenied =
     !!errorMessage &&
     (errorMessage.includes('Bluetooth is') || errorMessage.includes('permissions'));
@@ -148,9 +150,9 @@ export function ConnectStep({
 
   return (
     <View className="flex-1 mt-4">
-      <Text className="text-xl font-bold text-foreground">Connect to your machine</Text>
+      <Text className="text-xl font-bold text-foreground">{t('registration.connectToYourMachine')}</Text>
       <Text className="text-sm font-sans text-muted-foreground mt-2 leading-relaxed">
-        Turn on your Bluetooth and pair it with the machine.
+        {t('registration.turnOnYourBluetoothAndPairItWith')}
       </Text>
 
       {status === 'error' && (
@@ -158,12 +160,12 @@ export function ConnectStep({
           <View className="flex-row items-center gap-2 mb-3">
             <AlertCircle size={16} color="#E84C4C" />
             <Text className="text-sm font-sans text-destructive flex-1">
-              {errorMessage ?? 'Cannot proceed because Bluetooth is turned off.'}
+              {display(errorMessage ?? 'Cannot proceed because Bluetooth is turned off.')}
             </Text>
           </View>
           {isBtOffOrDenied ? (
             <Pressable onPress={handleEnableBluetooth}>
-              <Text className="text-sm font-bold text-primary">Turn on my Bluetooth</Text>
+              <Text className="text-sm font-bold text-primary">{t('registration.turnOnMyBluetooth')}</Text>
             </Pressable>
           ) : (
             <Pressable
@@ -171,7 +173,7 @@ export function ConnectStep({
               accessibilityRole="button"
               className="self-start active:opacity-70"
             >
-              <Text className="text-sm font-bold text-primary">Try again</Text>
+              <Text className="text-sm font-bold text-primary">{t('common.tryAgain')}</Text>
             </Pressable>
           )}
         </View>
@@ -182,7 +184,7 @@ export function ConnectStep({
           {(status === 'scanning' || status === 'requesting-permission') && (
             <View className="flex-row items-center justify-between mb-4">
               <Text className="text-sm font-sans text-muted-foreground">
-                Finding devices..
+                {t('registration.findingDevices')}
               </Text>
             </View>
           )}
@@ -194,9 +196,9 @@ export function ConnectStep({
                   <Bluetooth size={20} color="#718619" />
                 </View>
                 <Text className="flex-1 text-base font-semibold text-foreground">
-                  {connectedDevice.name || 'Unknown Device'}
+                  {connectedDevice.name || t('registration.unknownDevice')}
                 </Text>
-                <Text className="text-sm font-bold text-primary">Connected!</Text>
+                <Text className="text-sm font-bold text-primary">{t('registration.connected')}</Text>
               </Pressable>
               {devices
                 .filter((d) => d.id !== connectedDevice.id)
@@ -246,6 +248,7 @@ export function WifiCredentialsStep({
   onDismissError?: () => void;
   onQrAutoSubmit?: () => void;
 }) {
+  const { t, label: display } = useAppTranslation();
   const { fetchWifi, isFetching } = useCurrentWifi();
   const [qrScannerVisible, setQrScannerVisible] = useState(false);
   const showConnectionFailedModal = Boolean(errorMessage && !isConnecting);
@@ -259,9 +262,9 @@ export function WifiCredentialsStep({
 
   return (
     <View className="flex-1 mt-4">
-      <Text className="text-xl font-bold text-foreground">Enter your Wi-Fi credentials</Text>
+      <Text className="text-xl font-bold text-foreground">{t('registration.enterYourWiFiCredentials')}</Text>
       <Text className="text-sm font-sans text-muted-foreground mt-2 leading-relaxed mb-6">
-        To connect your AIVSP Machine to your network, you must enter your Wi-Fi credentials.
+        {t('registration.toConnectYourAivspMachineToYourNetwork')}
       </Text>
 
       <WifiConnectingModal
@@ -279,7 +282,7 @@ export function WifiCredentialsStep({
         name="ssid"
         render={({ field: { onChange, onBlur, value }, fieldState: { error } }) => (
           <FloatingInput
-            label="SSID"
+            label={t('controls.ssid')}
             value={value}
             editable={!isConnecting}
             clearable
@@ -300,7 +303,7 @@ export function WifiCredentialsStep({
         name="password"
         render={({ field: { onChange, onBlur, value }, fieldState: { error } }) => (
           <FloatingInput
-            label="Wi-Fi password"
+            label={t('registration.wiFiPassword')}
             isPassword
             value={value}
             editable={!isConnecting}
@@ -321,12 +324,12 @@ export function WifiCredentialsStep({
         disabled={isConnecting || isFetching}
         className="self-start mb-4 active:opacity-70 disabled:opacity-40"
       >
-        <Text className="text-sm font-bold text-primary">Use my current Wi-Fi name</Text>
+        <Text className="text-sm font-bold text-primary">{t('controls.useMyCurrentWiFiName')}</Text>
       </Pressable>
 
       <View className="flex-row items-center gap-3 mb-4">
         <View className="flex-1 h-[1px] bg-border" />
-        <Text className="text-xs font-sans text-muted-foreground">or</Text>
+        <Text className="text-xs font-sans text-muted-foreground">{t('registration.or')}</Text>
         <View className="flex-1 h-[1px] bg-border" />
       </View>
 
@@ -334,11 +337,11 @@ export function WifiCredentialsStep({
         onPress={() => setQrScannerVisible(true)}
         disabled={isConnecting}
         accessibilityRole="button"
-        accessibilityLabel="Scan your Wi-Fi's QR Code"
+        accessibilityLabel={t('registration.scanYourWiFiSQrCode')}
         className="w-full min-h-12 rounded-full border border-primary flex-row items-center justify-center gap-2 mb-5 active:opacity-75 disabled:opacity-40"
       >
         <QrCode size={18} color="#718619" />
-        <Text className="text-sm font-bold text-primary">Scan your Wi-Fi&apos;s QR Code</Text>
+        <Text className="text-sm font-bold text-primary">{t('registration.scanYourWiFiSQrCode')}</Text>
       </Pressable>
 
       <WifiQrScannerModal
@@ -356,7 +359,7 @@ export function WifiCredentialsStep({
       <View className="flex-row">
         <Info size={16} color="#AFAEA7" style={{ marginTop: 2, marginRight: 8, flexShrink: 0 }} />
         <Text className="text-xs font-sans text-muted-foreground flex-1 leading-relaxed">
-          If you ever change your Wi-Fi credentials, you must reconnect this machine through the app.
+          {t('registration.ifYouEverChangeYourWiFiCredentials')}
         </Text>
       </View>
     </View>
@@ -364,11 +367,12 @@ export function WifiCredentialsStep({
 }
 
 export function NameMachineStep({ control }: { control: Control<MachineRegistrationInput> }) {
+  const { t, label: display } = useAppTranslation();
   return (
     <View className="flex-1 mt-4">
-      <Text className="text-xl font-bold text-foreground">Name your machine</Text>
+      <Text className="text-xl font-bold text-foreground">{t('registration.nameYourMachine')}</Text>
       <Text className="text-sm font-sans text-muted-foreground mt-2 leading-relaxed mb-8">
-        Give a name to your new SAGANA AIVSP Machine.
+        {t('registration.giveANameToYourNewSaganaAivsp')}
       </Text>
 
       <Controller
@@ -376,7 +380,7 @@ export function NameMachineStep({ control }: { control: Control<MachineRegistrat
         name="machineName"
         render={({ field: { onChange, onBlur, value }, fieldState: { error } }) => (
           <FloatingInput
-            label="Machine name"
+            label={t('registration.machineName')}
             value={value}
             maxLength={30}
             clearable

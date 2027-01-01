@@ -1,3 +1,4 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useState, useCallback, useEffect } from "react";
 import {
   View,
@@ -39,6 +40,7 @@ import {
 const logger = createLogger("AerationSettingsScreen");
 
 export default function AerationSettingsScreen() {
+  const { t } = useAppTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useSafeRouter();
   const { headerPaddingTop, scrollPaddingBottom } = useDynamicLayout();
@@ -116,8 +118,8 @@ export default function AerationSettingsScreen() {
 
     if (!machine?.macAddress) {
       toast({
-        title: "Device Unavailable",
-        message: "Machine address is not available. Please try again when connected.",
+        title: t('controls.deviceUnavailable'),
+        message: t('controls.machineAddressIsNotAvailablePleaseTryAgain'),
         preset: "error",
       });
       return;
@@ -137,8 +139,8 @@ export default function AerationSettingsScreen() {
       await setAerationConfig(id, updated);
 
       toast({
-        title: "Default Mode Selected",
-        message: "Using standard SAGANA aeration settings.",
+        title: t('controls.defaultModeSelected'),
+        message: t('controls.usingStandardSaganaAerationSettings'),
         preset: "done",
       });
       logger.info("Switched to default aeration mode", { machineId: id });
@@ -147,8 +149,8 @@ export default function AerationSettingsScreen() {
         err,
       });
       toast({
-        title: "Update Failed",
-        message: "Could not apply default settings to the machine. Please try again.",
+        title: t('controls.updateFailed'),
+        message: t('controls.couldNotApplyDefaultSettingsToTheMachine'),
         preset: "error",
       });
     }
@@ -226,8 +228,8 @@ export default function AerationSettingsScreen() {
 
     if (!machine?.macAddress) {
       toast({
-        title: "Device Unavailable",
-        message: "Machine address is not available. Please try again when connected.",
+        title: t('controls.deviceUnavailable'),
+        message: t('controls.machineAddressIsNotAvailablePleaseTryAgain'),
         preset: "error",
       });
       return;
@@ -258,8 +260,8 @@ export default function AerationSettingsScreen() {
       await setAerationConfig(id, updated);
 
       toast({
-        title: "Custom Mode Active",
-        message: `${saveOn} min ON / ${saveOff} min OFF configured.`,
+        title: t('controls.customModeActive'),
+        message: t('controls.minOnMinOffConfigured', { on: saveOn, off: saveOff }),
         preset: "done",
       });
       logger.info("Saved custom aeration settings", {
@@ -272,8 +274,8 @@ export default function AerationSettingsScreen() {
         err,
       });
       toast({
-        title: "Update Failed",
-        message: "Could not apply custom settings to the machine. Please try again.",
+        title: t('controls.updateFailed'),
+        message: t('controls.couldNotApplyCustomSettingsToTheMachine'),
         preset: "error",
       });
     }
@@ -313,13 +315,13 @@ export default function AerationSettingsScreen() {
               }
             }}
             accessibilityRole="button"
-            accessibilityLabel="Back"
+            accessibilityLabel={t('common.back')}
             className="min-h-12 min-w-12 items-center justify-center -ml-3 active:opacity-75"
           >
             <ChevronLeft size={24} color={colors.semantic.foreground} />
           </Pressable>
           <Text className="text-base font-bold text-foreground ml-1">
-            Aeration Settings
+            {t('controls.aerationSettings')}
           </Text>
         </View>
 
@@ -328,7 +330,7 @@ export default function AerationSettingsScreen() {
           {/* Machine Name */}
           <View className="flex-row items-center justify-between">
             <Text className="text-xs font-sans text-muted-foreground">
-              Machine Name
+              {t('controls.machineName')}
             </Text>
             <Text className="text-sm font-bold text-foreground">
               {machine?.name ?? "SAGANA-1"}
@@ -338,7 +340,7 @@ export default function AerationSettingsScreen() {
           {/* Current Aeration Status */}
           <View className="flex-row items-center justify-between">
             <Text className="text-xs font-sans text-muted-foreground">
-              Current Aeration Status
+              {t('controls.currentAerationStatus')}
             </Text>
             <Text
               className="text-sm font-bold"
@@ -346,22 +348,22 @@ export default function AerationSettingsScreen() {
                 color: isAerationOn ? colors.brand[500] : colors.gray.textIcon,
               }}
             >
-              {isAerationOn ? "ON" : "OFF"}
+              {isAerationOn ? t('controls.on') : t('controls.off')}
             </Text>
           </View>
 
           {/* Current Aeration Mode */}
           <View className="flex-row items-start justify-between">
             <Text className="text-xs font-sans text-muted-foreground mt-0.5">
-              Current Aeration Mode
+              {t('controls.currentAerationMode')}
             </Text>
             <View className="items-end">
               <Text className="text-sm font-bold text-foreground">
-                {isDefaultMode ? "Default Mode" : "Custom Mode"}
+                {isDefaultMode ? t('controls.defaultMode') : t('controls.customMode')}
               </Text>
               {isCustomMode && (
                 <Text className="text-xs font-sans text-muted-foreground mt-0.5">
-                  {config.onMinutes} min ON / {config.offMinutes} min OFF
+                  {t('common.cycle', { count: config.onMinutes, off: config.offMinutes })}
                 </Text>
               )}
             </View>
@@ -371,13 +373,13 @@ export default function AerationSettingsScreen() {
         {/* Section: Aeration Mode */}
         <View className="mb-4">
           <Text className="text-sm font-bold text-foreground mb-3">
-            Aeration Mode
+            {t('controls.aerationMode')}
           </Text>
 
           {/* Default Mode Card */}
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Default Mode"
+            accessibilityLabel={t('controls.defaultMode')}
             accessibilityState={{ selected: isDefaultMode }}
             onPress={handleSelectDefaultMode}
             className={`rounded-2xl p-4 flex-row items-center justify-between mb-3 border ${
@@ -405,10 +407,10 @@ export default function AerationSettingsScreen() {
                     isDefaultMode ? "text-brand-900" : "text-foreground"
                   }`}
                 >
-                  Default Mode
+                  {t('controls.defaultMode')}
                 </Text>
                 <Text className="text-xs font-sans text-muted-foreground mt-0.5 leading-4">
-                  Use the default aeration settings by SAGANA
+                  {t('controls.useTheDefaultAerationSettingsBySagana')}
                 </Text>
               </View>
             </View>
@@ -422,7 +424,7 @@ export default function AerationSettingsScreen() {
           {/* Custom Mode Card */}
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Custom Mode"
+            accessibilityLabel={t('controls.customMode')}
             accessibilityState={{ selected: isCustomMode }}
             onPress={handleOpenCustomModal}
             className={`rounded-2xl p-4 border ${
@@ -451,10 +453,10 @@ export default function AerationSettingsScreen() {
                       isCustomMode ? "text-brand-900" : "text-foreground"
                     }`}
                   >
-                    Custom Mode
+                    {t('controls.customMode')}
                   </Text>
                   <Text className="text-xs font-sans text-muted-foreground mt-0.5 leading-4">
-                    Set a specific ON and OFF time for aeration
+                    {t('controls.setASpecificOnAndOffTimeFor')}
                   </Text>
                 </View>
               </View>
@@ -470,10 +472,10 @@ export default function AerationSettingsScreen() {
             {isCustomMode && (
               <View className="mt-3 pt-3 border-t border-brand-200/60 flex-row items-center justify-between">
                 <Text className="text-xs font-sans text-muted-foreground">
-                  Configured Cycle:
+                  {t('controls.configuredCycle')}
                 </Text>
                 <Text className="text-xs font-bold text-brand-700">
-                  {config.onMinutes} min ON / {config.offMinutes} min OFF
+                  {t('common.cycle', { count: config.onMinutes, off: config.offMinutes })}
                 </Text>
               </View>
             )}
@@ -504,18 +506,18 @@ export default function AerationSettingsScreen() {
 
                 {/* Modal Header */}
                 <Text className="text-base font-bold text-foreground mb-6">
-                  Customize aeration mode
+                  {t('controls.customizeAerationMode')}
                 </Text>
 
                 {/* ON Duration Row */}
                 <View className="flex-row items-center justify-between gap-3">
                   <Text className="text-sm font-sans text-foreground">
-                    ON Duration
+                    {t('controls.onDuration')}
                   </Text>
                   <View className="flex-row items-center bg-brand-100 rounded-full p-1.5 gap-3">
                     <Pressable
                       accessibilityRole="button"
-                      accessibilityLabel="Decrease ON duration"
+                      accessibilityLabel={t('controls.decreaseOnDuration')}
                       onPress={() => handleStepOn(-1)}
                       className="w-10 h-10 rounded-full bg-primary items-center justify-center active:opacity-80"
                     >
@@ -530,16 +532,16 @@ export default function AerationSettingsScreen() {
                         maxLength={3}
                         returnKeyType="done"
                         selectTextOnFocus
-                        accessibilityLabel="ON duration in minutes"
+                        accessibilityLabel={t('controls.onDurationInMinutes')}
                         className="text-sm font-bold text-foreground text-right min-w-6 py-0"
                       />
                       <Text className="text-sm font-bold text-foreground ml-1">
-                        min
+                        {t('controls.min')}
                       </Text>
                     </View>
                     <Pressable
                       accessibilityRole="button"
-                      accessibilityLabel="Increase ON duration"
+                      accessibilityLabel={t('controls.increaseOnDuration')}
                       onPress={() => handleStepOn(1)}
                       className="w-10 h-10 rounded-full bg-primary items-center justify-center active:opacity-80"
                     >
@@ -551,12 +553,12 @@ export default function AerationSettingsScreen() {
                 {/* OFF Duration Row */}
                 <View className="flex-row items-center justify-between gap-3 mt-4">
                   <Text className="text-sm font-sans text-foreground">
-                    OFF Duration
+                    {t('controls.offDuration')}
                   </Text>
                   <View className="flex-row items-center bg-brand-100 rounded-full p-1.5 gap-3">
                     <Pressable
                       accessibilityRole="button"
-                      accessibilityLabel="Decrease OFF interval"
+                      accessibilityLabel={t('controls.decreaseOffInterval')}
                       onPress={() => handleStepOff(-1)}
                       className="w-10 h-10 rounded-full bg-primary items-center justify-center active:opacity-80"
                     >
@@ -571,16 +573,16 @@ export default function AerationSettingsScreen() {
                         maxLength={3}
                         returnKeyType="done"
                         selectTextOnFocus
-                        accessibilityLabel="OFF duration in minutes"
+                        accessibilityLabel={t('controls.offDurationInMinutes')}
                         className="text-sm font-bold text-foreground text-right min-w-6 py-0"
                       />
                       <Text className="text-sm font-bold text-foreground ml-1">
-                        min
+                        {t('controls.min')}
                       </Text>
                     </View>
                     <Pressable
                       accessibilityRole="button"
-                      accessibilityLabel="Increase OFF interval"
+                      accessibilityLabel={t('controls.increaseOffInterval')}
                       onPress={() => handleStepOff(1)}
                       className="w-10 h-10 rounded-full bg-primary items-center justify-center active:opacity-80"
                     >
@@ -591,18 +593,18 @@ export default function AerationSettingsScreen() {
 
                 {/* Cycle Summary */}
                 <Text className="text-sm font-bold text-primary text-center mt-6">
-                  {tempOnMinutes} min ON - {tempOffMinutes} min OFF
+                  {t('common.cycle', { count: tempOnMinutes, off: tempOffMinutes })}
                 </Text>
 
                 {/* Modal Action */}
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel="Save and use custom mode"
+                  accessibilityLabel={t('controls.saveAndUseCustomMode')}
                   onPress={handleSaveCustomSettings}
                   className="w-full min-h-12 rounded-full bg-primary items-center justify-center mt-5 active:opacity-85"
                 >
                   <Text className="text-sm font-bold text-primary-foreground">
-                    Save and use custom mode
+                    {t('controls.saveAndUseCustomMode')}
                   </Text>
                 </Pressable>
               </View>
