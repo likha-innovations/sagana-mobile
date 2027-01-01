@@ -23,6 +23,113 @@ function load(file, dependencies = {}) {
   return module.exports;
 }
 
+describe("operator notification settings", () => {
+  const auth = {
+    useAuthContext: () => ({ isSignedIn: true, user: { id: "alice" } }),
+  };
+
+  test("sends a partial PATCH and restores both preferences on failure", async () => {
+    const api = { patch: jest.fn(), get: jest.fn() };
+    const { userApi } = load("src/api/user.api.ts", { "./client": { api } });
+    const { QueryClient } = require("@tanstack/react-query");
+    const client = new QueryClient();
+    const { settingsKey, useUpdateSettings } = load(
+      "src/hooks/use-user-settings.ts",
+      {
+        "@/api/user.api": { userApi },
+        "@/context/auth-context": auth,
+        "@tanstack/react-query": {
+          useQueryClient: () => client,
+          useMutation: (options) => options,
+        },
+      },
+    );
+    const key = settingsKey("alice");
+    const original = {
+      theme: "light",
+      language: "en",
+      notifications: { inApp: true, push: true },
+    };
+    client.setQueryData(key, original);
+    const mutation = useUpdateSettings();
+    const patch = { notifications: { push: false } };
+    const previous = await mutation.onMutate(patch);
+    expect(client.getQueryData(key).notifications).toEqual({
+      inApp: true,
+      push: false,
+    });
+    api.patch.mockRejectedValueOnce(new Error("Offline"));
+    await expect(mutation.mutationFn(patch)).rejects.toThrow("Offline");
+    expect(api.patch).toHaveBeenCalledWith("/me/settings", patch);
+    mutation.onError(new Error("Offline"), patch, previous);
+    expect(client.getQueryData(key)).toEqual(original);
+    for (const change of [{ theme: "dark" }, { language: "tl" }]) {
+      const before = client.getQueryData(key);
+      await mutation.onMutate(change);
+      expect(client.getQueryData(key)).toEqual({ ...before, ...change });
+      await mutation.mutationFn(change);
+      expect(api.patch).toHaveBeenLastCalledWith("/me/settings", change);
+    }
+    client.clear();
+  });
+
+  test("only inApp controls banners, while history and unread counts keep updating", () => {
+    const events = {};
+    const socket = {
+      connected: true,
+      on: (name, fn) => {
+        events[name] = fn;
+      },
+    };
+    const banner = jest.fn();
+    const AppState = { currentState: "active" };
+    const client = {
+      getQueryData: jest.fn(),
+      setQueryData: jest.fn(),
+      setQueriesData: jest.fn(),
+      invalidateQueries: jest.fn(),
+    };
+    const { useSocket } = load("src/hooks/use-socket.ts", {
+      "react-native": { AppState },
+      react: {
+        useState: () => [null, jest.fn()],
+        useCallback: (fn) => fn,
+        useEffect: (fn) => fn(),
+      },
+      "@tanstack/react-query": { useQueryClient: () => client },
+      "@/lib/socket": { getSocket: () => socket, getSocketUrl: () => "" },
+      "@/lib/logger": { createLogger: () => ({ info: jest.fn() }) },
+      "@/context/auth-context": auth,
+      "@/hooks/use-notifications": {
+        notificationKeys: { lists: jest.fn(), unreadCount: jest.fn() },
+      },
+      "@/hooks/use-user-settings": {
+        settingsKey: (id) => ["user", id, "settings"],
+      },
+      "@/lib/notifications": { scheduleLocalNotification: banner },
+    });
+    useSocket();
+    client.getQueryData.mockReturnValueOnce({
+      notifications: { inApp: false, push: true },
+    });
+    events.notification({ id: "one" });
+    expect(banner).not.toHaveBeenCalled();
+    client.getQueryData.mockReturnValueOnce({
+      notifications: { inApp: true, push: false },
+    });
+    events.notification({ id: "two" });
+    expect(banner).toHaveBeenCalledWith({ id: "two" });
+    expect(client.setQueryData).toHaveBeenCalledTimes(2);
+    expect(client.setQueriesData).toHaveBeenCalledTimes(2);
+    AppState.currentState = "background";
+    client.getQueryData.mockReturnValueOnce({
+      notifications: { inApp: true, push: true },
+    });
+    events.notification({ id: "three" });
+    expect(banner).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("notificationsApi", () => {
   test("getNotifications resolves array and propagates request failures", async () => {
     let shouldFail = false;
