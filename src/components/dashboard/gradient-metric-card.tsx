@@ -14,26 +14,26 @@ export function GradientMetricCard({
 }: GradientMetricCardProps) {
   return (
     <View
-      style={{ borderRadius: 14, flexGrow: 1, backgroundColor: "#718619" }}
-      className="justify-end gap-1 px-4 py-3.5"
+      style={{ borderRadius: 14, flexGrow: 1 }}
+      className="bg-metric justify-end gap-1 px-4 py-3.5"
     >
       <View className="flex-row flex-wrap items-baseline gap-1.5">
         <Text
           className={
             unit
-              ? "text-3xl font-bold text-primary-foreground"
-              : "text-xl font-bold text-primary-foreground"
+              ? "text-3xl font-bold text-metric-value"
+              : "text-xl font-bold text-metric-value"
           }
         >
           {value}
         </Text>
         {unit && (
-          <Text className="text-sm font-bold text-primary-foreground">
+          <Text className="text-sm font-bold text-metric-value">
             {unit}
           </Text>
         )}
       </View>
-      <Text className="text-xs font-sans text-primary-foreground">
+      <Text className="text-xs font-sans text-metric-label">
         {label}
       </Text>
     </View>

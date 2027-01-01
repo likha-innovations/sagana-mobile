@@ -1,3 +1,4 @@
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { useAppTranslation } from '@/i18n/use-app-translation';
 import React, { useState } from 'react';
 import { View, ScrollView, Pressable, useWindowDimensions } from 'react-native';
@@ -91,6 +92,7 @@ const SLIDES: Slide[] = [
 ];
 
 export default function OnboardingScreen() {
+  const palette = useThemeColors();
   const { t, label: display } = useAppTranslation();
   const router = useSafeRouter();
   const [index, setIndex] = useState(0);
@@ -149,7 +151,7 @@ export default function OnboardingScreen() {
               accessibilityRole="button"
               accessibilityLabel={t('common.goBack')}
             >
-              <ChevronLeft size={28} color="#718619" />
+              <ChevronLeft size={28} color={palette.accent} />
             </Pressable>
           )}
         </View>
@@ -169,7 +171,7 @@ export default function OnboardingScreen() {
               accessibilityRole="button"
               accessibilityLabel={t('onboarding.skipOnboarding')}
             >
-              <Text className="font-bold text-base text-primary">{t('common.skip')}</Text>
+              <Text className="font-bold text-base text-brand-accent">{t('common.skip')}</Text>
             </Pressable>
           )}
         </View>
@@ -206,7 +208,7 @@ export default function OnboardingScreen() {
             {slide.titleHighlight ? (
               <>
                 {slide.title.split(slide.titleHighlight)[0]}
-                <Text className="text-xl font-bold text-primary">{slide.titleHighlight}</Text>
+                <Text className="text-xl font-bold text-brand-accent">{slide.titleHighlight}</Text>
                 {slide.title.split(slide.titleHighlight)[1]}
               </>
             ) : (
@@ -219,7 +221,7 @@ export default function OnboardingScreen() {
               {slide.descHighlight ? (
                 <>
                   {slide.description.split(slide.descHighlight)[0]}
-                  <Text className="text-sm font-bold text-primary">{slide.descHighlight}</Text>
+                  <Text className="text-sm font-bold text-brand-accent">{slide.descHighlight}</Text>
                   {slide.description.split(slide.descHighlight)[1]}
                 </>
               ) : (

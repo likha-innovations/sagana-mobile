@@ -65,6 +65,14 @@ See [styling and spacing rules](/core/design-system) before adding another share
 
 TypeScript, the documentation build, and an Android JavaScript export (5,115 modules including all six feedstock images) pass. All 20 focused tests pass, including occupancy without telemetry, disconnected combinations, snapshot validation, separate weights, settings validation and unchanged Dashboard totals. Test-file ESLint passes; the existing configuration skips TS/TSX. No Android device is connected, so native visual comparison, keyboard behavior, accessibility scaling, and tap/back interactions remain pending. Web preview is unavailable without the existing missing react-native-web dependency.
 
+## Appearance
+
+Settings applies the account theme through Uniwind. The Settings screen fades surfaces and borders for 180 ms unless reduced motion is enabled. The app returns to light mode on sign-out.
+
+Use the semantic classes in `global.css` for surfaces and copy. Dashboard cards use `bg-metric` with `text-metric-value` and `text-metric-label`. Pairing notices and offline banners use `bg-info` and `border-info-border`. Use `text-brand-accent` for links and `bg-primary` for filled actions. Native props such as SVG strokes, chart labels and calendar colors use `useThemeColors()`.
+
+The theme tests check native and CSS colors, original light fills and contrast on dark cards, notices and warnings. On a device, check Home metrics, Quick Actions, machine reconfiguration, offline banners, filters, calendars, alerts and sheets in both languages. Verify the transition in both directions, including reduced motion and a failed settings save. Native visual checks remain pending.
+
 ## Language coverage
 
 Signed-in operators choose English or Tagalog under Account → Settings → Preferences. The settings query supplies the language. A failed save restores the previous selection. Sign-in also offers a session-only choice. Bundled i18next resources work without a translation service. Cold starts default to English until the saved preference loads.

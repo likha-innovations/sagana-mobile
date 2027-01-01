@@ -1,3 +1,4 @@
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useState, useRef, useEffect, useCallback } from 'react';
 import {
@@ -110,7 +111,7 @@ function OtpInputGroup({ code, onChangeCode, hasError = false }: OtpInputGroupPr
             className={cn(
               'flex-1 max-w-12.5 aspect-[50/58] rounded-2xl border-[1.5px] bg-background text-2xl font-bold text-foreground p-0',
               hasError
-                ? 'border-destructive text-destructive'
+                ? 'border-destructive text-error-text'
                 : digit
                   ? 'border-foreground/40'
                   : 'border-input'
@@ -140,6 +141,7 @@ const SIGN_UP_STEP_INDEX: Record<Exclude<SignUpStep, 'success'>, number> = {
 };
 
 export default function SignUpScreen() {
+  const palette = useThemeColors();
   const { t, label: display } = useAppTranslation();
   const insets = useSafeAreaInsets();
   const router = useSafeRouter();
@@ -659,7 +661,7 @@ export default function SignUpScreen() {
                   accessibilityRole="button"
                   accessibilityLabel={t('common.goBack')}
                 >
-                  <ChevronLeft size={24} color="#414141" />
+                  <ChevronLeft size={24} color={palette.icon} />
                 </Pressable>
 
                 <View className="absolute inset-x-0 items-center justify-center pointer-events-none">
@@ -698,7 +700,7 @@ export default function SignUpScreen() {
                       />
 
                       {emailErrorMessage && (
-                        <Text className="text-sm font-sans text-destructive mt-1.5 ml-1">
+                        <Text className="text-sm font-sans text-error-text mt-1.5 ml-1">
                           {display(emailErrorMessage)}
                         </Text>
                       )}
@@ -722,7 +724,7 @@ export default function SignUpScreen() {
                       accessibilityLabel={t('auth.signUpWithGoogle')}
                     >
                       {googleLoading ? (
-                        <ActivityIndicator color="#414141" size="small" />
+                        <ActivityIndicator color={palette.icon} size="small" />
                       ) : (
                         <>
                           <GoogleIcon size={18} />
@@ -738,14 +740,14 @@ export default function SignUpScreen() {
                       By continuing, you agree with the{' '}
                       <Text
                         onPress={() => handleOpenPolicy('tos')}
-                        className="text-primary font-bold"
+                        className="text-brand-accent font-bold"
                       >
                         Terms of Services
                       </Text>{' '}
                       and acknowledge the{' '}
                       <Text
                         onPress={() => handleOpenPolicy('privacy')}
-                        className="text-primary font-bold"
+                        className="text-brand-accent font-bold"
                       >
                         Privacy Policy
                       </Text>{' '}
@@ -783,7 +785,7 @@ export default function SignUpScreen() {
                     />
 
                     {otpErrorMessage && (
-                      <Text className="text-sm font-sans text-destructive mt-2.5 ml-1 text-left">
+                      <Text className="text-sm font-sans text-error-text mt-2.5 ml-1 text-left">
                         {display(otpErrorMessage)}
                       </Text>
                     )}
@@ -797,11 +799,11 @@ export default function SignUpScreen() {
                       className="py-1"
                     >
                       <Text className="text-sm font-medium text-foreground">
-                        <Text className="text-[#96958F] font-sans">{t('auth.didnTReceiveAnyCode')} </Text>
+                        <Text className="text-hint font-sans">{t('auth.didnTReceiveAnyCode')} </Text>
                         <Text
                           className={cn(
                             'font-semibold',
-                            resendCooldown > 0 || resending ? 'text-[#96958F]' : 'text-primary'
+                            resendCooldown > 0 || resending ? 'text-hint' : 'text-brand-accent'
                           )}
                         >
                           {resending
@@ -863,7 +865,7 @@ export default function SignUpScreen() {
 
                     {/* Inline Error Message */}
                     {passwordErrorMessage && (
-                      <Text className="text-sm font-sans text-destructive mt-1 ml-1 text-left">
+                      <Text className="text-sm font-sans text-error-text mt-1 ml-1 text-left">
                         {display(passwordErrorMessage)}
                       </Text>
                     )}
@@ -926,7 +928,7 @@ export default function SignUpScreen() {
                     />
 
                     {nameErrorMessage && (
-                      <Text className="text-sm font-sans text-destructive mt-0.5 ml-1 text-left">
+                      <Text className="text-sm font-sans text-error-text mt-0.5 ml-1 text-left">
                         {display(nameErrorMessage)}
                       </Text>
                     )}
@@ -947,7 +949,7 @@ export default function SignUpScreen() {
                           trailingIcon={
                             <Calendar
                               size={18}
-                              color={birthdayError ? '#E84C4C' : '#96958F'}
+                              color={birthdayError ? '#E84C4C' : palette.hint}
                             />
                           }
                         />
@@ -955,7 +957,7 @@ export default function SignUpScreen() {
                     </Pressable>
 
                     {birthdayErrorMessage && (
-                      <Text className="text-sm font-sans text-destructive mt-0.5 ml-1 text-left">
+                      <Text className="text-sm font-sans text-error-text mt-0.5 ml-1 text-left">
                         {display(birthdayErrorMessage)}
                       </Text>
                     )}
@@ -969,7 +971,7 @@ export default function SignUpScreen() {
                         hasError={barangayError}
                       />
                       {barangayErrorMessage && (
-                        <Text className="text-sm font-sans text-destructive mt-1.5 ml-1 text-left">
+                        <Text className="text-sm font-sans text-error-text mt-1.5 ml-1 text-left">
                           {display(barangayErrorMessage)}
                         </Text>
                       )}

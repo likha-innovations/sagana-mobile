@@ -1,3 +1,4 @@
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useCallback, useRef, useState } from "react";
 import {
@@ -36,6 +37,7 @@ import {
 } from "@/lib/barangay-code";
 
 export default function BarangayCodeScreen() {
+  const palette = useThemeColors();
   const { t, label: display } = useAppTranslation();
   const router = useSafeRouter();
   const { invalid } = useLocalSearchParams<{ invalid?: string }>();
@@ -173,7 +175,7 @@ export default function BarangayCodeScreen() {
           accessibilityLabel={t('auth.returnToLogin')}
           className="h-12 w-12 justify-center"
         >
-          <ChevronLeft size={24} color="#414141" />
+          <ChevronLeft size={24} color={palette.icon} />
         </Pressable>
         <Text className="mt-6 text-xl font-bold text-foreground">
           {t('auth.enterYourBarangaySCode')}
@@ -224,7 +226,7 @@ export default function BarangayCodeScreen() {
         {!!error && (
           <Text
             accessibilityRole="alert"
-            className="mt-3 text-sm font-sans text-destructive"
+            className="mt-3 text-sm font-sans text-error-text"
           >
             {display(error)}
           </Text>
@@ -238,7 +240,7 @@ export default function BarangayCodeScreen() {
           }}
           className="mt-6 self-start py-2"
         >
-          <Text className="text-sm font-bold text-primary">
+          <Text className="text-sm font-bold text-brand-accent">
             {t('auth.whyDoWeDoThis')}
           </Text>
         </Pressable>
@@ -291,11 +293,11 @@ export default function BarangayCodeScreen() {
         onDismiss={() => setWhyOpen(false)}
         backdropComponent={renderBackdrop}
         backgroundStyle={{
-          backgroundColor: "#FAF9EE",
+          backgroundColor: palette.sheet,
           borderTopLeftRadius: 32,
           borderTopRightRadius: 32,
         }}
-        handleIndicatorStyle={{ backgroundColor: "#C8C7BE", width: 40, height: 4 }}
+        handleIndicatorStyle={{ backgroundColor: palette.handle, width: 40, height: 4 }}
       >
           <BottomSheetScrollView
             showsVerticalScrollIndicator={false}

@@ -1,3 +1,4 @@
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useState, useRef, useEffect } from 'react';
 import {
@@ -59,6 +60,7 @@ function splitName(source?: {
 }
 
 export default function EditProfileScreen() {
+  const palette = useThemeColors();
   const { t } = useAppTranslation();
   const { insets, stackScrollPadding } = useDynamicLayout();
   const router = useSafeRouter();
@@ -164,7 +166,7 @@ export default function EditProfileScreen() {
                 onPress={handleBackPress}
                 className="p-2 -ml-2"
               >
-                <ChevronLeft size={24} color="#414141" />
+                <ChevronLeft size={24} color={palette.icon} />
               </TouchableOpacity>
               <Text className="text-base font-bold text-foreground">
                 {t('settings.profileInformation')}
@@ -178,7 +180,7 @@ export default function EditProfileScreen() {
                 disabled={isPending}
                 className="p-2 -mr-2"
               >
-                <Text className="text-base font-bold text-primary">{t('common.save')}</Text>
+                <Text className="text-base font-bold text-brand-accent">{t('common.save')}</Text>
               </TouchableOpacity>
             ) : (
               <TouchableOpacity
@@ -186,7 +188,7 @@ export default function EditProfileScreen() {
                 onPress={() => setIsEditing(true)}
                 className="p-2 -mr-2"
               >
-                <Pencil size={20} color="#414141" />
+                <Pencil size={20} color={palette.icon} />
               </TouchableOpacity>
             )}
           </View>
@@ -255,7 +257,7 @@ export default function EditProfileScreen() {
                         placeholder={t('settings.january12000')}
                         value={formatDisplayBirthday(value)}
                         error={errors.birthday?.message}
-                        trailingIcon={<Calendar size={20} color="#AFAEA7" />}
+                        trailingIcon={<Calendar size={20} color={palette.muted} />}
                         editable={false}
                       />
                     </View>

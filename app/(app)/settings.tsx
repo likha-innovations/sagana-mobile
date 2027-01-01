@@ -1,3 +1,4 @@
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { useAppTranslation } from "@/i18n/use-app-translation";
 import { Pressable, ScrollView, View, useWindowDimensions } from "react-native";
 import {
@@ -20,6 +21,7 @@ import { useSafeRouter } from "@/hooks/use-safe-router";
 import { useUpdateSettings, useUserSettings } from "@/hooks/use-user-settings";
 
 export default function SettingsScreen() {
+  const palette = useThemeColors();
   const { t } = useAppTranslation();
   const router = useSafeRouter();
   const guard = usePressGuard(180);
@@ -29,7 +31,7 @@ export default function SettingsScreen() {
   const { data, isError, isPaused, refetch } = useUserSettings();
   const { mutateAsync, isPending, isError: saveFailed } = useUpdateSettings();
   const dark = data?.theme === "dark";
-  const ink = dark ? colors.neutral[50] : colors.neutral[500];
+  const ink = palette.icon;
   const reducedMotion = useReducedMotion();
   const [background, card, border, secondary] = useCSSVariable([
     "--color-background",
@@ -177,7 +179,7 @@ export default function SettingsScreen() {
                   <View
                     className={`flex-row items-center gap-5 ${compact ? "" : "flex-1"}`}
                   >
-                    <Icon size={18} color={colors.neutral[300]} />
+                    <Icon size={18} color={palette.subtle} />
                     <Text className="shrink font-sans text-sm text-foreground">
                       {title}
                     </Text>

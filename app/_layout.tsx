@@ -1,5 +1,6 @@
 import '../global.css';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { useThemeColors } from '@/hooks/use-theme-colors';
 import { Stack, useNavigationContainerRef, useRouter, useSegments } from 'expo-router';
 import * as Sentry from '@sentry/react-native';
 import { LanguageProvider } from '@/i18n/language-provider';
@@ -257,6 +258,15 @@ function AuthProtectedNavigation() {
   );
 }
 
+function ThemedRoot({ children }: { children: ReactNode }) {
+  const palette = useThemeColors();
+  return (
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: palette.canvas }}>
+      {children}
+    </GestureHandlerRootView>
+  );
+}
+
 function RootLayout() {
   const navigationRef = useNavigationContainerRef();
 
@@ -308,7 +318,7 @@ function RootLayout() {
   }
 
   return (
-    <GestureHandlerRootView style={{ flex: 1, backgroundColor: '#F7F6F1' }}>
+    <ThemedRoot>
       <ClerkProvider
         publishableKey={publishableKey ?? ''}
         tokenCache={tokenCache}
@@ -326,7 +336,7 @@ function RootLayout() {
           </QueryClientProvider>
         </AuthProvider>
       </ClerkProvider>
-    </GestureHandlerRootView>
+    </ThemedRoot>
   );
 }
 

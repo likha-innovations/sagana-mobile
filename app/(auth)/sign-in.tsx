@@ -1,3 +1,4 @@
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useLanguage } from '@/i18n/language-provider';
 import { usePressGuard } from '@/hooks/use-press-guard';
@@ -27,6 +28,7 @@ import { createLogger } from '@/lib/logger';
 const logger = createLogger('SignInScreen');
 
 export default function SignInScreen() {
+  const palette = useThemeColors();
   const { t, label: display } = useAppTranslation();
   const { language, setGuestLanguage } = useLanguage();
   const guard = usePressGuard();
@@ -190,7 +192,7 @@ export default function SignInScreen() {
                 className="min-h-12 justify-center self-end px-2"
                 onPress={guard(() => setGuestLanguage(language === 'en' ? 'tl' : 'en'))}
               >
-                <Text className="font-bold text-sm text-primary">
+                <Text className="font-bold text-sm text-brand-accent">
                   {language === 'en' ? 'Tagalog' : 'English'}
                 </Text>
               </Pressable>
@@ -235,7 +237,7 @@ export default function SignInScreen() {
 
                 {/* Validation Error Message */}
                 {errorMessage && (
-                  <Text className="text-sm font-sans text-destructive mt-2 ml-1">
+                  <Text className="text-sm font-sans text-error-text mt-2 ml-1">
                     {display(errorMessage)}
                   </Text>
                 )}
@@ -263,7 +265,7 @@ export default function SignInScreen() {
                   className="py-1 items-center justify-center mt-4 mb-2"
                   accessibilityRole="button"
                 >
-                  <Text className="text-sm font-bold text-primary text-center">
+                  <Text className="text-sm font-bold text-brand-accent text-center">
                     {t('auth.forgotYourPassword')}
                   </Text>
                 </Pressable>
@@ -286,7 +288,7 @@ export default function SignInScreen() {
                   accessibilityLabel={t('auth.signInWithGoogle')}
                 >
                   {googleLoading ? (
-                    <ActivityIndicator color="#414141" size="small" />
+                    <ActivityIndicator color={palette.icon} size="small" />
                   ) : (
                     <>
                       <GoogleIcon size={18} />
@@ -304,10 +306,10 @@ export default function SignInScreen() {
               <Pressable
                 onPress={handleRequestAccountPress}
                 disabled={loading || googleLoading}
-                className="w-full h-12.5 rounded-full border-[1.5px] border-primary bg-transparent items-center justify-center active:opacity-80 disabled:opacity-60"
+                className="w-full h-12.5 rounded-full border-[1.5px] border-brand-accent bg-transparent items-center justify-center active:opacity-80 disabled:opacity-60"
                 accessibilityRole="button"
               >
-                <Text className="text-base font-bold text-primary">
+                <Text className="text-base font-bold text-brand-accent">
                   {t('auth.donTHaveAnAccount')}
                 </Text>
               </Pressable>

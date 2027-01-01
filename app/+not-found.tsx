@@ -10,7 +10,7 @@ export default function NotFoundScreen() {
       <View className="flex-1 items-center justify-center bg-background p-5">
         <Text className="text-xl font-bold text-foreground">{t('common.thisScreenDoesnTExist')}</Text>
         <Link href="/" className="mt-4 py-3">
-          <Text className="text-primary font-semibold">{t('common.goToHomeScreen')}</Text>
+          <Text className="text-brand-accent font-semibold">{t('common.goToHomeScreen')}</Text>
         </Link>
       </View>
     </>

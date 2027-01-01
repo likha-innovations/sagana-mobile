@@ -1,3 +1,4 @@
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useState, useRef, useEffect, type RefObject } from 'react';
 import {
@@ -40,6 +41,7 @@ import { SuccessScreen } from '@/components/ui/success-screen';
 type FlowStep = 'email' | 'otp' | 'password' | 'success' | 'no_email_access';
 
 export default function ForgotPasswordScreen() {
+  const palette = useThemeColors();
   const { t, label: display } = useAppTranslation();
   const insets = useSafeAreaInsets();
   const router = useSafeRouter();
@@ -351,7 +353,7 @@ export default function ForgotPasswordScreen() {
                   accessibilityRole="button"
                   accessibilityLabel={t('common.goBack')}
                 >
-                  <ChevronLeft size={24} color="#414141" />
+                  <ChevronLeft size={24} color={palette.icon} />
                 </Pressable>
 
                 {/* Centered Progress Bar */}
@@ -396,7 +398,7 @@ export default function ForgotPasswordScreen() {
                     />
 
                     {emailErrorMessage && (
-                      <Text className="text-sm font-sans text-destructive mt-2.5 ml-1">
+                      <Text className="text-sm font-sans text-error-text mt-2.5 ml-1">
                         {display(emailErrorMessage)}
                       </Text>
                     )}
@@ -465,7 +467,7 @@ export default function ForgotPasswordScreen() {
                     />
 
                     {otpErrorMessage && (
-                      <Text className="text-sm font-sans text-destructive mt-3 ml-1 text-left">
+                      <Text className="text-sm font-sans text-error-text mt-3 ml-1 text-left">
                         {display(otpErrorMessage)}
                       </Text>
                     )}
@@ -479,11 +481,11 @@ export default function ForgotPasswordScreen() {
                       className="py-1"
                     >
                       <Text className="text-sm font-medium text-foreground">
-                        <Text className="text-[#96958F] font-sans">{t('auth.didnTReceiveAnyCode')} </Text>
+                        <Text className="text-hint font-sans">{t('auth.didnTReceiveAnyCode')} </Text>
                         <Text
                           className={cn(
                             'font-semibold',
-                            resendCooldown > 0 || resending ? 'text-[#96958F]' : 'text-primary'
+                            resendCooldown > 0 || resending ? 'text-hint' : 'text-brand-accent'
                           )}
                         >
                           {resending
@@ -547,7 +549,7 @@ export default function ForgotPasswordScreen() {
 
                     {/* Inline Error Message */}
                     {passwordErrorMessage && (
-                      <Text className="text-sm font-sans text-destructive mt-1 ml-1 text-left">
+                      <Text className="text-sm font-sans text-error-text mt-1 ml-1 text-left">
                         {display(passwordErrorMessage)}
                       </Text>
                     )}
@@ -584,10 +586,10 @@ export default function ForgotPasswordScreen() {
 
                   <Pressable
                     onPress={() => navigateStep('no_email_access', 'forward')}
-                    className="w-full h-11.25 rounded-full border-[1.5px] border-primary bg-transparent items-center justify-center active:opacity-80"
+                    className="w-full h-11.25 rounded-full border-[1.5px] border-brand-accent bg-transparent items-center justify-center active:opacity-80"
                     accessibilityRole="button"
                   >
-                    <Text className="text-sm font-bold text-primary">
+                    <Text className="text-sm font-bold text-brand-accent">
                       {t('auth.iForgotMyEmailAddress')}
                     </Text>
                   </Pressable>

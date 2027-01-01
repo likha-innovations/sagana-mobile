@@ -1,3 +1,4 @@
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useState, useRef, useEffect } from 'react';
 import {
@@ -26,6 +27,7 @@ import { createLogger } from '@/lib/logger';
 const logger = createLogger('ChangePasswordNew');
 
 export default function ChangePasswordNewScreen() {
+  const palette = useThemeColors();
   const { t, label: display } = useAppTranslation();
   const { insets } = useDynamicLayout();
   const router = useSafeRouter();
@@ -175,7 +177,7 @@ export default function ChangePasswordNewScreen() {
                   accessibilityRole="button"
                   accessibilityLabel={t('settings.backToCurrentPassword')}
                 >
-                  <ChevronLeft size={24} color="#414141" />
+                  <ChevronLeft size={24} color={palette.icon} />
                 </Pressable>
 
                 <View className="absolute inset-x-0 items-center justify-center pointer-events-none">
@@ -230,7 +232,7 @@ export default function ChangePasswordNewScreen() {
 
                 {/* Inline Error Message */}
                 {passwordErrorMessage && (
-                  <Text className="text-sm font-sans text-destructive mt-1 ml-1 text-left">
+                  <Text className="text-sm font-sans text-error-text mt-1 ml-1 text-left">
                     {display(passwordErrorMessage)}
                   </Text>
                 )}

@@ -1,3 +1,4 @@
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useState } from 'react';
 import { View, ScrollView, TouchableOpacity, Modal, Platform } from 'react-native';
@@ -10,10 +11,10 @@ import { useSafeRouter } from '@/hooks/use-safe-router';
 import { useAuthContext } from '@/context/auth-context';
 import { useProfile, useBarangays, useDynamicLayout, usePullToRefresh } from '@/hooks';
 import { GoogleIcon } from '@/components/icons';
-import { colors } from '@/constants';
 import { getBarangayName } from '@/lib/utils';
 
 export default function ProfileScreen() {
+  const palette = useThemeColors();
   const { t } = useAppTranslation();
   const { screenPaddingTop, scrollPaddingBottom } = useDynamicLayout();
   const { refreshControl } = usePullToRefresh();
@@ -69,7 +70,7 @@ export default function ProfileScreen() {
           {/* User Card */}
           <View className="flex-row items-center p-4 bg-card border border-border rounded-2xl gap-4">
             <LinearGradient
-              colors={[colors.gradient.statCard.colors[0], colors.gradient.statCard.colors[1]]}
+              colors={palette.gradient}
               start={{ x: 0, y: 0 }}
               end={{ x: 0, y: 1 }}
               style={{ borderRadius: 28 }}
@@ -106,7 +107,7 @@ export default function ProfileScreen() {
               className="flex-row items-center min-h-15 py-2 px-4.5 bg-card border border-border rounded-lg gap-4"
             >
               <View className="mr-1">
-                <UserIcon size={18} color="#96958F" />
+                <UserIcon size={18} color={palette.hint} />
               </View>
               <Text className="text-sm text-foreground font-sans flex-1">
                 {t('settings.profileInformation')}
@@ -128,7 +129,7 @@ export default function ProfileScreen() {
                 }}
                 className="flex-row items-center min-h-15 py-2 px-4.5 bg-card border border-border rounded-lg gap-4"
               >
-                <Lock size={18} color="#96958F" />
+                <Lock size={18} color={palette.hint} />
                 <Text className="text-sm text-foreground font-sans flex-1">
                   {t('settings.changePassword')}
                 </Text>
@@ -141,7 +142,7 @@ export default function ProfileScreen() {
               className="flex-row items-center min-h-15 py-2 px-4.5 bg-card border border-border rounded-lg gap-4"
             >
               <View className="mr-1">
-                <Settings size={18} color={colors.neutral[300]} />
+                <Settings size={18} color={palette.subtle} />
               </View>
               <Text className="text-sm text-foreground font-sans flex-1">
                 {t('settings.settings')}
@@ -157,7 +158,7 @@ export default function ProfileScreen() {
             }}
             className="h-11.25 bg-destructive/[0.08] rounded-full items-center justify-center mt-4"
           >
-            <Text className="text-sm font-bold text-destructive">
+            <Text className="text-sm font-bold text-error-text">
               {t('settings.logOut')}
             </Text>
           </TouchableOpacity>

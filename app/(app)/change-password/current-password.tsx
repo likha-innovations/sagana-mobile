@@ -1,3 +1,4 @@
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useState, useRef, useEffect } from 'react';
 import {
@@ -28,6 +29,7 @@ import { createLogger } from '@/lib/logger';
 const logger = createLogger('CurrentPasswordScreen');
 
 export default function CurrentPasswordScreen() {
+  const palette = useThemeColors();
   const { t, label: display } = useAppTranslation();
   const { insets } = useDynamicLayout();
   const router = useSafeRouter();
@@ -159,7 +161,7 @@ export default function CurrentPasswordScreen() {
                   accessibilityRole="button"
                   accessibilityLabel={t('settings.backToProfile')}
                 >
-                  <ChevronLeft size={24} color="#414141" />
+                  <ChevronLeft size={24} color={palette.icon} />
                 </Pressable>
 
                 <View className="absolute inset-x-0 items-center justify-center pointer-events-none">
@@ -197,7 +199,7 @@ export default function CurrentPasswordScreen() {
                 />
 
                 {currentPasswordErrorMessage && (
-                  <Text className="text-sm font-sans text-destructive mt-1 ml-1 text-left">
+                  <Text className="text-sm font-sans text-error-text mt-1 ml-1 text-left">
                     {display(currentPasswordErrorMessage)}
                   </Text>
                 )}
@@ -208,7 +210,7 @@ export default function CurrentPasswordScreen() {
                   hitSlop={10}
                   className="self-end mt-2"
                 >
-                  <Text className="text-xs font-sans text-primary">
+                  <Text className="text-xs font-sans text-brand-accent">
                     {t('settings.forgotPassword')}
                   </Text>
                 </Pressable>

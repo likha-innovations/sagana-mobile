@@ -92,11 +92,11 @@ export default function SuspendedScreen() {
           {/* Secondary Outline Button: Sign Out */}
           <Pressable
             onPress={handleSignOut}
-            className="w-full h-12.5 rounded-full border-[1.5px] border-primary bg-transparent items-center justify-center active:opacity-80"
+            className="w-full h-12.5 rounded-full border-[1.5px] border-brand-accent bg-transparent items-center justify-center active:opacity-80"
             accessibilityRole="button"
             accessibilityLabel={t('auth.signOut')}
           >
-            <Text className="text-base font-bold text-primary">
+            <Text className="text-base font-bold text-brand-accent">
               {t('auth.signOut2')}
             </Text>
           </Pressable>

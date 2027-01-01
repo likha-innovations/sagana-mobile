@@ -30,6 +30,7 @@ function setup(signedIn = false, code = "ABC123") {
     useRef: (value) => ({ current: value }),
   };
   const deps = {
+    "@/hooks/use-theme-colors": require("./theme-harness"),
     "@/i18n/use-app-translation": require("./i18n-harness"),
     react,
     "react/jsx-runtime": { jsx: element, jsxs: element },

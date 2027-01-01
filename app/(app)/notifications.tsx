@@ -1,3 +1,4 @@
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useCallback } from "react";
 import {
@@ -20,13 +21,13 @@ import {
   groupNotificationsByDate,
 } from "@/hooks/use-notifications";
 import { useDynamicLayout } from "@/hooks/use-layout";
-import { colors } from "@/constants";
 import { createLogger } from "@/lib/logger";
 import type { NotificationItem } from "@/types/notification";
 
 const logger = createLogger("NotificationsScreen");
 
 export default function NotificationsScreen() {
+  const palette = useThemeColors();
   const { t, label: display } = useAppTranslation();
   const router = useSafeRouter();
   const { scrollPaddingBottom } = useDynamicLayout();
@@ -69,7 +70,7 @@ export default function NotificationsScreen() {
         onPress={() => markAllRead.mutate()}
         className="min-h-12 justify-center active:opacity-70"
       >
-        <Text className="text-sm font-bold text-brand-500">
+        <Text className="text-sm font-bold text-brand-accent">
           {t('dashboard.markAllAsRead')}
         </Text>
       </Pressable>
@@ -86,7 +87,7 @@ export default function NotificationsScreen() {
 
       {notificationsQuery.isPending && notifications.length === 0 ? (
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator size="large" color={colors.brand[500]} />
+          <ActivityIndicator size="large" color={palette.accent} />
         </View>
       ) : (
         <SectionList
@@ -102,8 +103,9 @@ export default function NotificationsScreen() {
             <RefreshControl
               refreshing={notificationsQuery.isRefetching}
               onRefresh={() => void notificationsQuery.refetch()}
-              tintColor={colors.brand[500]}
-              colors={[colors.brand[500]]}
+              tintColor={palette.accent}
+              progressBackgroundColor={palette.scheme === "dark" ? palette.sheet : undefined}
+              colors={[palette.accent]}
             />
           }
           ListEmptyComponent={

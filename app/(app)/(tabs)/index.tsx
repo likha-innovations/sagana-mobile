@@ -1,3 +1,4 @@
+import { useThemeColors } from "@/hooks/use-theme-colors";
 import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useCallback } from "react";
 import { MachineSkeletons } from "@/components/devices/machine-skeletons";
@@ -33,7 +34,6 @@ import {
   OfflineCompletedBatchCard,
   OfflineMachineCard,
 } from "@/components/ui/offline-card-placeholders";
-import { colors } from "@/constants";
 import { getActiveDashboardMachines } from "@/lib/dashboard";
 import { getBarangayName } from "@/lib/utils";
 import { createLogger } from "@/lib/logger";
@@ -41,6 +41,7 @@ import { createLogger } from "@/lib/logger";
 const logger = createLogger("DashboardScreen");
 
 export default function DashboardScreen() {
+  const palette = useThemeColors();
   const { t } = useAppTranslation();
   const { screenPaddingTop, scrollPaddingBottom } = useDynamicLayout();
   const { width, fontScale } = useWindowDimensions();
@@ -92,7 +93,7 @@ export default function DashboardScreen() {
                 {t("dashboard.greeting", { name: firstName })}
               </Text>
               <View className="flex-row items-center gap-1.5">
-                <MapPin size={16} color={colors.semantic.foreground} />
+                <MapPin size={16} color={palette.icon} />
                 <Text
                   numberOfLines={1}
                   ellipsizeMode="tail"
@@ -156,7 +157,7 @@ export default function DashboardScreen() {
                 icon={
                   <CompostIcon
                     size={24}
-                    color={colors.semantic.foreground}
+                    color={palette.icon}
                   />
                 }
                 onPress={() => router.push("/(app)/batch/new")}
@@ -164,7 +165,7 @@ export default function DashboardScreen() {
               <QuickActionButton
                 label={t('dashboard.addNewSaganaMachine')}
                 icon={
-                  <Box size={24} color={colors.semantic.foreground} />
+                  <Box size={24} color={palette.icon} />
                 }
                 onPress={() => router.push("/(app)/machine-registration/new")}
               />
@@ -186,7 +187,7 @@ export default function DashboardScreen() {
                   })
                 }
               >
-                <Text className="text-sm font-bold text-primary">
+                <Text className="text-sm font-bold text-brand-accent">
                   {t('dashboard.viewAll')}
                 </Text>
               </Pressable>
@@ -225,7 +226,7 @@ export default function DashboardScreen() {
                 onPress={() => router.navigate("/(app)/(tabs)/machines")}
                 className="min-h-12 min-w-12 items-end justify-center"
               >
-                <Text className="text-sm font-bold text-primary">
+                <Text className="text-sm font-bold text-brand-accent">
                   {t('dashboard.viewAll')}
                 </Text>
               </Pressable>
