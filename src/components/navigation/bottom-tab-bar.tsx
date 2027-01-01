@@ -94,7 +94,7 @@ export function BottomTabBar({
                   size: 24,
                 })}
               </View>
-              <Text style={[styles.tabLabel, { color }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+              <Text style={[styles.tabLabel, { color }]} maxFontSizeMultiplier={1.15}>
                 {typeof label === "string" ? label : ""}
               </Text>
             </Pressable>
@@ -137,6 +137,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   tabLabel: {
+    textAlign: "center",
     fontSize: 12,
     fontFamily: "SpotifyMix-Regular",
   },

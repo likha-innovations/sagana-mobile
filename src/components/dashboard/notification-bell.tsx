@@ -1,3 +1,4 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import { View, Pressable } from "react-native";
 import { Text } from "@/components/ui/text";
 import { useSafeRouter } from "@/hooks/use-safe-router";
@@ -6,6 +7,7 @@ import { colors } from "@/constants";
 import { useUnreadNotificationsCount } from "@/hooks/use-notifications";
 
 export function NotificationBell() {
+  const { t } = useAppTranslation();
   const router = useSafeRouter();
   const { data: unreadCount = 0 } = useUnreadNotificationsCount();
   const hasUnread = unreadCount > 0;
@@ -13,7 +15,7 @@ export function NotificationBell() {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Notifications${hasUnread ? `, ${unreadCount} unread` : ""}`}
+      accessibilityLabel={hasUnread ? t("dashboard.notificationsUnread", { count: unreadCount }) : t("dashboard.notifications")}
       onPress={() => router.push("/notifications" as any)}
       className="min-h-12 min-w-12 items-center justify-center rounded-full active:opacity-70"
       hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}

@@ -1,12 +1,14 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import { View } from "react-native";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export function MetricSkeletons({ stacked }: { stacked: boolean }) {
+  const { t } = useAppTranslation();
   return (
     <View
       accessible
       accessibilityRole="progressbar"
-      accessibilityLabel="Loading dashboard metrics"
+      accessibilityLabel={t('dashboard.loadingDashboardMetrics')}
       accessibilityState={{ busy: true }}
       className={stacked ? "gap-3" : "flex-row items-stretch gap-3"}
     >
@@ -25,11 +27,12 @@ export function MetricSkeletons({ stacked }: { stacked: boolean }) {
 }
 
 export function CompletedBatchSkeletons() {
+  const { t } = useAppTranslation();
   return (
     <View
       accessible
       accessibilityRole="progressbar"
-      accessibilityLabel="Loading completed batches"
+      accessibilityLabel={t('dashboard.loadingCompletedBatches')}
       accessibilityState={{ busy: true }}
       className="gap-3"
     >

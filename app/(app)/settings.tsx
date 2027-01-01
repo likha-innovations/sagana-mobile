@@ -1,3 +1,4 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import { Pressable, ScrollView, View, useWindowDimensions } from "react-native";
 import {
   Bell,
@@ -17,6 +18,7 @@ import { useSafeRouter } from "@/hooks/use-safe-router";
 import { useUpdateSettings, useUserSettings } from "@/hooks/use-user-settings";
 
 export default function SettingsScreen() {
+  const { t } = useAppTranslation();
   const router = useSafeRouter();
   const guard = usePressGuard(180);
   const { screenPaddingTop, stackScrollPadding } = useDynamicLayout();
@@ -24,22 +26,21 @@ export default function SettingsScreen() {
   const compact = width < 360 || fontScale > 1.2;
   const { data, isError, isPaused, refetch } = useUserSettings();
   const { mutateAsync, isPending, isError: saveFailed } = useUpdateSettings();
-  const tl = data?.language === "tl";
   const dark = data?.theme === "dark";
   const ink = dark ? colors.neutral[50] : colors.neutral[500];
   const choices = [
     {
       key: "theme",
-      title: tl ? "Hitsura" : "Appearance",
+      title: t('settings.appearance'),
       Icon: dark ? Moon : Sun,
       options: [
-        ["light", tl ? "Maliwanag" : "Light"],
-        ["dark", tl ? "Madilim" : "Dark"],
+        ["light", t('settings.light')],
+        ["dark", t('settings.dark')],
       ],
     },
     {
       key: "language",
-      title: tl ? "Wika" : "Language",
+      title: t('settings.language'),
       Icon: Languages,
       options: [
         ["en", "English"],
@@ -55,7 +56,7 @@ export default function SettingsScreen() {
     >
       <View className="mb-5 flex-row items-center">
         <Pressable
-          accessibilityLabel={tl ? "Bumalik" : "Back"}
+          accessibilityLabel={t('common.back')}
           accessibilityRole="button"
           className="-ml-3 h-12 w-12 items-center justify-center"
           onPress={() =>
@@ -68,7 +69,7 @@ export default function SettingsScreen() {
           accessibilityRole="header"
           className="text-base font-bold text-foreground"
         >
-          {tl ? "Mga setting" : "Settings"}
+          {t('settings.settings')}
         </Text>
       </View>
       <ScrollView
@@ -82,16 +83,16 @@ export default function SettingsScreen() {
                 accessibilityRole="alert"
                 className="text-sm text-foreground"
               >
-                Couldn’t load settings.
+                {t('settings.couldnTLoadSettings')}
               </Text>
               <Button
                 variant="outline"
-                title="Try again"
+                title={t('common.tryAgain')}
                 onPress={() => void refetch()}
               />
             </View>
           ) : (
-            <Text className="text-sm text-foreground">Loading settings…</Text>
+            <Text className="text-sm text-foreground">{t('settings.loadingSettings')}</Text>
           )
         ) : (
           <View className="gap-8">
@@ -101,7 +102,7 @@ export default function SettingsScreen() {
                   accessibilityRole="header"
                   className="text-base font-bold text-foreground"
                 >
-                  {tl ? "Mga abiso" : "Notifications"}
+                  {t('dashboard.notifications')}
                 </Text>
                 {(["inApp", "push"] as const).map((key) => {
                   const checked = data.notifications?.[key] ?? false;
@@ -110,12 +111,8 @@ export default function SettingsScreen() {
                       key={key}
                       label={
                         key === "inApp"
-                          ? tl
-                            ? "Mga abiso sa app"
-                            : "In-app notifications"
-                          : tl
-                            ? "Mga push notification"
-                            : "Push notifications"
+                          ? t('settings.inAppNotifications')
+                          : t('settings.pushNotifications')
                       }
                       icon={key === "inApp" ? Bell : Smartphone}
                       checked={checked}
@@ -127,9 +124,7 @@ export default function SettingsScreen() {
                   );
                 })}
                 <Text className="text-xs font-sans text-foreground/75">
-                  {tl
-                    ? "Mase-save ang pinili mo para sa mga push notification kapag available na ang mga ito."
-                    : "Your push preference will apply when push alerts are available."}
+                  {t('settings.yourPushPreferenceWillApplyWhenPushAlerts')}
                 </Text>
               </View>
             )}
@@ -138,7 +133,7 @@ export default function SettingsScreen() {
                 accessibilityRole="header"
                 className="text-base font-bold text-foreground"
               >
-                {tl ? "Mga kagustuhan" : "Preferences"}
+                {t('settings.preferences')}
               </Text>
               {choices.map(({ key, title, Icon, options }) => (
                 <View
@@ -190,9 +185,7 @@ export default function SettingsScreen() {
                 accessibilityRole="alert"
                 className="text-sm text-foreground"
               >
-                {tl
-                  ? "Hindi na-save ang pagbabago. Subukan ulit."
-                  : "Couldn’t save your change. Please try again."}
+                {t('settings.couldnTSaveYourChangePleaseTryAgain')}
               </Text>
             )}
           </View>

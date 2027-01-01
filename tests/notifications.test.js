@@ -70,6 +70,12 @@ describe("operator notification settings", () => {
       await mutation.mutationFn(change);
       expect(api.patch).toHaveBeenLastCalledWith("/me/settings", change);
     }
+    const saved = client.getQueryData(key);
+    const beforeLanguage = await mutation.onMutate({ language: "en" });
+    expect(client.getQueryData(key).language).toBe("en");
+    mutation.onError(new Error("Offline"), { language: "en" }, beforeLanguage);
+    expect(client.getQueryData(key)).toEqual(saved);
+    expect(client.getQueryData(settingsKey("bob"))).toBeUndefined();
     client.clear();
   });
 

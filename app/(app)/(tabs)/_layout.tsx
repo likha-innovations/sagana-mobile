@@ -1,3 +1,4 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import {
   HomeSolid,
   MachinesSolid,
@@ -7,10 +8,9 @@ import {
 import { Tabs } from "expo-router";
 import { House, Box, User, ChartColumnBig } from "lucide-react-native";
 import { BottomTabBar } from "@/components/navigation/bottom-tab-bar";
-import { useUserSettings } from "@/hooks/use-user-settings";
 
 export default function TabsLayout() {
-  const tl = useUserSettings().data?.language === "tl";
+  const { t } = useAppTranslation();
   return (
     <Tabs
       tabBar={(props) => <BottomTabBar {...props} />}
@@ -19,7 +19,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: tl ? "Simula" : "Home",
+          title: t('common.home'),
           tabBarIcon: ({ focused, color, size }) =>
             focused ? (
               <HomeSolid color={color} width={size} height={size} />
@@ -31,7 +31,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="machines"
         options={{
-          title: tl ? "Mga makina" : "Machines",
+          title: t('common.machines'),
           tabBarIcon: ({ focused, color, size }) =>
             focused ? (
               <MachinesSolid color={color} width={size} height={size} />
@@ -43,7 +43,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="history"
         options={{
-          title: tl ? "Kasaysayan" : "History",
+          title: t('common.history'),
           tabBarIcon: ({ focused, color, size }) =>
             focused ? (
               <HistorySolid color={color} width={size} height={size} />
@@ -55,7 +55,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="profile"
         options={{
-          title: "Account",
+          title: t('common.account'),
           tabBarIcon: ({ focused, color, size }) =>
             focused ? (
               <AccountSolid color={color} width={size} height={size} />

@@ -1,3 +1,4 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useState } from 'react';
 import { View, ScrollView, TouchableOpacity, Modal, Platform } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -9,17 +10,16 @@ import { useSafeRouter } from '@/hooks/use-safe-router';
 import { useAuthContext } from '@/context/auth-context';
 import { useProfile, useBarangays, useDynamicLayout, usePullToRefresh } from '@/hooks';
 import { GoogleIcon } from '@/components/icons';
-import { useUserSettings } from '@/hooks/use-user-settings';
 import { colors } from '@/constants';
 import { getBarangayName } from '@/lib/utils';
 
 export default function ProfileScreen() {
+  const { t } = useAppTranslation();
   const { screenPaddingTop, scrollPaddingBottom } = useDynamicLayout();
   const { refreshControl } = usePullToRefresh();
   const router = useSafeRouter();
   const { user: authUser, signOut, clerkUser } = useAuthContext();
   const { data: profileData } = useProfile();
-  const tl = useUserSettings().data?.language === 'tl';
   const { data: barangays = [] } = useBarangays();
   const [isLogoutModalVisible, setIsLogoutModalVisible] = useState(false);
   const isGoogleUser = clerkUser?.externalAccounts?.some(
@@ -63,7 +63,7 @@ export default function ProfileScreen() {
         <View className="gap-8">
           {/* Header */}
           <Text className="text-3xl font-bold text-foreground">
-            {tl ? 'Aking account' : 'Account'}
+            {t('common.account')}
           </Text>
 
           {/* User Card */}
@@ -103,21 +103,21 @@ export default function ProfileScreen() {
               onPress={() => {
                 router.push('/edit-profile' as any);
               }}
-              className="flex-row items-center h-15 px-4.5 bg-card border border-border rounded-lg gap-4"
+              className="flex-row items-center min-h-15 py-2 px-4.5 bg-card border border-border rounded-lg gap-4"
             >
               <View className="mr-1">
                 <UserIcon size={18} color="#96958F" />
               </View>
               <Text className="text-sm text-foreground font-sans flex-1">
-                {tl ? 'Impormasyon ng profile' : 'Profile Information'}
+                {t('settings.profileInformation')}
               </Text>
             </TouchableOpacity>
 
             {isGoogleUser ? (
-              <View className="flex-row items-center h-15 px-4.5 bg-card border border-border rounded-lg gap-4">
+              <View className="flex-row items-center min-h-15 py-2 px-4.5 bg-card border border-border rounded-lg gap-4">
                 <GoogleIcon size={18} />
                 <Text className="text-sm text-foreground font-sans flex-1">
-                  {tl ? 'Naka-sign in gamit ang Google' : 'Signed in with Google'}
+                  {t('settings.signedInWithGoogle')}
                 </Text>
               </View>
             ) : (
@@ -126,11 +126,11 @@ export default function ProfileScreen() {
                 onPress={() => {
                   router.push('/change-password/current-password');
                 }}
-                className="flex-row items-center h-15 px-4.5 bg-card border border-border rounded-lg gap-4"
+                className="flex-row items-center min-h-15 py-2 px-4.5 bg-card border border-border rounded-lg gap-4"
               >
                 <Lock size={18} color="#96958F" />
                 <Text className="text-sm text-foreground font-sans flex-1">
-                  {tl ? 'Palitan ang password' : 'Change Password'}
+                  {t('settings.changePassword')}
                 </Text>
               </TouchableOpacity>
             )}
@@ -138,13 +138,13 @@ export default function ProfileScreen() {
               accessibilityRole="button"
               activeOpacity={0.8}
               onPress={() => router.push('/settings')}
-              className="flex-row items-center h-15 px-4.5 bg-card border border-border rounded-lg gap-4"
+              className="flex-row items-center min-h-15 py-2 px-4.5 bg-card border border-border rounded-lg gap-4"
             >
               <View className="mr-1">
                 <Settings size={18} color={colors.neutral[300]} />
               </View>
               <Text className="text-sm text-foreground font-sans flex-1">
-                {tl ? 'Mga setting' : 'Settings'}
+                {t('settings.settings')}
               </Text>
             </TouchableOpacity>
           </View>
@@ -158,7 +158,7 @@ export default function ProfileScreen() {
             className="h-11.25 bg-destructive/[0.08] rounded-full items-center justify-center mt-4"
           >
             <Text className="text-sm font-bold text-destructive">
-              {tl ? 'Mag-log out' : 'Log Out'}
+              {t('settings.logOut')}
             </Text>
           </TouchableOpacity>
 
@@ -181,10 +181,10 @@ export default function ProfileScreen() {
           <View className="w-full bg-card border border-border rounded-2xl p-6 gap-6 items-center shadow-md">
             <View className="gap-2.5 items-center">
               <Text className="text-sm font-bold text-foreground">
-                {tl ? 'Mag-log out?' : 'Log Out?'}
+                {t('settings.logOut2')}
               </Text>
               <Text className="text-sm text-foreground font-sans text-center">
-                {tl ? 'Puwede kang mag-log in muli kahit kailan.' : 'You can still log in anytime.'}
+                {t('settings.youCanStillLogInAnytime')}
               </Text>
             </View>
             
@@ -195,7 +195,7 @@ export default function ProfileScreen() {
                 className="flex-1 h-11.25 bg-secondary rounded-full items-center justify-center"
               >
                 <Text className="text-sm font-bold text-foreground">
-                  {tl ? 'Kanselahin' : 'Cancel'}
+                  {t('common.cancel')}
                 </Text>
               </TouchableOpacity>
               
@@ -205,7 +205,7 @@ export default function ProfileScreen() {
                 className="flex-1 h-11.25 bg-destructive rounded-full items-center justify-center"
               >
                 <Text className="text-sm font-bold text-primary-foreground">
-                  {tl ? 'Mag-log out' : 'Log Out'}
+                  {t('settings.logOut')}
                 </Text>
               </TouchableOpacity>
             </View>

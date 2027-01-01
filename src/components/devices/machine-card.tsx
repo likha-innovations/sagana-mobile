@@ -1,3 +1,4 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import { View, Pressable, useWindowDimensions } from "react-native";
 import { Text } from "@/components/ui/text";
 import {
@@ -31,6 +32,7 @@ export function MachineCard({
   onPress,
   onSensorPress,
 }: MachineCardProps) {
+  const { t, label: display } = useAppTranslation();
   const { width, fontScale } = useWindowDimensions();
   const guardPress = usePressGuard();
   const guardedOnPress = guardPress(onPress);
@@ -84,7 +86,7 @@ export function MachineCard({
     <Pressable
       onPress={guardedOnPress}
       accessibilityRole="button"
-      accessibilityLabel={`Open ${machine.name}${isOffline ? ", offline" : ""}`}
+      accessibilityLabel={t(isOffline ? "common.openOffline" : "common.openMachine", { machine: machine.name })}
       className="bg-card rounded-2xl border border-border px-4 py-6"
     >
       {/* Header */}
@@ -118,23 +120,21 @@ export function MachineCard({
         <SensorTile
           onPress={guardedOnSensorPress}
           accessibilityRole={onSensorPress ? "button" : undefined}
-          accessibilityLabel={onSensorPress ? `${machine.name} temperature readings` : undefined}
+          accessibilityLabel={onSensorPress ? t("machines.temperatureReadings", { machine: machine.name }) : undefined}
           style={{ flexBasis: wrapSensors ? "47%" : 0, flexGrow: 1 }}
           className="min-h-25 items-center justify-center border border-border rounded-lg px-1 py-3"
         >
           <Thermometer size={24} color={tempColor} className="mb-2" />
           <Text
-            numberOfLines={1}
             className="text-sm font-bold text-center"
             style={{ color: tempColor }}
           >
             {temp}
           </Text>
           <Text
-            numberOfLines={1}
             className="text-xs font-sans text-foreground mt-0.5 text-center"
           >
-            Temp.
+            {t('machines.temp')}
           </Text>
         </SensorTile>
 
@@ -142,23 +142,21 @@ export function MachineCard({
         <SensorTile
           onPress={guardedOnSensorPress}
           accessibilityRole={onSensorPress ? "button" : undefined}
-          accessibilityLabel={onSensorPress ? `${machine.name} moisture readings` : undefined}
+          accessibilityLabel={onSensorPress ? t("machines.moistureReadings", { machine: machine.name }) : undefined}
           style={{ flexBasis: wrapSensors ? "47%" : 0, flexGrow: 1 }}
           className="min-h-25 items-center justify-center border border-border rounded-lg px-1 py-3"
         >
           <Droplets size={24} color={moistureColor} className="mb-2" />
           <Text
-            numberOfLines={1}
             className="text-sm font-bold text-center"
             style={{ color: moistureColor }}
           >
             {moisture}
           </Text>
           <Text
-            numberOfLines={1}
             className="text-xs font-sans text-foreground mt-0.5 text-center"
           >
-            Moisture
+            {t('machines.moisture')}
           </Text>
         </SensorTile>
 
@@ -166,23 +164,21 @@ export function MachineCard({
         <SensorTile
           onPress={guardedOnSensorPress}
           accessibilityRole={onSensorPress ? "button" : undefined}
-          accessibilityLabel={onSensorPress ? `${machine.name} oxygen readings` : undefined}
+          accessibilityLabel={onSensorPress ? t("machines.oxygenReadings", { machine: machine.name }) : undefined}
           style={{ flexBasis: wrapSensors ? "47%" : 0, flexGrow: 1 }}
           className="min-h-25 items-center justify-center border border-border rounded-lg px-1 py-3"
         >
           <Wind size={24} color={o2Color} className="mb-2" />
           <Text
-            numberOfLines={1}
             className="text-sm font-bold text-center"
             style={{ color: o2Color }}
           >
             {o2}
           </Text>
           <Text
-            numberOfLines={1}
             className="text-xs font-sans text-foreground mt-0.5 text-center"
           >
-            O2
+            {t('machines.o2')}
           </Text>
         </SensorTile>
 
@@ -190,13 +186,12 @@ export function MachineCard({
         <SensorTile
           onPress={guardedOnSensorPress}
           accessibilityRole={onSensorPress ? "button" : undefined}
-          accessibilityLabel={onSensorPress ? `${machine.name} CO2 readings` : undefined}
+          accessibilityLabel={onSensorPress ? t("machines.co2Readings", { machine: machine.name }) : undefined}
           style={{ flexBasis: wrapSensors ? "47%" : 0, flexGrow: 1 }}
           className="min-h-25 items-center justify-center border border-border rounded-lg px-1 py-3"
         >
           <Cloud size={24} color={co2Color} className="mb-2" />
           <Text
-            numberOfLines={1}
             adjustsFontSizeToFit
             minimumFontScale={0.8}
             className="text-sm font-bold text-center"
@@ -205,17 +200,16 @@ export function MachineCard({
             {co2}
           </Text>
           <Text
-            numberOfLines={1}
             className="text-xs font-sans text-foreground mt-0.5 text-center"
           >
-            CO2
+            {t('machines.co2')}
           </Text>
         </SensorTile>
       </View>
 
       {showOfflineWarning && (
         <Text className="mb-3 text-sm font-sans text-destructive text-left">
-          Offline, readings may be outdated!
+          {t('machines.offlineReadingsMayBeOutdated')}
         </Text>
       )}
 
@@ -223,23 +217,22 @@ export function MachineCard({
       <View
         className={`flex-row flex-wrap items-center justify-between gap-3 pt-1 ${isOffline ? "opacity-60" : ""}`}
       >
-        <View className="flex-row items-center gap-2">
+        <View className="flex-row items-center gap-2 shrink">
           <CompostIcon size={18} color={phaseIconColor} />
-          <Text className={`text-sm font-sans ${phaseColorClass}`}>
-            {phaseText}
+          <Text className={`shrink text-sm font-sans ${phaseColorClass}`}>
+            {display(phaseText)}
           </Text>
         </View>
 
-        <View className="flex-row items-center gap-1.5 shrink-0">
+        <View className="flex-row items-center gap-1.5 shrink">
           <History
             size={14}
             color={showOfflineWarning ? colors.red[500] : colors.gray.textIcon}
           />
           <Text
-            numberOfLines={1}
-            className={`text-sm font-sans ${showOfflineWarning ? "text-destructive" : "text-muted-foreground"}`}
+            className={`shrink text-sm font-sans ${showOfflineWarning ? "text-destructive" : "text-muted-foreground"}`}
           >
-            {timeAgo}
+            {display(timeAgo)}
           </Text>
         </View>
       </View>

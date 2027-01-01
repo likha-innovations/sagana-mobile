@@ -1,3 +1,4 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useCallback } from "react";
 import {
   View,
@@ -23,6 +24,7 @@ import { createLogger } from "@/lib/logger";
 
 const logger = createLogger("MachinesScreen");
 export default function MachinesListScreen() {
+  const { t } = useAppTranslation();
   const { screenPaddingTop, scrollPaddingBottom } = useDynamicLayout();
   const { width, fontScale } = useWindowDimensions();
   const router = useSafeRouter();
@@ -55,7 +57,7 @@ export default function MachinesListScreen() {
           paddingBottom: scrollPaddingBottom,
         }}
       >
-        <Text className="text-3xl font-bold text-foreground mb-8">Machines</Text>
+        <Text className="text-3xl font-bold text-foreground mb-8">{t('common.machines')}</Text>
         {!hasData ? (
           unavailable ? (
             <OfflineMachineCard stacked={stackSensors} />
@@ -68,7 +70,7 @@ export default function MachinesListScreen() {
           (machines.data.length === 0 ? (
             <View className="flex-1 items-center justify-center">
               <EmptyState
-                message="You have no machines yet."
+                message={t('dashboard.youHaveNoMachinesYet')}
                 action={
                   <Pressable
                     accessibilityRole="button"
@@ -76,7 +78,7 @@ export default function MachinesListScreen() {
                     className="h-11 px-6 rounded-full border border-primary items-center justify-center active:opacity-85"
                   >
                     <Text className="font-bold text-sm text-primary">
-                      Add a new machine
+                      {t('machines.addANewMachine')}
                     </Text>
                   </Pressable>
                 }

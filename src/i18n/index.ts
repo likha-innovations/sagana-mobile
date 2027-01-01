@@ -31,6 +31,8 @@ for (const [group, messages] of Object.entries(en)) {
 export function displayValue(value: string, t: Translate) {
   const key = labels.get(value);
   if (key) return t(key);
+  const month = /^(January|February|March|April|May|June|July|August|September|October|November|December)(?= \d)/.exec(value);
+  if (month) return displayValue(month[1], t) + value.slice(month[1].length);
   const ago = /^(\d+)([mhd]) ago$/.exec(value);
   if (ago) {
     if (ago[2] === 'm') return t('dates.mAgo', { minutes: ago[1] });

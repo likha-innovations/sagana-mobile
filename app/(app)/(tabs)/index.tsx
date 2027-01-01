@@ -1,3 +1,4 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useCallback } from "react";
 import { MachineSkeletons } from "@/components/devices/machine-skeletons";
 import {
@@ -40,6 +41,7 @@ import { createLogger } from "@/lib/logger";
 const logger = createLogger("DashboardScreen");
 
 export default function DashboardScreen() {
+  const { t } = useAppTranslation();
   const { screenPaddingTop, scrollPaddingBottom } = useDynamicLayout();
   const { width, fontScale } = useWindowDimensions();
   const stackMetrics = width < 360 || fontScale > 1.2;
@@ -81,14 +83,13 @@ export default function DashboardScreen() {
         className="flex-1"
       >
         <View className="gap-8 px-4">
-          <View className="flex-row items-center justify-between">
+          <View className="flex-row flex-wrap items-center justify-between gap-x-2">
             <View className="flex-1 gap-2 pr-2">
               <Text
-                numberOfLines={1}
-                ellipsizeMode="tail"
+                accessibilityRole="header"
                 className="text-xl font-bold text-foreground"
               >
-                Hello, {firstName}!
+                {t("dashboard.greeting", { name: firstName })}
               </Text>
               <View className="flex-row items-center gap-1.5">
                 <MapPin size={16} color={colors.semantic.foreground} />
@@ -114,14 +115,14 @@ export default function DashboardScreen() {
                 style={stackMetrics ? undefined : { flex: 212 }}
               >
                 <GradientMetricCard
-                  value={metrics ? (metrics.totalCompost.value ?? "Unavailable") : "--"}
+                  value={metrics ? (metrics.totalCompost.value ?? t("dashboard.unavailable")) : "--"}
                   unit={metrics && metrics.totalCompost.value != null ? metrics.totalCompost.unit : undefined}
-                  label="Total compost produced"
+                  label={t('dashboard.totalCompostProduced')}
                 />
                 <GradientMetricCard
                   value={metrics ? metrics.totalFeedstock.value : "--"}
                   unit={metrics ? metrics.totalFeedstock.unit : undefined}
-                  label="Total feedstock converted"
+                  label={t('dashboard.totalFeedstockConverted')}
                 />
               </View>
               <View
@@ -130,15 +131,15 @@ export default function DashboardScreen() {
               >
                 <GradientMetricCard
                   value={metrics ? metrics.completedBatches : "--"}
-                  label="Completed batches"
+                  label={t('dashboard.completedBatches')}
                 />
                 <GradientMetricCard
                   value={metrics ? metrics.ongoingBatches : "--"}
-                  label="Ongoing batches"
+                  label={t('dashboard.ongoingBatches')}
                 />
                 <GradientMetricCard
                   value={metrics ? metrics.ownedMachines : "--"}
-                  label="Owned machines"
+                  label={t('dashboard.ownedMachines')}
                 />
               </View>
             </View>
@@ -146,12 +147,12 @@ export default function DashboardScreen() {
             <MetricSkeletons stacked={stackMetrics} />
           )}
           <View className="gap-4">
-            <Text className="text-base font-bold text-foreground">
-              Quick Actions
+            <Text className="shrink text-base font-bold text-foreground">
+              {t('dashboard.quickActions')}
             </Text>
             <View className="gap-3">
               <QuickActionButton
-                label="Start new compost batch"
+                label={t('dashboard.startNewCompostBatch')}
                 icon={
                   <CompostIcon
                     size={24}
@@ -161,7 +162,7 @@ export default function DashboardScreen() {
                 onPress={() => router.push("/(app)/batch/new")}
               />
               <QuickActionButton
-                label="Add new SAGANA Machine"
+                label={t('dashboard.addNewSaganaMachine')}
                 icon={
                   <Box size={24} color={colors.semantic.foreground} />
                 }
@@ -170,13 +171,13 @@ export default function DashboardScreen() {
             </View>
           </View>
           <View className="gap-4">
-            <View className="flex-row items-center justify-between">
-              <Text className="text-base font-bold text-foreground">
-                Completed Batches
+            <View className="flex-row flex-wrap items-center justify-between gap-x-2">
+              <Text className="shrink text-base font-bold text-foreground">
+                {t('history.completedBatches')}
               </Text>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="View all completed batches"
+                accessibilityLabel={t('dashboard.viewAllCompletedBatches')}
                 className="min-h-12 min-w-12 items-end justify-center"
                 onPress={() =>
                   router.navigate({
@@ -186,7 +187,7 @@ export default function DashboardScreen() {
                 }
               >
                 <Text className="text-sm font-bold text-primary">
-                  View All
+                  {t('dashboard.viewAll')}
                 </Text>
               </Pressable>
             </View>
@@ -210,22 +211,22 @@ export default function DashboardScreen() {
             ) : dashboard.isPending ? (
               <CompletedBatchSkeletons />
             ) : (
-              <EmptyState message="You have no batches yet." />
+              <EmptyState message={t('dashboard.youHaveNoBatchesYet')} />
             )}
           </View>
           <View className="gap-4">
-            <View className="flex-row items-center justify-between">
-              <Text className="text-base font-bold text-foreground">
-                Your Machines
+            <View className="flex-row flex-wrap items-center justify-between gap-x-2">
+              <Text className="shrink text-base font-bold text-foreground">
+                {t('dashboard.yourMachines')}
               </Text>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="View all machines"
+                accessibilityLabel={t('dashboard.viewAllMachines')}
                 onPress={() => router.navigate("/(app)/(tabs)/machines")}
                 className="min-h-12 min-w-12 items-end justify-center"
               >
                 <Text className="text-sm font-bold text-primary">
-                  View All
+                  {t('dashboard.viewAll')}
                 </Text>
               </Pressable>
             </View>
@@ -262,7 +263,7 @@ export default function DashboardScreen() {
             ) : machines.isPending || activeBatches.isPending ? (
               <MachineSkeletons stacked={stackMetrics} />
             ) : (
-              <EmptyState message="You have no machines yet." />
+              <EmptyState message={t('dashboard.youHaveNoMachinesYet')} />
             )}
           </View>
         </View>

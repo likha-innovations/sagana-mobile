@@ -1,3 +1,4 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import { View, Pressable } from "react-native";
 import { Text } from "@/components/ui/text";
 import { Box, Calendar, Weight } from "lucide-react-native";
@@ -14,6 +15,7 @@ export function CompletedBatchCard({
   batch: CompletedBatch;
   onPress?: () => void;
 }) {
+  const { t, label } = useAppTranslation();
   const guardPress = usePressGuard();
   const Container = onPress ? Pressable : View;
   const days = differenceInCalendarDays(
@@ -25,26 +27,24 @@ export function CompletedBatchCard({
       onPress={onPress ? guardPress(onPress) : undefined}
       accessibilityRole={onPress ? "button" : undefined}
       accessibilityLabel={
-        onPress ? `View batch ${batch.id}` : undefined
+        onPress ? t("dashboard.viewBatch", { batchId: batch.id }) : undefined
       }
       className="flex-row items-center gap-6 rounded-2xl border border-border bg-card px-6 py-4"
     >
       <CompostIcon size={24} color={colors.brand[500]} />
       <View className="flex-1 gap-2">
         <Text className="text-sm font-bold text-foreground">
-          {format(new Date(batch.completionDate), "MMMM d, yyyy")}
+          {label(format(new Date(batch.completionDate), "MMMM d, yyyy"))}
         </Text>
         <View className="flex-row flex-wrap gap-x-4 gap-y-2">
           {[
-            { Icon: Calendar, text: `${days} ${days === 1 ? "Day" : "Days"}` },
-            { Icon: Weight, text: batch.finalWeight == null ? "Weight unavailable" : `${batch.finalWeight} kg` },
+            { Icon: Calendar, text: t("common.duration", { count: days }) },
+            { Icon: Weight, text: batch.finalWeight == null ? t("dashboard.weightUnavailable") : `${batch.finalWeight} kg` },
             { Icon: Box, text: batch.machineName },
           ].map(({ Icon, text }) => (
             <View key={text} className="flex-row items-center gap-1.5 max-w-full">
               <Icon size={12} color={colors.semantic.foreground} />
               <Text
-                numberOfLines={1}
-                ellipsizeMode="tail"
                 className="text-xs font-sans text-foreground shrink"
               >
                 {text}
