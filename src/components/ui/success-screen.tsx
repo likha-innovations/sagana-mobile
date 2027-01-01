@@ -1,6 +1,8 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useState, type ReactNode } from 'react';
 import {
   View,
+  ScrollView,
   Pressable,
   ActivityIndicator,
   Image,
@@ -49,6 +51,7 @@ export function SuccessScreen({
   className,
   testID = 'success-screen',
 }: SuccessScreenProps) {
+  const { t } = useAppTranslation();
   const { insets } = useDynamicLayout();
   const { width } = useWindowDimensions();
   const [lottieError, setLottieError] = useState(false);
@@ -94,7 +97,7 @@ export function SuccessScreen({
         style,
       ]}
     >
-      <View className="flex-1 px-4 items-center justify-between pb-4">
+      <ScrollView contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 16, paddingBottom: 16, alignItems: 'center', justifyContent: 'space-between' }}>
         <View className="flex-1 w-full items-center justify-center">
           <View
             style={{ width: renderedWidth, height: renderedHeight }}
@@ -116,7 +119,7 @@ export function SuccessScreen({
                 source={fallbackImageSource}
                 style={{ width: renderedWidth, height: renderedHeight }}
                 resizeMode="contain"
-                accessibilityLabel="Sagana Mascot"
+                accessibilityLabel={t('common.saganaMascot')}
               />
             )}
           </View>
@@ -158,7 +161,7 @@ export function SuccessScreen({
             primaryButton
           )}
         </View>
-      </View>
+      </ScrollView>
     </View>
   );
 }

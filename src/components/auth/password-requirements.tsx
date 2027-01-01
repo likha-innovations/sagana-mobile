@@ -1,3 +1,4 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import { View } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { Check } from 'lucide-react-native';
@@ -14,6 +15,7 @@ export function PasswordRequirements({
   unmetRequirements,
   hasAttemptedSubmit = false,
 }: PasswordRequirementsProps) {
+  const { label: display } = useAppTranslation();
   // Legacy support if unmetRequirements array is explicitly passed without password
   if (unmetRequirements && unmetRequirements.length > 0 && !password) {
     return (
@@ -21,7 +23,7 @@ export function PasswordRequirements({
         {unmetRequirements.map((req, index) => (
           <View key={index} className="flex-row items-center gap-2 mt-1">
             <View className="w-1.5 h-1.5 rounded-full bg-destructive" />
-            <Text className="text-sm font-sans text-destructive leading-6">{req}</Text>
+            <Text className="text-sm font-sans text-destructive leading-6">{display(req)}</Text>
           </View>
         ))}
       </View>
@@ -68,7 +70,7 @@ export function PasswordRequirements({
             )}
             <Text
               className={cn(
-                'text-sm leading-5',
+                'shrink text-sm leading-5',
                 rule.valid
                   ? 'text-primary font-medium'
                   : isError
@@ -76,7 +78,7 @@ export function PasswordRequirements({
                   : 'text-muted-foreground font-sans'
               )}
             >
-              {rule.label}
+              {display(rule.label)}
             </Text>
           </View>
         );

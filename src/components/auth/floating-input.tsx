@@ -1,3 +1,4 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useState, useEffect, type RefObject, type ReactNode } from 'react';
 import { View, TextInput, Pressable, type TextInputProps } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -50,6 +51,7 @@ export function FloatingInputField({
   trailingIcon,
   onTrailingPress,
 }: FloatingInputFieldProps) {
+  const { t } = useAppTranslation();
   const [isFocused, setIsFocused] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
@@ -158,7 +160,7 @@ export function FloatingInputField({
             hitSlop={8}
             className="p-1"
             accessibilityRole="button"
-            accessibilityLabel="Clear input"
+            accessibilityLabel={t('common.clearInput')}
           >
             <X size={16} color="#414141" />
           </Pressable>
@@ -187,7 +189,7 @@ export function FloatingInputField({
             hitSlop={8}
             className="p-1"
             accessibilityRole="button"
-            accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
+            accessibilityLabel={showPassword ? t('common.hidePassword') : t('common.showPassword')}
           >
             {showPassword ? (
               <EyeOff size={18} color={hasError ? '#E84C4C' : '#414141'} />

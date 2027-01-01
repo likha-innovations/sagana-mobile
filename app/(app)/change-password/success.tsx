@@ -1,9 +1,11 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useState } from 'react';
 import { useSafeRouter } from '@/hooks/use-safe-router';
 import { useAuthContext } from '@/context/auth-context';
 import { SuccessScreen } from '@/components/ui/success-screen';
 
 export default function ChangePasswordSuccessScreen() {
+  const { t } = useAppTranslation();
   const router = useSafeRouter();
   const { signOut } = useAuthContext();
   const [loading, setLoading] = useState(false);
@@ -23,9 +25,9 @@ export default function ChangePasswordSuccessScreen() {
 
   return (
     <SuccessScreen
-      title="You are all set!"
-      description="You can now login to your account using your new password."
-      buttonText="Done"
+      title={t('auth.youAreAllSet')}
+      description={t('auth.youCanNowLoginToYourAccountUsing')}
+      buttonText={t('common.done')}
       alignText="left"
       mascotWidth={264}
       mascotHeight={264}

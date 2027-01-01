@@ -1,3 +1,4 @@
+import { automationMessage } from '@/i18n/alerts';
 import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useMemo, useState } from "react";
 import { ActivityIndicator, View, SectionList } from "react-native";
@@ -60,7 +61,7 @@ function getLogVisuals(type: HistoryEvent["type"], message?: string) {
 }
 
 export function AutomationHistoryScreen({ scope }: { scope: HistoryScope }) {
-  const { t, label: display } = useAppTranslation();
+  const { t, label: display, language } = useAppTranslation();
   const { scrollPaddingBottom } = useDynamicLayout();
   const [filter, setFilter] = useState("All time");
   const [range, setRange] = useState<DateRange>();
@@ -165,7 +166,7 @@ export function AutomationHistoryScreen({ scope }: { scope: HistoryScope }) {
               <AutomationLogCard
                 icon={visuals.icon}
                 iconColor={visuals.color}
-                message={item.message}
+                message={automationMessage(item.type, item.message, language)}
                 timeAgo={display(formatTimeAgo(item.createdAt))}
               />
             );

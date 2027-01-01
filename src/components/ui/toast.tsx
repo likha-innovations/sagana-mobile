@@ -1,3 +1,4 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useEffect } from 'react';
 import { View } from 'react-native';
 import { Text } from '@/components/ui/text';
@@ -32,7 +33,6 @@ export const useToast = create<ToastState>((set) => ({
   hideToast: () => set({ isVisible: false }),
 }));
 
-import { useAppTranslation } from '@/i18n/use-app-translation';
 
 export function Toast() {
   const { label } = useAppTranslation();

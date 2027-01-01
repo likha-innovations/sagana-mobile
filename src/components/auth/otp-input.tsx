@@ -1,3 +1,4 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import React, { useRef, useState } from 'react';
 import { View, TextInput } from 'react-native';
 import { cn, hasEmoji } from '@/lib/utils';
@@ -9,7 +10,9 @@ interface OtpInputGroupProps {
   hasError?: boolean;
 }
 
+
 export function OtpInputGroup({ code, onChangeCode, hasError = false }: OtpInputGroupProps) {
+  const { t } = useAppTranslation();
   const inputRefs = useRef<(TextInput | null)[]>([]);
   const selections = useRef<({ start: number; end: number } | undefined)[]>([]);
   const [focusedIndex, setFocusedIndex] = useState<number | null>(null);
@@ -65,7 +68,7 @@ export function OtpInputGroup({ code, onChangeCode, hasError = false }: OtpInput
             autoCapitalize="none"
             autoCorrect={false}
             spellCheck={false}
-            accessibilityLabel={`One-time code digit ${index + 1} of 6`}
+            accessibilityLabel={t('auth.oneTimeCodeDigitOf6', { position: index + 1 })}
             textAlign="center"
             className={cn(
               'w-13 h-15.25 rounded-2xl border-[1.5px] bg-background text-2xl font-bold text-foreground',

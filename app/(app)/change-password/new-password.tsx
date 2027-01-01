@@ -1,3 +1,4 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useState, useRef, useEffect } from 'react';
 import {
   View,
@@ -25,6 +26,7 @@ import { createLogger } from '@/lib/logger';
 const logger = createLogger('ChangePasswordNew');
 
 export default function ChangePasswordNewScreen() {
+  const { t, label: display } = useAppTranslation();
   const { insets } = useDynamicLayout();
   const router = useSafeRouter();
   const { updatePassword } = useAuthContext();
@@ -171,7 +173,7 @@ export default function ChangePasswordNewScreen() {
                   hitSlop={12}
                   className="w-7.5 h-7.5 items-center justify-center -ml-1"
                   accessibilityRole="button"
-                  accessibilityLabel="Back to Current Password"
+                  accessibilityLabel={t('settings.backToCurrentPassword')}
                 >
                   <ChevronLeft size={24} color="#414141" />
                 </Pressable>
@@ -185,17 +187,17 @@ export default function ChangePasswordNewScreen() {
               {/* Title & Description */}
               <View className="w-full gap-2.5 mb-8 mt-2">
                 <Text className="text-xl font-bold text-foreground text-left">
-                  Enter new password
+                  {t('auth.enterNewPassword')}
                 </Text>
                 <Text className="text-sm font-sans text-foreground text-left leading-5">
-                  Enter and confirm the new password you wish to use for this account.
+                  {t('auth.enterAndConfirmTheNewPasswordYouWish')}
                 </Text>
               </View>
 
               {/* Form fields */}
               <View className="w-full gap-3">
                 <FloatingInputField
-                  label="New password"
+                  label={t('auth.newPassword')}
                   value={newPassword}
                   onChangeText={(text) => {
                     setNewPassword(text);
@@ -211,7 +213,7 @@ export default function ChangePasswordNewScreen() {
                 />
 
                 <FloatingInputField
-                  label="Confirm new password"
+                  label={t('auth.confirmNewPassword')}
                   value={confirmPassword}
                   onChangeText={(text) => {
                     setConfirmPassword(text);
@@ -229,7 +231,7 @@ export default function ChangePasswordNewScreen() {
                 {/* Inline Error Message */}
                 {passwordErrorMessage && (
                   <Text className="text-sm font-sans text-destructive mt-1 ml-1 text-left">
-                    {passwordErrorMessage}
+                    {display(passwordErrorMessage)}
                   </Text>
                 )}
 
@@ -253,7 +255,7 @@ export default function ChangePasswordNewScreen() {
                   <ActivityIndicator color="#FAF9EE" size="small" />
                 ) : (
                   <Text className="text-sm font-bold text-primary-foreground">
-                    Finish
+                    {t('common.finish')}
                   </Text>
                 )}
               </Pressable>

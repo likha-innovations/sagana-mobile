@@ -1,3 +1,5 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
+import { localizedNotification } from '@/i18n/alerts';
 import { View, Pressable } from "react-native";
 import { Text } from "@/components/ui/text";
 import {
@@ -62,6 +64,8 @@ export function NotificationCard({
   notification,
   onPress,
 }: NotificationCardProps) {
+  const { language, label } = useAppTranslation();
+  const copy = localizedNotification(notification, language);
   const visuals = getNotificationVisuals(
     notification.type,
     notification.severity,
@@ -71,7 +75,7 @@ export function NotificationCard({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${notification.title}: ${notification.message}`}
+      accessibilityLabel={`${copy.title}: ${copy.message}`}
       onPress={() => onPress?.(notification)}
       className="bg-card rounded-2xl border border-border/40 p-4 px-4 flex-row items-center gap-4 mb-3 active:opacity-75"
     >
@@ -83,10 +87,10 @@ export function NotificationCard({
       </View>
       <View className="flex-1 gap-1">
         <Text className="text-sm font-medium text-foreground leading-5">
-          {notification.message}
+          {copy.message}
         </Text>
         <Text className="text-xs text-muted-foreground font-sans">
-          {formatTimeAgo(notification.createdAt)}
+          {label(formatTimeAgo(notification.createdAt))}
         </Text>
       </View>
       {!notification.isRead && (

@@ -1,3 +1,4 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import {
   forwardRef,
   useCallback,
@@ -123,6 +124,7 @@ export const BirthdayBottomSheet = forwardRef<
   { value, onConfirm, onDismiss, maximumDate, minimumDate },
   ref
 ) {
+  const { t, label: display } = useAppTranslation();
   const insets = useSafeAreaInsets();
   const bottomSheetRef = useRef<BottomSheetModal>(null);
 
@@ -225,7 +227,7 @@ export const BirthdayBottomSheet = forwardRef<
             hitSlop={12}
             className="p-2 -ml-2 rounded-full active:opacity-60"
             accessibilityRole="button"
-            accessibilityLabel="Cancel"
+            accessibilityLabel={t('common.cancel')}
           >
             <X size={24} color="#414141" strokeWidth={2} />
           </Pressable>
@@ -235,7 +237,7 @@ export const BirthdayBottomSheet = forwardRef<
             hitSlop={12}
             className="p-2 -mr-2 rounded-full active:opacity-60"
             accessibilityRole="button"
-            accessibilityLabel="Confirm"
+            accessibilityLabel={t('common.confirm')}
           >
             <Check size={24} color="#718619" strokeWidth={2.5} />
           </Pressable>
@@ -278,7 +280,7 @@ export const BirthdayBottomSheet = forwardRef<
 
               {/* Month */}
               <WheelColumn
-                items={MONTHS}
+                items={MONTHS.map(display)}
                 initialIndex={currentMonth}
                 flex={1.4}
                 onSelect={(mIdx) => {

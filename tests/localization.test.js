@@ -1,7 +1,25 @@
 const { i18n, resolveLanguage, displayValue } = require('./i18n-harness');
+const { localizedNotification, automationMessage } = require('./alerts-harness');
 const en = i18n.getResourceBundle('en', 'translation');
 const tl = i18n.getResourceBundle('tl', 'translation');
 const translate = i18n.getFixedT('tl');
+
+test('alert translation requires intact event data and preserves original records', () => {
+  const alert = Object.freeze({
+    type: 'sensor', title: 'High Temperature Alert',
+    message: 'Unit 1 recorded core temperature of 62.1°C exceeding threshold.',
+    metadata: { temperature: 62.1 },
+  });
+  expect(localizedNotification(alert, 'tl').message).toContain('62.1°C');
+  expect(localizedNotification(alert, 'tl').title).toBe('Babala sa mataas na temperatura');
+  expect(localizedNotification(alert, 'en')).toBe(alert);
+  for (const item of [{ ...alert, metadata: {} }, { ...alert, metadata: { temperature: 61 } },
+    { ...alert, message: 'Firmware warning' }]) {
+    expect(localizedNotification(item, 'tl')).toBe(item);
+  }
+  expect(automationMessage('top_lid_closed', 'Feedstock top lid closed', 'tl')).toContain('Isinara');
+  expect(automationMessage('unknown', 'Feedstock top lid closed', 'tl')).toBe('Feedstock top lid closed');
+});
 
 test('dictionaries have identical keys and interpolation parameters', () => {
   const params = text => (text.match(/{{\w+}}/g) || []).sort();

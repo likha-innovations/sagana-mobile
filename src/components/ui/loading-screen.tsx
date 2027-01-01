@@ -1,3 +1,4 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useEffect } from "react";
 import { View } from "react-native";
 import Animated, {
@@ -11,6 +12,7 @@ import Animated, {
 } from "react-native-reanimated";
 
 export function LoadingScreen() {
+  const { t } = useAppTranslation();
   const scale = useSharedValue(1);
   const reduceMotion = useReducedMotion();
   const animatedStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
@@ -30,7 +32,7 @@ export function LoadingScreen() {
     <View
       className="flex-1 items-center justify-center bg-background"
       accessibilityRole="progressbar"
-      accessibilityLabel="Loading Sagana"
+      accessibilityLabel={t('common.loadingSagana')}
       accessibilityState={{ busy: true }}
     >
       <Animated.Image

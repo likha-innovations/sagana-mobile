@@ -1,3 +1,4 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useState, useRef, useEffect, type RefObject } from 'react';
 import {
   View,
@@ -39,6 +40,7 @@ import { SuccessScreen } from '@/components/ui/success-screen';
 type FlowStep = 'email' | 'otp' | 'password' | 'success' | 'no_email_access';
 
 export default function ForgotPasswordScreen() {
+  const { t, label: display } = useAppTranslation();
   const insets = useSafeAreaInsets();
   const router = useSafeRouter();
   const params = useLocalSearchParams<{ email?: string; step?: FlowStep }>();
@@ -303,9 +305,9 @@ export default function ForgotPasswordScreen() {
   if (step === 'success') {
     return (
       <SuccessScreen
-        title="You are all set!"
-        description="You can now login to your account using your new password."
-        buttonText="Done"
+        title={t('auth.youAreAllSet')}
+        description={t('auth.youCanNowLoginToYourAccountUsing')}
+        buttonText={t('common.done')}
         alignText="left"
         mascotWidth={264}
         mascotHeight={264}
@@ -347,7 +349,7 @@ export default function ForgotPasswordScreen() {
                   hitSlop={12}
                   className="w-7.5 h-7.5 items-center justify-center -ml-1"
                   accessibilityRole="button"
-                  accessibilityLabel="Go back"
+                  accessibilityLabel={t('common.goBack')}
                 >
                   <ChevronLeft size={24} color="#414141" />
                 </Pressable>
@@ -370,16 +372,16 @@ export default function ForgotPasswordScreen() {
                 <View className="w-full">
                   <View className="w-full gap-2.5 mb-8">
                     <Text className="text-xl font-bold text-foreground text-left">
-                      Forgot your password?
+                      {t('auth.forgotYourPassword')}
                     </Text>
                     <Text className="text-sm font-sans text-foreground text-left leading-5">
-                      To proceed, enter the email address registered under your account.
+                      {t('auth.toProceedEnterTheEmailAddressRegisteredUnder')}
                     </Text>
                   </View>
 
                   <View className="w-full">
                     <FloatingInputField
-                      label="Email address"
+                      label={t('auth.emailAddress')}
                       value={email}
                       onChangeText={(text) => {
                         setEmail(text);
@@ -395,7 +397,7 @@ export default function ForgotPasswordScreen() {
 
                     {emailErrorMessage && (
                       <Text className="text-sm font-sans text-destructive mt-2.5 ml-1">
-                        {emailErrorMessage}
+                        {display(emailErrorMessage)}
                       </Text>
                     )}
                   </View>
@@ -422,17 +424,17 @@ export default function ForgotPasswordScreen() {
                         source={require('@/assets/icons/mascot/sagana_confused.png')}
                         style={{ width: 180, height: 180 }}
                         resizeMode="contain"
-                        accessibilityLabel="Sad mascot illustration"
+                        accessibilityLabel={t('auth.sadMascotIllustration')}
                       />
                     )}
                   </View>
 
                   <View className="w-full gap-2.5">
                     <Text className="text-xl font-bold text-foreground text-left">
-                      Uh-oh, we’re sorry!
+                      {t('auth.uhOhWeReSorry')}
                     </Text>
                     <Text className="text-sm font-sans text-foreground text-left leading-5">
-                      To recover your account, you must reach out to your admin for further instructions.
+                      {t('auth.toRecoverYourAccountYouMustReachOut')}
                     </Text>
                   </View>
                 </View>
@@ -443,10 +445,10 @@ export default function ForgotPasswordScreen() {
                 <View className="w-full">
                   <View className="w-full gap-2.5 mb-8">
                     <Text className="text-xl font-bold text-foreground text-left">
-                      Enter one-time code
+                      {t('auth.enterOneTimeCode')}
                     </Text>
                     <Text className="text-sm font-sans text-foreground text-left leading-5">
-                      Kindly check your email for an OTP and enter it here.
+                      {t('auth.kindlyCheckYourEmailForAnOtpAnd')}
                     </Text>
                   </View>
 
@@ -464,7 +466,7 @@ export default function ForgotPasswordScreen() {
 
                     {otpErrorMessage && (
                       <Text className="text-sm font-sans text-destructive mt-3 ml-1 text-left">
-                        {otpErrorMessage}
+                        {display(otpErrorMessage)}
                       </Text>
                     )}
                   </View>
@@ -477,7 +479,7 @@ export default function ForgotPasswordScreen() {
                       className="py-1"
                     >
                       <Text className="text-sm font-medium text-foreground">
-                        <Text className="text-[#96958F] font-sans">Didn’t receive any code? </Text>
+                        <Text className="text-[#96958F] font-sans">{t('auth.didnTReceiveAnyCode')} </Text>
                         <Text
                           className={cn(
                             'font-semibold',
@@ -485,10 +487,10 @@ export default function ForgotPasswordScreen() {
                           )}
                         >
                           {resending
-                            ? 'Resending...'
+                            ? t('auth.resending')
                             : resendCooldown > 0
-                              ? `Resend after 00:${resendCooldown.toString().padStart(2, '0')}`
-                              : 'Resend'}
+                              ? t('auth.resendAfter00', { seconds: resendCooldown.toString().padStart(2, '0') })
+                              : t('auth.resend')}
                         </Text>
                       </Text>
                     </Pressable>
@@ -501,16 +503,16 @@ export default function ForgotPasswordScreen() {
                 <View className="w-full">
                   <View className="w-full gap-2.5 mb-8">
                     <Text className="text-xl font-bold text-foreground text-left">
-                      Enter new password
+                      {t('auth.enterNewPassword')}
                     </Text>
                     <Text className="text-sm font-sans text-foreground text-left leading-5">
-                      Enter and confirm the new password you wish to use for this account.
+                      {t('auth.enterAndConfirmTheNewPasswordYouWish')}
                     </Text>
                   </View>
 
                   <View className="w-full gap-3">
                     <FloatingInputField
-                      label="New password"
+                      label={t('auth.newPassword')}
                       value={newPassword}
                       onChangeText={(text) => {
                         setNewPassword(text);
@@ -527,7 +529,7 @@ export default function ForgotPasswordScreen() {
                     />
 
                     <FloatingInputField
-                      label="Confirm new password"
+                      label={t('auth.confirmNewPassword')}
                       value={confirmPassword}
                       onChangeText={(text) => {
                         setConfirmPassword(text);
@@ -546,7 +548,7 @@ export default function ForgotPasswordScreen() {
                     {/* Inline Error Message */}
                     {passwordErrorMessage && (
                       <Text className="text-sm font-sans text-destructive mt-1 ml-1 text-left">
-                        {passwordErrorMessage}
+                        {display(passwordErrorMessage)}
                       </Text>
                     )}
 
@@ -575,7 +577,7 @@ export default function ForgotPasswordScreen() {
                       <ActivityIndicator color="#FAF9EE" size="small" />
                     ) : (
                       <Text className="text-sm font-bold text-primary-foreground">
-                        Send OTP
+                        {t('auth.sendOtp')}
                       </Text>
                     )}
                   </Pressable>
@@ -586,7 +588,7 @@ export default function ForgotPasswordScreen() {
                     accessibilityRole="button"
                   >
                     <Text className="text-sm font-bold text-primary">
-                      I forgot my email address
+                      {t('auth.iForgotMyEmailAddress')}
                     </Text>
                   </Pressable>
                 </View>
@@ -599,7 +601,7 @@ export default function ForgotPasswordScreen() {
                   accessibilityRole="button"
                 >
                   <Text className="text-sm font-bold text-primary-foreground">
-                    Got it, go back to log in
+                    {t('auth.gotItGoBackToLogIn')}
                   </Text>
                 </Pressable>
               )}
@@ -615,7 +617,7 @@ export default function ForgotPasswordScreen() {
                     <ActivityIndicator color="#FAF9EE" size="small" />
                   ) : (
                     <Text className="text-sm font-bold text-primary-foreground">
-                      Next
+                      {t('common.next')}
                     </Text>
                   )}
                 </Pressable>
@@ -632,7 +634,7 @@ export default function ForgotPasswordScreen() {
                     <ActivityIndicator color="#FAF9EE" size="small" />
                   ) : (
                     <Text className="text-sm font-bold text-primary-foreground">
-                      Finish
+                      {t('common.finish')}
                     </Text>
                   )}
                 </Pressable>

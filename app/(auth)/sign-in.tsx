@@ -1,3 +1,6 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
+import { useLanguage } from '@/i18n/language-provider';
+import { usePressGuard } from '@/hooks/use-press-guard';
 import { useState, useRef } from 'react';
 import {
   View,
@@ -24,6 +27,9 @@ import { createLogger } from '@/lib/logger';
 const logger = createLogger('SignInScreen');
 
 export default function SignInScreen() {
+  const { t, label: display } = useAppTranslation();
+  const { language, setGuestLanguage } = useLanguage();
+  const guard = usePressGuard();
   const insets = useSafeAreaInsets();
   const router = useSafeRouter();
   const { signIn, signInWithGoogle, isLoaded } = useAuthContext();
@@ -178,13 +184,23 @@ export default function SignInScreen() {
           >
             {/* Top Logo and Form Section */}
             <View className="w-full max-w-95 items-center pt-8">
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t('common.selectLanguage')}
+                className="min-h-12 justify-center self-end px-2"
+                onPress={guard(() => setGuestLanguage(language === 'en' ? 'tl' : 'en'))}
+              >
+                <Text className="font-bold text-sm text-primary">
+                  {language === 'en' ? 'Tagalog' : 'English'}
+                </Text>
+              </Pressable>
               {/* Logo Area */}
               <View className="w-full items-center justify-center mb-10 mt-10">
                 <Image
                   source={require('@/assets/sagana-wordmark-side.png')}
-                  style={{ width: 300, height: 200 }}
+                  style={{ width: '100%', maxWidth: 300, height: 200 }}
                   resizeMode="contain"
-                  accessibilityLabel="SAGANA Logo"
+                  accessibilityLabel={t('auth.saganaLogo')}
                 />
               </View>
 
@@ -193,7 +209,7 @@ export default function SignInScreen() {
                 {/* Input Fields */}
                 <View className="w-full gap-3">
                   <FloatingInputField
-                    label="Email address"
+                    label={t('auth.emailAddress')}
                     value={emailAddress}
                     onChangeText={handleEmailChange}
                     hasError={emailError}
@@ -205,7 +221,7 @@ export default function SignInScreen() {
                   />
 
                   <FloatingInputField
-                    label="Password"
+                    label={t('auth.password')}
                     value={password}
                     onChangeText={handlePasswordChange}
                     hasError={passwordError}
@@ -220,7 +236,7 @@ export default function SignInScreen() {
                 {/* Validation Error Message */}
                 {errorMessage && (
                   <Text className="text-sm font-sans text-destructive mt-2 ml-1">
-                    {errorMessage}
+                    {display(errorMessage)}
                   </Text>
                 )}
 
@@ -235,7 +251,7 @@ export default function SignInScreen() {
                     <ActivityIndicator color="#FAF9EE" size="small" />
                   ) : (
                     <Text className="text-base font-bold text-primary-foreground">
-                      Log in
+                      {t('auth.logIn')}
                     </Text>
                   )}
                 </Pressable>
@@ -248,7 +264,7 @@ export default function SignInScreen() {
                   accessibilityRole="button"
                 >
                   <Text className="text-sm font-bold text-primary text-center">
-                    Forgot your password?
+                    {t('auth.forgotYourPassword')}
                   </Text>
                 </Pressable>
 
@@ -256,7 +272,7 @@ export default function SignInScreen() {
                 <View className="w-full max-w-87.5 self-center flex-row items-center justify-between my-3">
                   <View className="flex-1 h-[1px] bg-border" />
                   <Text className="text-sm font-sans text-muted-foreground px-3">
-                    or continue with
+                    {t('auth.orContinueWith')}
                   </Text>
                   <View className="flex-1 h-[1px] bg-border" />
                 </View>
@@ -267,7 +283,7 @@ export default function SignInScreen() {
                   disabled={loading || googleLoading}
                   className="w-full h-12.5 rounded-full bg-secondary flex-row items-center justify-center gap-2.5 active:opacity-85 disabled:opacity-60"
                   accessibilityRole="button"
-                  accessibilityLabel="Sign in with Google"
+                  accessibilityLabel={t('auth.signInWithGoogle')}
                 >
                   {googleLoading ? (
                     <ActivityIndicator color="#414141" size="small" />
@@ -275,7 +291,7 @@ export default function SignInScreen() {
                     <>
                       <GoogleIcon size={18} />
                       <Text className="text-base font-bold text-foreground">
-                        Google
+                        {t('auth.google')}
                       </Text>
                     </>
                   )}
@@ -292,7 +308,7 @@ export default function SignInScreen() {
                 accessibilityRole="button"
               >
                 <Text className="text-base font-bold text-primary">
-                  Don't have an account?
+                  {t('auth.donTHaveAnAccount')}
                 </Text>
               </Pressable>
             </View>
@@ -302,9 +318,9 @@ export default function SignInScreen() {
 
       <ErrorModal
         visible={showErrorModal}
-        title="An error occured"
-        description="Try again later."
-        buttonText="Okay"
+        title={t('auth.anErrorOccured')}
+        description={t('auth.tryAgainLater')}
+        buttonText={t('common.okay')}
         onClose={() => setShowErrorModal(false)}
       />
     </View>

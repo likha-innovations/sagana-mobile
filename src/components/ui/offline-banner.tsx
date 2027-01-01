@@ -1,3 +1,4 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useEffect } from 'react';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -20,6 +21,7 @@ interface OfflineBannerProps {
 }
 
 export function OfflineBanner({ onRetry, retrying = false }: OfflineBannerProps) {
+  const { t } = useAppTranslation();
   const insets = useSafeAreaInsets();
   const setVisible = useOfflineBannerState((state) => state.setVisible);
 
@@ -39,7 +41,7 @@ export function OfflineBanner({ onRetry, retrying = false }: OfflineBannerProps)
     >
       <WifiOff size={14} color={colors.brand[700]} />
       <Text className="text-brand-900 text-xs font-medium">
-        You&apos;re not connected
+        {t('common.youReNotConnected')}
       </Text>
       {onRetry && (
         <Pressable
@@ -49,7 +51,7 @@ export function OfflineBanner({ onRetry, retrying = false }: OfflineBannerProps)
           hitSlop={8}
         >
           <Text className="text-primary text-xs font-bold ml-1">
-            {retrying ? 'Retrying…' : 'Retry'}
+            {retrying ? t('history.retrying') : t('common.retry')}
           </Text>
         </Pressable>
       )}

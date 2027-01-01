@@ -1,3 +1,4 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import {
   Pressable,
@@ -53,6 +54,7 @@ export function FloatingInput({
   inputRef,
   containerClassName,
 }: FloatingInputProps) {
+  const { t, label: display } = useAppTranslation();
   const internalRef = useRef<TextInput | null>(null);
   const resolvedRef = inputRef ?? internalRef;
   const [isFocused, setIsFocused] = useState(false);
@@ -156,7 +158,7 @@ export function FloatingInput({
               hitSlop={8}
               className="p-1"
               accessibilityRole="button"
-              accessibilityLabel="Clear input"
+              accessibilityLabel={t('common.clearInput')}
             >
               <X size={16} color="#414141" />
             </Pressable>
@@ -168,7 +170,7 @@ export function FloatingInput({
               hitSlop={8}
               className="p-1"
               accessibilityRole="button"
-              accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
+              accessibilityLabel={showPassword ? t('common.hidePassword') : t('common.showPassword')}
             >
               {showPassword ? (
                 <EyeOff size={18} color="#414141" />
@@ -188,7 +190,7 @@ export function FloatingInput({
 
       {error ? (
         <Text className="text-sm font-sans text-destructive mt-1 ml-1">
-          {error}
+          {display(error)}
         </Text>
       ) : null}
     </View>

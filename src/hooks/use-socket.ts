@@ -8,6 +8,7 @@ import type { NotificationItem } from '@/types/notification';
 import { useAuthContext } from '@/context/auth-context';
 import { notificationKeys } from '@/hooks/use-notifications';
 import { scheduleLocalNotification } from '@/lib/notifications';
+import { localizedNotification } from '@/i18n/alerts';
 import { settingsKey } from '@/hooks/use-user-settings';
 import type { UserSettings } from '@/types/user-settings';
 import { createLogger } from '@/lib/logger';
@@ -474,7 +475,7 @@ export function useSocket() {
 
       const settings = queryClient.getQueryData<UserSettings>(settingsKey(user?.id));
       if (AppState.currentState === 'active' && settings?.notifications?.inApp) {
-        void scheduleLocalNotification(payload);
+        void scheduleLocalNotification(localizedNotification(payload, settings.language));
       }
 
       // Instantly update unread count cache

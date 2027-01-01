@@ -12,6 +12,7 @@ function loadProgressBar() {
   const moduleRef = { exports: {} };
 
   const deps = {
+    "@/i18n/use-app-translation": require("./i18n-harness"),
     react: {
       useEffect: (fn) => fn(),
     },

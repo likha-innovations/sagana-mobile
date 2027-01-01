@@ -1,3 +1,4 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useState } from 'react';
 import { View, Pressable, Image, ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -6,6 +7,7 @@ import LottieView from 'lottie-react-native';
 import { Text } from '@/components/ui/text';
 
 export default function UhOhScreen() {
+  const { t } = useAppTranslation();
   const insets = useSafeAreaInsets();
   const router = useSafeRouter();
   const [lottieError, setLottieError] = useState(false);
@@ -47,15 +49,15 @@ export default function UhOhScreen() {
                 source={require('@/assets/icons/mascot/sagana_confused.png')}
                 style={{ width: 180, height: 180 }}
                 resizeMode="contain"
-                accessibilityLabel="Sad mascot illustration"
+                accessibilityLabel={t('auth.sadMascotIllustration')}
               />
             )}
           </View>
           <Text className="text-xl font-bold text-foreground text-left mb-2.5">
-            Uh-oh, we're sorry!
+            {t('auth.uhOhWeReSorry2')}
           </Text>
           <Text className="text-sm font-sans text-foreground text-left leading-5">
-            If you've lost access to your registered email address, you will need to contact your organization's admin to regain access or reset your account manually.
+            {t('auth.ifYouVeLostAccessToYourRegistered')}
           </Text>
         </View>
 
@@ -66,7 +68,7 @@ export default function UhOhScreen() {
             accessibilityRole="button"
           >
             <Text className="text-sm font-bold text-primary-foreground">
-              Got it, go back to log in
+              {t('auth.gotItGoBackToLogIn')}
             </Text>
           </Pressable>
         </View>

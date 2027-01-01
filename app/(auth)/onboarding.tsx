@@ -1,5 +1,6 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import React, { useState } from 'react';
-import { View, Pressable, useWindowDimensions } from 'react-native';
+import { View, ScrollView, Pressable, useWindowDimensions } from 'react-native';
 import { useSafeRouter } from '@/hooks/use-safe-router';
 import { ChevronLeft } from 'lucide-react-native';
 import LottieView from 'lottie-react-native';
@@ -90,13 +91,20 @@ const SLIDES: Slide[] = [
 ];
 
 export default function OnboardingScreen() {
+  const { t, label: display } = useAppTranslation();
   const router = useSafeRouter();
   const [index, setIndex] = useState(0);
   const [stepDirection, setStepDirection] = useState<StepDirection>('forward');
   const { width, height } = useWindowDimensions();
   const { headerPaddingTop, stackScrollPadding } = useDynamicLayout();
 
-  const slide = SLIDES[index];
+  const source = SLIDES[index];
+  const slide = {
+    ...source,
+    title: display(source.title),
+    description: source.description && display(source.description),
+    cta: display(source.cta),
+  };
   const isLast = index === SLIDES.length - 1;
 
   // Wordmark Lottie has a 512x512 square canvas; keep square bounds so it scales cleanly across width
@@ -139,7 +147,7 @@ export default function OnboardingScreen() {
               hitSlop={12}
               className="w-11 h-11 items-center justify-center -ml-2 active:opacity-60"
               accessibilityRole="button"
-              accessibilityLabel="Go back"
+              accessibilityLabel={t('common.goBack')}
             >
               <ChevronLeft size={28} color="#718619" />
             </Pressable>
@@ -159,9 +167,9 @@ export default function OnboardingScreen() {
               hitSlop={12}
               className="min-h-11 px-1 items-center justify-center active:opacity-60"
               accessibilityRole="button"
-              accessibilityLabel="Skip onboarding"
+              accessibilityLabel={t('onboarding.skipOnboarding')}
             >
-              <Text className="font-bold text-base text-primary">Skip</Text>
+              <Text className="font-bold text-base text-primary">{t('common.skip')}</Text>
             </Pressable>
           )}
         </View>
@@ -191,6 +199,7 @@ export default function OnboardingScreen() {
         </View>
       </View>
 
+      <ScrollView style={{ flexGrow: 0, maxHeight: height * 0.55 }}>
       <View className="w-full px-4 min-h-47 justify-between gap-8">
         <View className="gap-2.5">
           <Text className="text-xl font-bold text-foreground text-left">
@@ -229,6 +238,7 @@ export default function OnboardingScreen() {
           <Text className="font-bold text-sm text-primary-foreground">{slide.cta}</Text>
         </Pressable>
       </View>
+      </ScrollView>
       </StepTransition>
     </View>
   );

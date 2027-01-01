@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
-import { Modal, View, Pressable } from "react-native";
+import { useAppTranslation } from '@/i18n/use-app-translation';
+import { Modal, ScrollView, View, Pressable } from "react-native";
 import { AlertCircle } from "lucide-react-native";
 import { Text } from "@/components/ui/text";
 
@@ -34,6 +35,7 @@ export function ConfirmModal({
   onCancel,
   onConfirm,
 }: ConfirmModalProps) {
+  const { label: display } = useAppTranslation();
   return (
     <Modal
       visible={visible}
@@ -53,11 +55,12 @@ export function ConfirmModal({
           onPress={(e) => e.stopPropagation()}
           className="w-full max-w-89 bg-card rounded-2xl p-6 items-center shadow-2xl border border-border/40"
         >
+          <ScrollView style={{ flexGrow: 0 }}>
           <Text className="text-base font-bold text-foreground text-center">
-            {title}
+            {display(title)}
           </Text>
           <Text className="text-sm font-sans text-foreground text-center mt-1.5 mb-6 leading-relaxed">
-            {description}
+            {display(description)}
           </Text>
 
           {warningText ? (
@@ -69,7 +72,8 @@ export function ConfirmModal({
             </View>
           ) : null}
 
-          <View className="flex-row items-center w-full gap-3">
+          </ScrollView>
+          <View className="flex-row flex-wrap items-center w-full gap-3">
             {!singleButton && (
               <Button
                 variant="secondary"
@@ -77,10 +81,10 @@ export function ConfirmModal({
                 disabled={pending}
                 accessibilityRole="button"
                 accessibilityState={{ disabled: pending }}
-                className="flex-1 w-auto h-auto min-h-12"
+                className="grow basis-28 w-auto h-auto min-h-12"
                 textClassName="text-sm font-bold"
               >
-                {cancelText}
+                {display(cancelText)}
               </Button>
             )}
             <Button
@@ -89,10 +93,10 @@ export function ConfirmModal({
               disabled={pending || confirmDisabled}
               accessibilityRole="button"
               accessibilityState={{ disabled: pending || confirmDisabled, busy: pending }}
-              className="flex-1 w-auto h-auto min-h-12"
+              className="grow basis-28 w-auto h-auto min-h-12"
               textClassName="text-sm font-bold"
             >
-              {pending ? pendingText : confirmText}
+              {display(pending ? pendingText : confirmText)}
             </Button>
           </View>
         </Pressable>

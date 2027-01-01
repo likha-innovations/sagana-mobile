@@ -1,3 +1,4 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useCallback } from "react";
 import {
   View,
@@ -26,6 +27,7 @@ import type { NotificationItem } from "@/types/notification";
 const logger = createLogger("NotificationsScreen");
 
 export default function NotificationsScreen() {
+  const { t, label: display } = useAppTranslation();
   const router = useSafeRouter();
   const { scrollPaddingBottom } = useDynamicLayout();
   const notificationsQuery = useNotifications();
@@ -63,12 +65,12 @@ export default function NotificationsScreen() {
     hasUnread && notifications.length > 0 ? (
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Mark all notifications as read"
+        accessibilityLabel={t('dashboard.markAllNotificationsAsRead')}
         onPress={() => markAllRead.mutate()}
         className="min-h-12 justify-center active:opacity-70"
       >
         <Text className="text-sm font-bold text-brand-500">
-          Mark all as read
+          {t('dashboard.markAllAsRead')}
         </Text>
       </Pressable>
     ) : null;
@@ -76,7 +78,7 @@ export default function NotificationsScreen() {
   return (
     <View className="flex-1 bg-background">
       <HistoryHeader
-        title="Notifications"
+        title={t('dashboard.notifications')}
         back={true}
         fallbackHref="/(app)/(tabs)"
         action={markAllAction}
@@ -109,12 +111,12 @@ export default function NotificationsScreen() {
               className="flex-1 items-center justify-center px-4"
               style={{ paddingBottom: scrollPaddingBottom }}
             >
-              <EmptyState message="You have no notifications yet." />
+              <EmptyState message={t('dashboard.youHaveNoNotificationsYet')} />
             </View>
           }
           renderSectionHeader={({ section }) => (
             <Text className="mb-3 mt-4 text-base font-bold text-foreground">
-              {section.title}
+              {display(section.title)}
             </Text>
           )}
           renderItem={({ item }) => (

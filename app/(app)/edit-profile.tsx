@@ -1,3 +1,4 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useState, useRef, useEffect } from 'react';
 import {
   View,
@@ -58,6 +59,7 @@ function splitName(source?: {
 }
 
 export default function EditProfileScreen() {
+  const { t } = useAppTranslation();
   const { insets, stackScrollPadding } = useDynamicLayout();
   const router = useSafeRouter();
   const { data: profile } = useProfile();
@@ -165,7 +167,7 @@ export default function EditProfileScreen() {
                 <ChevronLeft size={24} color="#414141" />
               </TouchableOpacity>
               <Text className="text-base font-bold text-foreground">
-                Profile Information
+                {t('settings.profileInformation')}
               </Text>
             </View>
 
@@ -176,7 +178,7 @@ export default function EditProfileScreen() {
                 disabled={isPending}
                 className="p-2 -mr-2"
               >
-                <Text className="text-base font-bold text-primary">Save</Text>
+                <Text className="text-base font-bold text-primary">{t('common.save')}</Text>
               </TouchableOpacity>
             ) : (
               <TouchableOpacity
@@ -203,8 +205,8 @@ export default function EditProfileScreen() {
                 name="firstName"
                 render={({ field: { onChange, onBlur, value } }) => (
                   <Input
-                    label="First Name"
-                    placeholder="Enter first name"
+                    label={t('settings.firstName')}
+                    placeholder={t('settings.enterFirstName')}
                     maxLength={50}
                     onBlur={onBlur}
                     onChangeText={onChange}
@@ -220,8 +222,8 @@ export default function EditProfileScreen() {
                 name="lastName"
                 render={({ field: { onChange, onBlur, value } }) => (
                   <Input
-                    label="Last Name"
-                    placeholder="Enter last name"
+                    label={t('settings.lastName')}
+                    placeholder={t('settings.enterLastName')}
                     maxLength={50}
                     onBlur={onBlur}
                     onChangeText={onChange}
@@ -249,8 +251,8 @@ export default function EditProfileScreen() {
                   >
                     <View pointerEvents="none">
                       <Input
-                        label="Birthday"
-                        placeholder="January 1, 2000"
+                        label={t('settings.birthday')}
+                        placeholder={t('settings.january12000')}
                         value={formatDisplayBirthday(value)}
                         error={errors.birthday?.message}
                         trailingIcon={<Calendar size={20} color="#AFAEA7" />}
@@ -262,8 +264,8 @@ export default function EditProfileScreen() {
               />
 
               <Input
-                label="Barangay"
-                placeholder="Barangay"
+                label={t('settings.barangay')}
+                placeholder={t('settings.barangay')}
                 value={barangayName}
                 editable={false}
               />
@@ -282,10 +284,10 @@ export default function EditProfileScreen() {
 
       <ConfirmModal
         visible={isBackModalVisible}
-        title="Go Back?"
-        description="Your details won't be saved."
-        cancelText="Cancel"
-        confirmText="Yes, go back"
+        title={t('settings.goBack')}
+        description={t('settings.yourDetailsWonTBeSaved')}
+        cancelText={t('common.cancel')}
+        confirmText={t('settings.yesGoBack')}
         onCancel={handleCancelGoBack}
         onConfirm={handleConfirmGoBack}
       />

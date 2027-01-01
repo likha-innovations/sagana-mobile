@@ -9,6 +9,7 @@ function setup(reduceMotion) {
   const cancelAnimation = jest.fn();
   const withRepeat = jest.fn(() => 1.08);
   const deps = {
+    "@/i18n/use-app-translation": require("./i18n-harness"),
     react: { useEffect: (effect) => effects.push(effect) },
     "react/jsx-runtime": { jsx: (type, props) => ({ type, props }) },
     "react-native": { View: "View" },

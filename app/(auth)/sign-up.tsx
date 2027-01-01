@@ -1,3 +1,4 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useState, useRef, useEffect, useCallback } from 'react';
 import {
   View,
@@ -52,6 +53,7 @@ interface OtpInputGroupProps {
 }
 
 function OtpInputGroup({ code, onChangeCode, hasError = false }: OtpInputGroupProps) {
+  const { t } = useAppTranslation();
   const inputRefs = useRef<(TextInput | null)[]>([]);
   const selections = useRef<({ start: number; end: number } | undefined)[]>([]);
 
@@ -103,7 +105,7 @@ function OtpInputGroup({ code, onChangeCode, hasError = false }: OtpInputGroupPr
             autoCapitalize="none"
             autoCorrect={false}
             spellCheck={false}
-            accessibilityLabel={`One-time code digit ${index + 1} of 6`}
+            accessibilityLabel={t('auth.oneTimeCodeDigitOf6', { position: index + 1 })}
             textAlign="center"
             className={cn(
               'flex-1 max-w-12.5 aspect-[50/58] rounded-2xl border-[1.5px] bg-background text-2xl font-bold text-foreground p-0',
@@ -138,6 +140,7 @@ const SIGN_UP_STEP_INDEX: Record<Exclude<SignUpStep, 'success'>, number> = {
 };
 
 export default function SignUpScreen() {
+  const { t, label: display } = useAppTranslation();
   const insets = useSafeAreaInsets();
   const router = useSafeRouter();
   const queryClient = useQueryClient();
@@ -514,7 +517,7 @@ export default function SignUpScreen() {
     const daysInMonth = new Date(yearNum, monthNum, 0).getDate();
     if (dayNum < 1 || dayNum > daysInMonth) {
       setBirthdayError(true);
-      setBirthdayErrorMessage(`Please enter a valid day for the chosen month (01–${daysInMonth})`);
+      setBirthdayErrorMessage(t('auth.pleaseEnterAValidDayForTheChosen', { lastDay: daysInMonth }));
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       return;
     }
@@ -575,7 +578,7 @@ export default function SignUpScreen() {
       } else if (error instanceof MissingSignupRequirementsError) {
         const fields = [...error.missingFields, ...error.unverifiedFields].map((field) => field.replace(/_/g, ' '));
         setBarangayError(true);
-        setBarangayErrorMessage(fields.length ? `Account requires: ${fields.join(', ')}. Contact support to finish signup.` : 'Account setup is incomplete. Contact support to finish signup.');
+        setBarangayErrorMessage(fields.length ? t('auth.accountRequiresContactSupportToFinishSignup', { requirements: fields.join(', ') }) : 'Account setup is incomplete. Contact support to finish signup.');
       } else {
         setGeneralErrorModal(true);
       }
@@ -609,9 +612,9 @@ export default function SignUpScreen() {
     const operatorName = firstName.trim() ? `Operator ${firstName.trim()}` : 'Operator';
     return (
       <SuccessScreen
-        title={`Welcome, ${operatorName}!`}
-        description="You will now be able to use this app to manage your SAGANA AIVSP Machines!"
-        buttonText="Take me to the homepage"
+        title={t('auth.welcome', { name: operatorName })}
+        description={t('auth.youWillNowBeAbleToUseThis')}
+        buttonText={t('auth.takeMeToTheHomepage')}
         alignText="center"
         mascotWidth={299}
         mascotHeight={299}
@@ -654,7 +657,7 @@ export default function SignUpScreen() {
                   hitSlop={12}
                   className="w-10 h-10 items-start justify-center"
                   accessibilityRole="button"
-                  accessibilityLabel="Go back"
+                  accessibilityLabel={t('common.goBack')}
                 >
                   <ChevronLeft size={24} color="#414141" />
                 </Pressable>
@@ -672,14 +675,14 @@ export default function SignUpScreen() {
                 <View className="w-full">
                   <View className="w-full mb-6">
                     <Text className="text-xl font-bold text-foreground text-left">
-                      Create your account
+                      {t('auth.createYourAccount')}
                     </Text>
                   </View>
 
                   <View className="w-full gap-y-4">
                     <View className="w-full">
                       <FloatingInputField
-                        label="Email address"
+                        label={t('auth.emailAddress')}
                         value={email}
                         onChangeText={(text) => {
                           setEmail(text);
@@ -696,7 +699,7 @@ export default function SignUpScreen() {
 
                       {emailErrorMessage && (
                         <Text className="text-sm font-sans text-destructive mt-1.5 ml-1">
-                          {emailErrorMessage}
+                          {display(emailErrorMessage)}
                         </Text>
                       )}
                     </View>
@@ -705,7 +708,7 @@ export default function SignUpScreen() {
                     <View className="w-full flex-row items-center justify-between my-2">
                       <View className="flex-1 h-[1px] bg-border" />
                       <Text className="text-sm font-sans text-muted-foreground px-3">
-                        or continue with
+                        {t('auth.orContinueWith')}
                       </Text>
                       <View className="flex-1 h-[1px] bg-border" />
                     </View>
@@ -716,7 +719,7 @@ export default function SignUpScreen() {
                       disabled={loading || googleLoading}
                       className="w-full h-12.5 rounded-full bg-secondary flex-row items-center justify-center gap-2.5 active:opacity-85 disabled:opacity-60"
                       accessibilityRole="button"
-                      accessibilityLabel="Sign up with Google"
+                      accessibilityLabel={t('auth.signUpWithGoogle')}
                     >
                       {googleLoading ? (
                         <ActivityIndicator color="#414141" size="small" />
@@ -724,7 +727,7 @@ export default function SignUpScreen() {
                         <>
                           <GoogleIcon size={18} />
                           <Text className="text-base font-bold text-foreground">
-                            Google
+                            {t('auth.google')}
                           </Text>
                         </>
                       )}
@@ -757,10 +760,10 @@ export default function SignUpScreen() {
                 <View className="w-full">
                   <View className="w-full gap-2 mb-6">
                     <Text className="text-xl font-bold text-foreground text-left">
-                      Enter one-time code
+                      {t('auth.enterOneTimeCode')}
                     </Text>
                     <Text className="text-sm font-sans text-foreground text-left leading-5">
-                      Kindly check your email for an OTP and enter it here.
+                      {t('auth.kindlyCheckYourEmailForAnOtpAnd')}
                     </Text>
                   </View>
 
@@ -781,7 +784,7 @@ export default function SignUpScreen() {
 
                     {otpErrorMessage && (
                       <Text className="text-sm font-sans text-destructive mt-2.5 ml-1 text-left">
-                        {otpErrorMessage}
+                        {display(otpErrorMessage)}
                       </Text>
                     )}
                   </View>
@@ -794,7 +797,7 @@ export default function SignUpScreen() {
                       className="py-1"
                     >
                       <Text className="text-sm font-medium text-foreground">
-                        <Text className="text-[#96958F] font-sans">Didn’t receive any code? </Text>
+                        <Text className="text-[#96958F] font-sans">{t('auth.didnTReceiveAnyCode')} </Text>
                         <Text
                           className={cn(
                             'font-semibold',
@@ -802,10 +805,10 @@ export default function SignUpScreen() {
                           )}
                         >
                           {resending
-                            ? 'Resending...'
+                            ? t('auth.resending')
                             : resendCooldown > 0
-                              ? `Resend after 00:${resendCooldown.toString().padStart(2, '0')}`
-                              : 'Resend'}
+                              ? t('auth.resendAfter00', { seconds: resendCooldown.toString().padStart(2, '0') })
+                              : t('auth.resend')}
                         </Text>
                       </Text>
                     </Pressable>
@@ -818,16 +821,16 @@ export default function SignUpScreen() {
                 <View className="w-full">
                   <View className="w-full gap-2.5 mb-8">
                     <Text className="text-xl font-bold text-foreground text-left">
-                      Enter new password
+                      {t('auth.enterNewPassword')}
                     </Text>
                     <Text className="text-sm font-sans text-foreground text-left leading-5">
-                      Enter and confirm the password you wish to use for this account.
+                      {t('auth.enterAndConfirmThePasswordYouWishTo')}
                     </Text>
                   </View>
 
                   <View className="w-full gap-3">
                     <FloatingInputField
-                      label="New password"
+                      label={t('auth.newPassword')}
                       value={password}
                       onChangeText={(text) => {
                         setPassword(text);
@@ -843,7 +846,7 @@ export default function SignUpScreen() {
                     />
 
                     <FloatingInputField
-                      label="Confirm new password"
+                      label={t('auth.confirmNewPassword')}
                       value={confirmPassword}
                       onChangeText={(text) => {
                         setConfirmPassword(text);
@@ -861,7 +864,7 @@ export default function SignUpScreen() {
                     {/* Inline Error Message */}
                     {passwordErrorMessage && (
                       <Text className="text-sm font-sans text-destructive mt-1 ml-1 text-left">
-                        {passwordErrorMessage}
+                        {display(passwordErrorMessage)}
                       </Text>
                     )}
 
@@ -879,13 +882,13 @@ export default function SignUpScreen() {
                 <View className="w-full">
                   <View className="w-full mb-6">
                     <Text className="text-xl font-bold text-foreground text-left">
-                      Who are you?
+                      {t('auth.whoAreYou')}
                     </Text>
                   </View>
 
                   <View className="w-full gap-y-3">
                     <FloatingInputField
-                      label="First Name"
+                      label={t('settings.firstName')}
                       value={firstName}
                       onChangeText={(text) => {
                         setFirstName(text);
@@ -905,7 +908,7 @@ export default function SignUpScreen() {
                     />
 
                     <FloatingInputField
-                      label="Last Name"
+                      label={t('settings.lastName')}
                       value={lastName}
                       onChangeText={(text) => {
                         setLastName(text);
@@ -924,7 +927,7 @@ export default function SignUpScreen() {
 
                     {nameErrorMessage && (
                       <Text className="text-sm font-sans text-destructive mt-0.5 ml-1 text-left">
-                        {nameErrorMessage}
+                        {display(nameErrorMessage)}
                       </Text>
                     )}
 
@@ -935,8 +938,8 @@ export default function SignUpScreen() {
                     >
                       <View pointerEvents="none">
                         <FloatingInputField
-                          label="Birthday"
-                          placeholder="MM / DD / YYYY"
+                          label={t('settings.birthday')}
+                          placeholder={t('auth.mmDdYyyy')}
                           value={birthdayInput}
                           onChangeText={() => {}}
                           hasError={birthdayError}
@@ -953,13 +956,13 @@ export default function SignUpScreen() {
 
                     {birthdayErrorMessage && (
                       <Text className="text-sm font-sans text-destructive mt-0.5 ml-1 text-left">
-                        {birthdayErrorMessage}
+                        {display(birthdayErrorMessage)}
                       </Text>
                     )}
 
                     <View className="w-full">
                       <FloatingInputField
-                        label="Barangay"
+                        label={t('settings.barangay')}
                         value={selectedBarangayName}
                         onChangeText={() => {}}
                         editable={false}
@@ -967,7 +970,7 @@ export default function SignUpScreen() {
                       />
                       {barangayErrorMessage && (
                         <Text className="text-sm font-sans text-destructive mt-1.5 ml-1 text-left">
-                          {barangayErrorMessage}
+                          {display(barangayErrorMessage)}
                         </Text>
                       )}
                     </View>
@@ -990,7 +993,7 @@ export default function SignUpScreen() {
                     <ActivityIndicator color="#FAF9EE" size="small" />
                   ) : (
                     <Text className="text-base font-bold text-primary-foreground">
-                      Next
+                      {t('common.next')}
                     </Text>
                   )}
                 </Pressable>
@@ -1007,7 +1010,7 @@ export default function SignUpScreen() {
                     <ActivityIndicator color="#FAF9EE" size="small" />
                   ) : (
                     <Text className="text-base font-bold text-primary-foreground">
-                      Next
+                      {t('common.next')}
                     </Text>
                   )}
                 </Pressable>
@@ -1021,7 +1024,7 @@ export default function SignUpScreen() {
                   accessibilityRole="button"
                 >
                   <Text className="text-base font-bold text-primary-foreground">
-                    Next
+                    {t('common.next')}
                   </Text>
                 </Pressable>
               )}
@@ -1037,7 +1040,7 @@ export default function SignUpScreen() {
                     <ActivityIndicator color="#FAF9EE" size="small" />
                   ) : (
                     <Text className="text-base font-bold text-primary-foreground">
-                      Finish
+                      {t('common.finish')}
                     </Text>
                   )}
                 </Pressable>
@@ -1068,10 +1071,10 @@ export default function SignUpScreen() {
 
       <ConfirmModal
         visible={showExitModal}
-        title="Return to login?"
-        description="You will need to enter your barangay code again."
-        cancelText="Cancel"
-        confirmText="Go back"
+        title={t('auth.returnToLogin2')}
+        description={t('auth.youWillNeedToEnterYourBarangayCode')}
+        cancelText={t('common.cancel')}
+        confirmText={t('common.goBack')}
         onCancel={() => setShowExitModal(false)}
         onConfirm={returnToLogin}
       />
@@ -1079,18 +1082,18 @@ export default function SignUpScreen() {
       {/* Duplicate Email Modal */}
       <ErrorModal
         visible={emailTakenModal}
-        title="The email has been taken"
-        description="Choose another email to use for creating your account."
-        buttonText="Okay"
+        title={t('auth.theEmailHasBeenTaken')}
+        description={t('auth.chooseAnotherEmailToUseForCreatingYour')}
+        buttonText={t('common.okay')}
         onClose={() => setEmailTakenModal(false)}
       />
 
       {/* General Error Modal */}
       <ErrorModal
         visible={generalErrorModal}
-        title="An error occurred"
-        description="Try again later."
-        buttonText="Okay"
+        title={t('auth.anErrorOccurred')}
+        description={t('auth.tryAgainLater')}
+        buttonText={t('common.okay')}
         onClose={() => setGeneralErrorModal(false)}
       />
     </View>

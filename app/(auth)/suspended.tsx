@@ -1,3 +1,4 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useState } from 'react';
 import {
   View,
@@ -12,6 +13,7 @@ import { useAuthContext } from '@/context/auth-context';
 import { useQueryClient } from '@tanstack/react-query';
 
 export default function SuspendedScreen() {
+  const { t } = useAppTranslation();
   const insets = useSafeAreaInsets();
   const { signOut, user } = useAuthContext();
   const queryClient = useQueryClient();
@@ -53,17 +55,17 @@ export default function SuspendedScreen() {
               source={require('@/assets/sagana-wordmark-side.png')}
               style={{ width: 280, height: 160 }}
               resizeMode="contain"
-              accessibilityLabel="SAGANA Logo"
+              accessibilityLabel={t('auth.saganaLogo')}
             />
           </View>
 
           {/* Centered Message */}
           <View className="w-full items-center">
             <Text className="text-xl font-bold text-foreground text-center">
-              Account Suspended
+              {t('auth.accountSuspended')}
             </Text>
             <Text className="text-sm font-sans text-muted-foreground text-center mt-3 leading-6 max-w-80">
-              Your operator access has been suspended by your Barangay Administrator. Please reach out to your barangay office to restore access.
+              {t('auth.yourOperatorAccessHasBeenSuspendedByYour')}
             </Text>
           </View>
         </View>
@@ -76,13 +78,13 @@ export default function SuspendedScreen() {
             disabled={checking}
             className="w-full h-12.5 rounded-full bg-primary items-center justify-center active:opacity-90 disabled:opacity-60"
             accessibilityRole="button"
-            accessibilityLabel="Check Account Status"
+            accessibilityLabel={t('auth.checkAccountStatus')}
           >
             {checking ? (
               <ActivityIndicator color="#FAF9EE" size="small" />
             ) : (
               <Text className="text-base font-bold text-primary-foreground">
-                Check Status
+                {t('auth.checkStatus')}
               </Text>
             )}
           </Pressable>
@@ -92,10 +94,10 @@ export default function SuspendedScreen() {
             onPress={handleSignOut}
             className="w-full h-12.5 rounded-full border-[1.5px] border-primary bg-transparent items-center justify-center active:opacity-80"
             accessibilityRole="button"
-            accessibilityLabel="Sign Out"
+            accessibilityLabel={t('auth.signOut')}
           >
             <Text className="text-base font-bold text-primary">
-              Sign out
+              {t('auth.signOut2')}
             </Text>
           </Pressable>
         </View>

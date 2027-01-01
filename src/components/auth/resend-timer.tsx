@@ -1,3 +1,4 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import React, { useState, useEffect } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { cn } from '@/lib/utils';
@@ -8,6 +9,7 @@ interface ResendTimerProps {
 }
 
 export function ResendTimer({ onResend, cooldownSeconds = 60 }: ResendTimerProps) {
+  const { t } = useAppTranslation();
   const [cooldown, setCooldown] = useState(cooldownSeconds);
 
   useEffect(() => {
@@ -34,14 +36,14 @@ export function ResendTimer({ onResend, cooldownSeconds = 60 }: ResendTimerProps
         className="py-1"
       >
         <Text className="text-sm font-medium text-foreground">
-          <Text className="text-muted-foreground font-sans">Didn't receive any code? </Text>
+          <Text className="text-muted-foreground font-sans">{t('auth.didnTReceiveAnyCode2')} </Text>
           <Text
             className={cn(
               'font-semibold',
               cooldown > 0 ? 'text-gray-progress' : 'text-primary'
             )}
           >
-            {cooldown > 0 ? `Resend in ${formattedTime}` : 'Resend'}
+            {cooldown > 0 ? t('auth.resendIn', { time: formattedTime }) : t('auth.resend')}
           </Text>
         </Text>
       </Pressable>

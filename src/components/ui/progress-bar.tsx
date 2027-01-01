@@ -1,3 +1,4 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useEffect } from 'react';
 import { View } from 'react-native';
 import Animated, {
@@ -110,6 +111,7 @@ function ProgressSegment({
   return <Animated.View style={animatedStyle} />;
 }
 
+
 export function ProgressBar({
   activeStep,
   totalSteps,
@@ -121,6 +123,7 @@ export function ProgressBar({
   activeColor = colors.brand[500],
   inactiveColor = colors.gray.border,
 }: ProgressBarProps) {
+  const { t } = useAppTranslation();
   const reducedMotion = useReducedMotion() ?? false;
   const safeSteps = Math.max(1, Math.floor(totalSteps));
   const { inactiveWidth, activeWidth, clampedActiveStep } = computeProgressSegmentWidths(
@@ -138,7 +141,7 @@ export function ProgressBar({
   return (
     <View
       accessibilityRole="progressbar"
-      accessibilityLabel={`Step ${clampedActiveStep} of ${safeSteps}`}
+      accessibilityLabel={t('common.stepOf', { step: clampedActiveStep, total: safeSteps })}
       accessibilityValue={{ min: 1, max: safeSteps, now: clampedActiveStep }}
       style={{ width, height, gap }}
       className="flex-row items-center justify-center"

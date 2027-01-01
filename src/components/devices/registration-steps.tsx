@@ -16,7 +16,7 @@ import type { BleStatus } from '@/hooks/use-bluetooth';
 import { useCurrentWifi } from '@/hooks';
 
 export function TurnOnStep() {
-  const { t, label: display } = useAppTranslation();
+  const { t } = useAppTranslation();
   const { width, height } = useWindowDimensions();
   const mascotSize = Math.min(width * 0.75, height * 0.36, 290);
 
@@ -75,7 +75,7 @@ function DeviceCard({
   hasError: boolean;
   onConnect: () => void;
 }) {
-  const { t, label: display } = useAppTranslation();
+  const { t } = useAppTranslation();
   const showError = hasError && !isConnecting;
 
   return (
@@ -248,7 +248,7 @@ export function WifiCredentialsStep({
   onDismissError?: () => void;
   onQrAutoSubmit?: () => void;
 }) {
-  const { t, label: display } = useAppTranslation();
+  const { t } = useAppTranslation();
   const { fetchWifi, isFetching } = useCurrentWifi();
   const [qrScannerVisible, setQrScannerVisible] = useState(false);
   const showConnectionFailedModal = Boolean(errorMessage && !isConnecting);
@@ -367,7 +367,7 @@ export function WifiCredentialsStep({
 }
 
 export function NameMachineStep({ control }: { control: Control<MachineRegistrationInput> }) {
-  const { t, label: display } = useAppTranslation();
+  const { t } = useAppTranslation();
   return (
     <View className="flex-1 mt-4">
       <Text className="text-xl font-bold text-foreground">{t('registration.nameYourMachine')}</Text>

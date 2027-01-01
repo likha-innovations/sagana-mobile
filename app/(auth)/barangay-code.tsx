@@ -1,3 +1,4 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useCallback, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -35,6 +36,7 @@ import {
 } from "@/lib/barangay-code";
 
 export default function BarangayCodeScreen() {
+  const { t, label: display } = useAppTranslation();
   const router = useSafeRouter();
   const { invalid } = useLocalSearchParams<{ invalid?: string }>();
   const { insets, stackScrollPadding } = useDynamicLayout();
@@ -168,17 +170,16 @@ export default function BarangayCodeScreen() {
         <Pressable
           onPress={exit}
           accessibilityRole="button"
-          accessibilityLabel="Return to login"
+          accessibilityLabel={t('auth.returnToLogin')}
           className="h-12 w-12 justify-center"
         >
           <ChevronLeft size={24} color="#414141" />
         </Pressable>
         <Text className="mt-6 text-xl font-bold text-foreground">
-          Enter your barangay's code
+          {t('auth.enterYourBarangaySCode')}
         </Text>
         <Text className="mt-2 text-sm font-sans text-muted-foreground">
-          Ask your barangay administrator for the code to complete your
-          registration.
+          {t('auth.askYourBarangayAdministratorForTheCodeTo')}
         </Text>
         <View className="mt-8 flex-row justify-between gap-2">
           {Array.from({ length: 6 }, (_, index) => (
@@ -209,7 +210,7 @@ export default function BarangayCodeScreen() {
               style={{ color: "transparent" }}
               caretHidden={Platform.OS !== "android"}
               editable={!loading}
-              accessibilityLabel={`Barangay code character ${index + 1} of 6`}
+              accessibilityLabel={t('auth.barangayCodeCharacterOf6', { position: index + 1 })}
               className="h-full w-full text-center text-xl font-bold text-foreground"
             />
             <View pointerEvents="none" className="absolute inset-0 items-center justify-center">
@@ -225,7 +226,7 @@ export default function BarangayCodeScreen() {
             accessibilityRole="alert"
             className="mt-3 text-sm font-sans text-destructive"
           >
-            {error}
+            {display(error)}
           </Text>
         )}
         <Pressable
@@ -238,7 +239,7 @@ export default function BarangayCodeScreen() {
           className="mt-6 self-start py-2"
         >
           <Text className="text-sm font-bold text-primary">
-            Why do we do this?
+            {t('auth.whyDoWeDoThis')}
           </Text>
         </Pressable>
         <View className="mt-auto pt-6" style={{ paddingBottom: stackScrollPadding }}>
@@ -253,7 +254,7 @@ export default function BarangayCodeScreen() {
               <ActivityIndicator color="#FAF9EE" size="small" />
             ) : (
               <Text className="text-base font-bold text-primary-foreground">
-                {error ? "Try again" : "Next"}
+                {error ? t('common.tryAgain') : t('common.next')}
               </Text>
             )}
           </Pressable>
@@ -261,10 +262,10 @@ export default function BarangayCodeScreen() {
       </View>
       <ConfirmModal
         visible={!!matchedBarangay}
-        title="Barangay confirmed"
-        description={`You will be under ${matchedBarangay?.name ?? ""}.`}
-        cancelText="Change code"
-        confirmText="Continue"
+        title={t('auth.barangayConfirmed')}
+        description={t('auth.youWillBeUnder', { barangay: matchedBarangay?.name ?? "" })}
+        cancelText={t('auth.changeCode')}
+        confirmText={t('common.continue')}
         pending={loading}
         onCancel={() => {
           setMatchedBarangay(null);
@@ -274,10 +275,10 @@ export default function BarangayCodeScreen() {
       />
       <ConfirmModal
         visible={confirmExit}
-        title="Return to login?"
-        description="You will need to enter your barangay code again."
-        cancelText="Cancel"
-        confirmText="Go back"
+        title={t('auth.returnToLogin2')}
+        description={t('auth.youWillNeedToEnterYourBarangayCode')}
+        cancelText={t('common.cancel')}
+        confirmText={t('common.goBack')}
         onCancel={() => setConfirmExit(false)}
         onConfirm={returnToLogin}
       />
@@ -300,24 +301,24 @@ export default function BarangayCodeScreen() {
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: insets.bottom + 16 }}
           >
-            <Text className="mt-2 mb-5 text-xl font-bold text-foreground">Why do we do this?</Text>
+            <Text className="mt-2 mb-5 text-xl font-bold text-foreground">{t('auth.whyDoWeDoThis')}</Text>
             <View className="gap-y-4">
               <View>
-                <Text className="mb-1 text-sm font-bold text-foreground">Verified Access</Text>
+                <Text className="mb-1 text-sm font-bold text-foreground">{t('auth.verifiedAccess')}</Text>
                 <Text className="text-sm font-sans text-muted-foreground leading-5">
-                  The organization code confirms that you're a legitimate operator under a registered barangay/facility partnered with SAGANA. This prevents unauthorized individuals from creating operator accounts and accessing machine controls.
+                  {t('auth.theOrganizationCodeConfirmsThatYouReA')}
                 </Text>
               </View>
               <View>
-                <Text className="mb-1 text-sm font-bold text-foreground">Proper Facility Assignment</Text>
+                <Text className="mb-1 text-sm font-bold text-foreground">{t('auth.properFacilityAssignment')}</Text>
                 <Text className="text-sm font-sans text-muted-foreground leading-5">
-                  Your organization code links your account to the correct facility, so the batches, sensor data, and reports you manage are tied to the right location — not mixed up with another barangay's data.
+                  {t('auth.yourOrganizationCodeLinksYourAccountToThe')}
                 </Text>
               </View>
               <View>
-                <Text className="mb-1 text-sm font-bold text-foreground">Admin Accountability</Text>
+                <Text className="mb-1 text-sm font-bold text-foreground">{t('auth.adminAccountability')}</Text>
                 <Text className="text-sm font-sans text-muted-foreground leading-5">
-                  Since the code is provided by your barangay admin, it ensures every operator account is issued with their knowledge and approval, keeping a clear record of who has access to the system.
+                  {t('auth.sinceTheCodeIsProvidedByYourBarangay')}
                 </Text>
               </View>
             </View>
@@ -326,7 +327,7 @@ export default function BarangayCodeScreen() {
             onPress={() => whySheet.current?.dismiss()}
             className="mt-3 h-12 w-full items-center justify-center rounded-full bg-primary"
           >
-            <Text className="text-sm font-bold text-primary-foreground">I Agree</Text>
+            <Text className="text-sm font-bold text-primary-foreground">{t('auth.iAgree')}</Text>
           </Pressable>
           </BottomSheetScrollView>
       </BottomSheetModal>

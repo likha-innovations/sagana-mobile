@@ -1,3 +1,4 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useState, forwardRef, type ReactNode } from "react";
 import {
   View,
@@ -42,6 +43,7 @@ export const Input = forwardRef<TextInput, InputProps>(
     },
     ref,
   ) => {
+    const { t, label: display } = useAppTranslation();
     const [showPassword, setShowPassword] = useState(false);
     const [isFocused, setIsFocused] = useState(false);
 
@@ -103,7 +105,7 @@ export const Input = forwardRef<TextInput, InputProps>(
               className="p-1.5 -mr-1"
               accessibilityRole="button"
               accessibilityLabel={
-                showPassword ? "Hide password" : "Show password"
+                showPassword ? t('common.hidePassword') : t('common.showPassword')
               }
             >
               {showPassword ? (
@@ -121,7 +123,7 @@ export const Input = forwardRef<TextInput, InputProps>(
 
         {error ? (
           <Text className="text-sm font-sans text-destructive mt-1">
-            {error}
+            {display(error)}
           </Text>
         ) : hint ? (
           <Text className="text-xs font-sans text-muted-foreground mt-1">

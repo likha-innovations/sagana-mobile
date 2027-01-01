@@ -21,6 +21,7 @@ function loadSuccessScreen(windowWidth = 412) {
   };
 
   const deps = {
+    "@/i18n/use-app-translation": require("./i18n-harness"),
     react: {
       useState: (initial) => [hookState ?? initial, setHookState],
     },

@@ -1,3 +1,4 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useState, useRef, useEffect } from 'react';
 import {
   View,
@@ -27,6 +28,7 @@ import { createLogger } from '@/lib/logger';
 const logger = createLogger('CurrentPasswordScreen');
 
 export default function CurrentPasswordScreen() {
+  const { t, label: display } = useAppTranslation();
   const { insets } = useDynamicLayout();
   const router = useSafeRouter();
   const { session } = useSession();
@@ -155,7 +157,7 @@ export default function CurrentPasswordScreen() {
                   hitSlop={12}
                   className="w-7.5 h-7.5 items-center justify-center -ml-1"
                   accessibilityRole="button"
-                  accessibilityLabel="Back to Profile"
+                  accessibilityLabel={t('settings.backToProfile')}
                 >
                   <ChevronLeft size={24} color="#414141" />
                 </Pressable>
@@ -169,17 +171,17 @@ export default function CurrentPasswordScreen() {
               {/* Title & Description */}
               <View className="w-full gap-2.5 mb-8 mt-2">
                 <Text className="text-xl font-bold text-foreground text-left">
-                  Enter current password
+                  {t('settings.enterCurrentPassword')}
                 </Text>
                 <Text className="text-sm font-sans text-foreground text-left leading-5">
-                  To protect your account, please enter your current password.
+                  {t('settings.toProtectYourAccountPleaseEnterYourCurrent')}
                 </Text>
               </View>
 
               {/* Input field */}
               <View className="w-full gap-1">
                 <FloatingInputField
-                  label="Current password"
+                  label={t('settings.currentPassword')}
                   value={currentPassword}
                   onChangeText={(text) => {
                     setCurrentPassword(text);
@@ -196,7 +198,7 @@ export default function CurrentPasswordScreen() {
 
                 {currentPasswordErrorMessage && (
                   <Text className="text-sm font-sans text-destructive mt-1 ml-1 text-left">
-                    {currentPasswordErrorMessage}
+                    {display(currentPasswordErrorMessage)}
                   </Text>
                 )}
 
@@ -207,7 +209,7 @@ export default function CurrentPasswordScreen() {
                   className="self-end mt-2"
                 >
                   <Text className="text-xs font-sans text-primary">
-                    Forgot password?
+                    {t('settings.forgotPassword')}
                   </Text>
                 </Pressable>
               </View>
@@ -225,7 +227,7 @@ export default function CurrentPasswordScreen() {
                   <ActivityIndicator color="#FAF9EE" size="small" />
                 ) : (
                   <Text className="text-sm font-bold text-primary-foreground">
-                    Next
+                    {t('common.next')}
                   </Text>
                 )}
               </Pressable>
@@ -247,16 +249,16 @@ export default function CurrentPasswordScreen() {
           <View className="w-full max-w-85 bg-card border border-border rounded-2xl p-6 gap-5 shadow-lg">
             <View className="gap-2 items-center">
               <Text className="text-lg font-bold text-foreground text-center">
-                Forgot password?
+                {t('settings.forgotPassword')}
               </Text>
               <Text className="text-xs font-sans text-muted-foreground text-center leading-5">
-                To reset your password, your current session will end and an OTP will be sent to:
+                {t('settings.toResetYourPasswordYourCurrentSessionWill')}
               </Text>
               <Text className="text-sm font-bold text-foreground text-center mt-1">
                 {userEmail}
               </Text>
               <Text className="text-xs font-sans text-muted-foreground text-center leading-5 mt-1">
-                Do you want to proceed?
+                {t('settings.doYouWantToProceed')}
               </Text>
             </View>
 
@@ -267,7 +269,7 @@ export default function CurrentPasswordScreen() {
                 className="flex-1 h-10.5 rounded-full bg-secondary items-center justify-center active:opacity-80"
               >
                 <Text className="text-sm font-bold text-foreground">
-                  Cancel
+                  {t('common.cancel')}
                 </Text>
               </Pressable>
 
@@ -280,7 +282,7 @@ export default function CurrentPasswordScreen() {
                   <ActivityIndicator color="#FAF9EE" size="small" />
                 ) : (
                   <Text className="text-sm font-bold text-primary-foreground">
-                    Continue
+                    {t('common.continue')}
                   </Text>
                 )}
               </Pressable>
