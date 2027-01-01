@@ -23,6 +23,25 @@
   --color-ring: #718619;
   --color-skeleton: #E9E8D9;
 
+  /* Surface and content roles used independently of action fills. */
+  --color-metric: #718619;
+  --color-metric-value: #F7F6F1;
+  --color-metric-label: #F7F6F1;
+  --color-info: #F5F7E8;
+  --color-info-border: #CAD88C;
+  --color-info-foreground: #35420A;
+  --color-brand-accent: #718619;
+  --color-brand-strong: #566811;
+  --color-selection: #E5ECC4;
+  --color-selection-muted: #E5E5E1;
+  --color-disabled-action: #CAD88C;
+  --color-warning-surface: #FEF2F2;
+  --color-warning-border: #F6B1B1;
+  --color-warning-title: #7B2020;
+  --color-warning-copy: #B83030;
+  --color-error-text: #E84C4C;
+  --color-hint: #96958F;
+
   /* BRAND · Primary actions & confirmed status */
   --color-brand-50: #F5F7E8;
   --color-brand-100: #E5ECC4;
@@ -143,6 +162,7 @@
 @layer base {
   :root {
     @variant light {
+      --color-primary: #718619;
       --color-background: #F7F6F1;
       --color-foreground: #414141;
       --color-card: #F7F6F1;
@@ -158,6 +178,23 @@
       --color-border: #DCDBD5;
       --color-input: #C8C7BE;
       --color-skeleton: #E9E8D9;
+      --color-metric: #718619;
+      --color-metric-value: #F7F6F1;
+      --color-metric-label: #F7F6F1;
+      --color-info: #F5F7E8;
+      --color-info-border: #CAD88C;
+      --color-info-foreground: #35420A;
+      --color-brand-accent: #718619;
+      --color-brand-strong: #566811;
+      --color-selection: #E5ECC4;
+      --color-selection-muted: #E5E5E1;
+      --color-disabled-action: #CAD88C;
+      --color-warning-surface: #FEF2F2;
+      --color-warning-border: #F6B1B1;
+      --color-warning-title: #7B2020;
+      --color-warning-copy: #B83030;
+      --color-error-text: #E84C4C;
+      --color-hint: #96958F;
     }
     @variant dark {
       --color-background: #171717;
@@ -175,6 +212,24 @@
       --color-border: #414141;
       --color-input: #8E8E87;
       --color-skeleton: #414141;
+      --color-primary: #566811;
+      --color-metric: #303922;
+      --color-metric-value: #CAD88C;
+      --color-metric-label: #C8C8C2;
+      --color-info: #252B20;
+      --color-info-border: #454F32;
+      --color-info-foreground: #CAD88C;
+      --color-brand-accent: #A3BA4C;
+      --color-brand-strong: #CAD88C;
+      --color-selection: #35420A;
+      --color-selection-muted: #414141;
+      --color-disabled-action: #454F32;
+      --color-warning-surface: #392323;
+      --color-warning-border: #854646;
+      --color-warning-title: #FBDDDD;
+      --color-warning-copy: #F6B1B1;
+      --color-error-text: #FF9393;
+      --color-hint: #C8C8C2;
     }
     --background: #F7F6F1;
     --foreground: #414141;
