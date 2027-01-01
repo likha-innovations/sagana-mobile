@@ -2,7 +2,7 @@ import { useThemeColors } from "@/hooks/use-theme-colors";
 import { useAppTranslation } from '@/i18n/use-app-translation';
 import { View, useWindowDimensions } from "react-native";
 import { Text } from "@/components/ui/text";
-import { Image } from "expo-image";
+import { FeedstockImage } from "@/components/ui/feedstock-image";
 import { Sprout } from "lucide-react-native";
 import type { BatchFeedstock } from "@/types/batch";
 import { getFeedstockImage } from "@/constants/feedstocks";
@@ -27,12 +27,7 @@ export function FeedstockGrid({
             className="items-center gap-2 px-2 py-5"
           >
             {imageSource ? (
-              <Image
-                source={imageSource}
-                style={{ width: 74, height: 60 }}
-                contentFit="contain"
-                accessible={false}
-              />
+              <FeedstockImage source={imageSource} width={74} height={60} />
             ) : (
               <View className="h-15 w-18.5 items-center justify-center">
                 <Sprout size={24} color={palette.strong} />

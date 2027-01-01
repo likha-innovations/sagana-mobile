@@ -39,7 +39,7 @@ function render(step, weights, options = {}) {
       useSafeRouter: () => ({}),
     },
     "lucide-react-native": new Proxy({}, { get: (_, key) => key }),
-    "expo-image": { Image: "Image" },
+    "@/components/ui/feedstock-image": { FeedstockImage: "FeedstockImage" },
     "lottie-react-native": new Proxy({}, { get: () => "LottieView" }),
     "@/components/ui/success-screen": { SuccessScreen: "SuccessScreen" },
     "@/components/ui/progress-bar": { ProgressBar: "ProgressBar" },

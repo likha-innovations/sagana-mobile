@@ -24,7 +24,7 @@ import {
 import { useLocalSearchParams, useFocusEffect } from 'expo-router';
 import { useSafeRouter } from '@/hooks/use-safe-router';
 import { ChevronLeft, ChevronDown, Sprout } from 'lucide-react-native';
-import { Image } from 'expo-image';
+import { FeedstockImage } from '@/components/ui/feedstock-image';
 import LottieView from 'lottie-react-native';
 import * as Haptics from 'expo-haptics';
 import { toast } from 'burnt';
@@ -427,7 +427,7 @@ export default function NewBatchScreen() {
                         >
                           <View className="h-19 w-19 items-center justify-center">
                             {image ? (
-                              <Image source={image} style={{ width: 72, height: 72 }} contentFit="contain" accessible={false} />
+                              <FeedstockImage source={image} width={72} height={72} />
                             ) : (
                               <Sprout size={32} color={palette.accent} />
                             )}
