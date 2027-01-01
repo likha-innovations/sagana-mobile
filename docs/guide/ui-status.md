@@ -32,7 +32,8 @@ Paths below omit `.tsx` and are relative to `app/`.
 | Batch logs · `(app)/history/[batchId]/automation-logs` | All time/custom ranges; newest-first groups by local date | `GET /machines/:id/automation-logs` filtered by `batchId` |
 | New batch · `(app)/batch/new` | Select machine -> confirm power -> feedstock weights (40–70 kg cap) -> transfer instructions -> success | Validates input and persists batch via backend |
 | Add machine · `(app)/machine-registration/new` | Power instructions -> BLE auto-scan/connect -> Wi-Fi (SSID/QR scan) -> name -> backend registration + Bluetooth-off prompt | Native BLE (`use-bluetooth.ts`), Wi-Fi QR modal, and `POST /machines/register` wired |
-| Account · `(app)/(tabs)/profile` | Profile/location, edit link, password change or Google account label, logout confirmation | Backend profile with Clerk fallback; Clerk sign-out |
+| Account · `(app)/(tabs)/profile` | Profile, password or Google account, Settings, logout | Opens the dedicated Settings screen. |
+| Settings · `(app)/settings` | In-app and push switches, Light/Dark and English/Tagalog choices | Saves via `/me/settings`. In-app controls foreground banners. Push delivery is pending. Language covers Settings, Account and tab titles. |
 | Edit profile · `(app)/edit-profile` | Read/edit modes, name, birthday sheet, barangay sheet, save and discard confirmation | `GET/PATCH /me` |
 | Change password · `(app)/change-password/` | `current-password` -> `new-password` -> `success` | Clerk wired |
 | Not found · `+not-found` | Unknown-route fallback | Navigation only |
