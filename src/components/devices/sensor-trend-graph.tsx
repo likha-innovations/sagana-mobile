@@ -1,3 +1,4 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useState } from "react";
 import { View, useWindowDimensions } from "react-native";
 import { Text } from "@/components/ui/text";
@@ -24,6 +25,7 @@ export function SensorTrendGraph({
   unit,
   maxVal,
 }: SensorTrendGraphProps) {
+  const { t, label: display } = useAppTranslation();
   const [width, setWidth] = useState(0);
   const { fontScale } = useWindowDimensions();
   const labelWidth = 64 * fontScale;
@@ -43,7 +45,7 @@ export function SensorTrendGraph({
       index === 0 ||
       index === points.length - 1 ||
       (fontScale <= 1.2 && (index === quarter || index === middle || index === threeQuarter))
-        ? point.label
+        ? display(point.label)
         : "",
   }));
   const stepValue = maxVal / 4;
@@ -60,7 +62,7 @@ export function SensorTrendGraph({
       </View>
       {values.length === 0 ? (
         <Text className="py-6 text-sm font-sans text-foreground">
-          No readings recorded for this sensor.
+          {t('history.noReadingsRecordedForThisSensor')}
         </Text>
       ) : (
         <>
@@ -68,7 +70,10 @@ export function SensorTrendGraph({
             onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
             accessible
             accessibilityRole="image"
-            accessibilityLabel={`${title}. ${values.length} recorded intervals. Minimum ${formatValue(Math.min(...values))}, maximum ${formatValue(Math.max(...values))}.`}
+            accessibilityLabel={t('history.recordedIntervalsMinimumMaximum', {
+              sensor: title, count: values.length, min: formatValue(Math.min(...values)),
+              max: formatValue(Math.max(...values)),
+            })}
           >
             {width > 0 && (
               <LineChart
@@ -139,7 +144,7 @@ export function SensorTrendGraph({
                           {formatValue(point.value)}
                         </Text>
                         <Text className="text-xs font-sans text-foreground">
-                          {point.recordedAt ? format(parseISO(point.recordedAt), "MMM d, yyyy · h:mm:ss a") : point.label}
+                          {point.recordedAt ? display(format(parseISO(point.recordedAt), "MMM d, yyyy · h:mm:ss a")) : display(point.label)}
                         </Text>
                       </View>
                     );
@@ -149,7 +154,7 @@ export function SensorTrendGraph({
             )}
           </View>
           <Text className="text-xs font-sans text-foreground">
-            Tap a point to see its reading and time. Each point is the latest reading in its interval.
+            {t('history.tapAPointToSeeItsReadingAnd')}
           </Text>
         </>
       )}

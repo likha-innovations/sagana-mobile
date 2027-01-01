@@ -1,3 +1,4 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useEffect, useMemo, useState } from "react";
 import { View, ScrollView, useWindowDimensions } from "react-native";
 import { addDays, addWeeks, addMonths, format, parseISO } from "date-fns";
@@ -16,6 +17,7 @@ import { SingleDatePicker } from "@/components/ui/single-date-picker";
 import { colors } from "@/constants";
 
 export function SensorHistoryScreen({ scope }: { scope: HistoryScope }) {
+  const { t, label: display } = useAppTranslation();
   const { width, fontScale } = useWindowDimensions();
   const { tabBarHeight } = useDynamicLayout();
   const [period, setPeriod] = useState<SensorPeriod>("Per day");
@@ -111,7 +113,7 @@ export function SensorHistoryScreen({ scope }: { scope: HistoryScope }) {
   return (
     <View className="flex-1 bg-background">
       <HistoryHeader
-        title="Sensors History"
+        title={t('history.sensorsHistory')}
         fallbackHref={
           (scope.kind === "machine"
             ? `/machines/${scope.machineId}`
@@ -141,7 +143,7 @@ export function SensorHistoryScreen({ scope }: { scope: HistoryScope }) {
       />
       {query.isError ? (
         <HistoryState
-          message="Could not load sensor history."
+          message={t('history.couldNotLoadSensorHistory')}
           retrying={query.isFetching}
           onRetry={() => void query.refetch()}
         />
@@ -149,8 +151,8 @@ export function SensorHistoryScreen({ scope }: { scope: HistoryScope }) {
         <HistoryState
           message={
             scope.kind === "batch"
-              ? "This completed batch could not be found."
-              : "This machine could not be found."
+              ? t('history.thisCompletedBatchCouldNotBeFound')
+              : t('machines.thisMachineCouldNotBeFound')
           }
         />
       ) : (
@@ -171,7 +173,7 @@ export function SensorHistoryScreen({ scope }: { scope: HistoryScope }) {
             return (
               <SensorTrendGraph
                 key={sensor.key}
-                title={sensor.title}
+                title={display(sensor.title)}
                 icon={sensor.icon}
                 iconColor={sensor.color}
                 points={points}
@@ -199,7 +201,7 @@ export function SensorHistoryScreen({ scope }: { scope: HistoryScope }) {
           >
             <DateFilterToggle
               prominent
-              label={label}
+              label={display(label)}
               onPressLabel={() => setShowDatePicker(true)}
               previousDisabled={
                 period === "Custom range" || previousRange.end < minDate

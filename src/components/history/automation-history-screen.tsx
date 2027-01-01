@@ -1,3 +1,4 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useMemo, useState } from "react";
 import { ActivityIndicator, View, SectionList } from "react-native";
 import { Text } from "@/components/ui/text";
@@ -59,6 +60,7 @@ function getLogVisuals(type: HistoryEvent["type"], message?: string) {
 }
 
 export function AutomationHistoryScreen({ scope }: { scope: HistoryScope }) {
+  const { t, label: display } = useAppTranslation();
   const { scrollPaddingBottom } = useDynamicLayout();
   const [filter, setFilter] = useState("All time");
   const [range, setRange] = useState<DateRange>();
@@ -74,7 +76,7 @@ export function AutomationHistoryScreen({ scope }: { scope: HistoryScope }) {
   return (
     <View className="flex-1 bg-background">
       <HistoryHeader
-        title="Automation Logs"
+        title={t('history.automationLogs')}
         fallbackHref={
           (scope.kind === "machine"
             ? `/machines/${scope.machineId}`
@@ -102,18 +104,18 @@ export function AutomationHistoryScreen({ scope }: { scope: HistoryScope }) {
       />
       {query.isError ? (
         <HistoryState
-          message="Could not load automation logs."
+          message={t('history.couldNotLoadAutomationLogs')}
           retrying={query.isFetching}
           onRetry={() => void query.refetch()}
         />
       ) : query.isPending ? (
-        <HistoryState message="Loading automation logs…" />
+        <HistoryState message={t('history.loadingAutomationLogs')} />
       ) : !query.exists ? (
         <HistoryState
           message={
             scope.kind === "batch"
-              ? "This completed batch could not be found."
-              : "This machine could not be found."
+              ? t('history.thisCompletedBatchCouldNotBeFound')
+              : t('machines.thisMachineCouldNotBeFound')
           }
         />
       ) : sections.length === 0 ? (
@@ -124,8 +126,8 @@ export function AutomationHistoryScreen({ scope }: { scope: HistoryScope }) {
           <EmptyState
             message={
               query.logs.length === 0
-                ? "You have no logs yet."
-                : "No automation logs recorded for this period."
+                ? t('history.youHaveNoLogsYet')
+                : t('history.noAutomationLogsRecordedForThisPeriod')
             }
           />
         </View>
@@ -140,7 +142,7 @@ export function AutomationHistoryScreen({ scope }: { scope: HistoryScope }) {
           }}
           renderSectionHeader={({ section }) => (
             <Text className="mb-4 text-base font-bold text-foreground">
-              {section.title}
+              {display(section.title)}
             </Text>
           )}
           renderSectionFooter={() => <View className="h-5" />}
@@ -164,7 +166,7 @@ export function AutomationHistoryScreen({ scope }: { scope: HistoryScope }) {
                 icon={visuals.icon}
                 iconColor={visuals.color}
                 message={item.message}
-                timeAgo={formatTimeAgo(item.createdAt)}
+                timeAgo={display(formatTimeAgo(item.createdAt))}
               />
             );
           }}

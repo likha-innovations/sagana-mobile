@@ -1,3 +1,4 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import {
   forwardRef,
   useCallback,
@@ -32,6 +33,7 @@ export const DateRangePicker = forwardRef<
   BottomSheetModal,
   DateRangePickerProps
 >(({ onApply, initialStartDate, initialEndDate, minDate, maxDate }, ref) => {
+  const { t } = useAppTranslation();
   const modal = useRef<BottomSheetModal>(null);
   const applied = useRef({
     startDate: initialStartDate ?? null,
@@ -141,7 +143,7 @@ export const DateRangePicker = forwardRef<
         }}
       >
         <Text className="mb-4 text-lg font-bold text-foreground">
-          Select Date Range
+          {t('common.selectDateRange')}
         </Text>
         <Calendar
           key={open ? "open" : "closed"}
@@ -187,7 +189,7 @@ export const DateRangePicker = forwardRef<
                   : "text-sm font-bold text-muted-foreground"
               }
             >
-              Apply range
+              {t('common.applyRange')}
             </Text>
           </Button>
         </View>

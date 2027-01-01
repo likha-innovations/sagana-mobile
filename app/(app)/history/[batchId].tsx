@@ -1,3 +1,4 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import { createLogger } from "@/lib/logger";
 import { useCallback } from "react";
 import {
@@ -23,6 +24,7 @@ import { colors } from "@/constants";
 const logger = createLogger("CompletedBatchScreen");
 
 export default function CompletedBatchScreen() {
+  const { t, label: display } = useAppTranslation();
   const { batchId } = useLocalSearchParams<{ batchId: string }>();
   useFocusEffect(
     useCallback(() => {
@@ -39,21 +41,21 @@ export default function CompletedBatchScreen() {
       <HistoryHeader
         title={
           batch
-            ? format(parseISO(batch.completionDate), "MMMM d, yyyy")
-            : "Completed Batch"
+            ? display(format(parseISO(batch.completionDate), "MMMM d, yyyy"))
+            : t('history.completedBatch')
         }
         fallbackHref="/(app)/(tabs)/history"
       />
       {query.isError ? (
         <HistoryState
-          message="Could not load this batch."
+          message={t('history.couldNotLoadThisBatch')}
           retrying={query.isFetching}
           onRetry={() => void query.refetch()}
         />
       ) : query.isPending ? (
-        <HistoryState message="Loading batch…" />
+        <HistoryState message={t('history.loadingBatch')} />
       ) : !batch ? (
-        <HistoryState message="This completed batch could not be found." />
+        <HistoryState message={t('history.thisCompletedBatchCouldNotBeFound')} />
       ) : (
         <ScrollView
           contentContainerStyle={{
@@ -77,7 +79,7 @@ export default function CompletedBatchScreen() {
                   color={colors.semantic.primaryForeground}
                 />
                 <Text className="text-sm font-bold text-primary-foreground">
-                  Batch completed!
+                  {t('history.batchCompleted')}
                 </Text>
               </LinearGradient>
               <View
@@ -87,11 +89,11 @@ export default function CompletedBatchScreen() {
               >
                 {[
                   {
-                    value: `${differenceInCalendarDays(parseISO(batch.completionDate), parseISO(batch.startDate))} Days`,
+                    value: t('history.daysElapsed', { days: differenceInCalendarDays(parseISO(batch.completionDate), parseISO(batch.startDate)) }),
                     label: "Composting duration",
                   },
                   {
-                    value: batch.finalWeight == null ? "Unavailable" : `${batch.finalWeight} kg`,
+                    value: batch.finalWeight == null ? t('dashboard.unavailable') : `${batch.finalWeight} kg`,
                     label: "Final batch weight",
                   },
                 ].map((item) => (
@@ -103,7 +105,7 @@ export default function CompletedBatchScreen() {
                       {item.value}
                     </Text>
                     <Text className="text-center text-xs font-sans text-foreground">
-                      {item.label}
+                      {display(item.label)}
                     </Text>
                   </View>
                 ))}
@@ -115,11 +117,11 @@ export default function CompletedBatchScreen() {
                   ["Initial feedstock weight", `${batch.totalWeight} kg`],
                   [
                     "Started on",
-                    format(parseISO(batch.startDate), "MMMM d, yyyy"),
+                    display(format(parseISO(batch.startDate), "MMMM d, yyyy")),
                   ],
                   [
                     "Ended on",
-                    format(parseISO(batch.completionDate), "MMMM d, yyyy"),
+                    display(format(parseISO(batch.completionDate), "MMMM d, yyyy")),
                   ],
                 ].map(([label, value]) => (
                   <View
@@ -127,7 +129,7 @@ export default function CompletedBatchScreen() {
                     className="flex-row flex-wrap justify-between gap-x-4 gap-y-1"
                   >
                     <Text className="text-sm font-sans text-foreground">
-                      {label}
+                      {display(label)}
                     </Text>
                     <Text className="shrink text-sm font-bold text-foreground">
                       {value}
@@ -149,7 +151,7 @@ export default function CompletedBatchScreen() {
               >
                 <ChartSpline size={20} color={colors.semantic.foreground} />
                 <Text className="flex-1 text-sm font-sans text-foreground">
-                  View sensor readings history
+                  {t('history.viewSensorReadingsHistory')}
                 </Text>
               </Pressable>
               <Pressable
@@ -164,19 +166,19 @@ export default function CompletedBatchScreen() {
               >
                 <ListClock size={20} color={colors.semantic.foreground} />
                 <Text className="flex-1 text-sm font-sans text-foreground">
-                  View automation logs
+                  {t('history.viewAutomationLogs')}
                 </Text>
               </Pressable>
             </View>
             <View className="gap-4">
               <Text className="text-base font-bold text-foreground">
-                Feedstocks
+                {t('history.feedstocks')}
               </Text>
               {batch.feedstocks.length ? (
                 <FeedstockGrid feedstocks={batch.feedstocks} />
               ) : (
                 <Text className="text-sm font-sans text-foreground">
-                  No feedstocks recorded for this batch.
+                  {t('history.noFeedstocksRecordedForThisBatch')}
                 </Text>
               )}
             </View>

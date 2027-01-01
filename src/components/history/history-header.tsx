@@ -1,3 +1,4 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import type { ReactNode } from "react";
 import { View, Pressable, useWindowDimensions } from "react-native";
 import { Text } from "@/components/ui/text";
@@ -21,6 +22,7 @@ export function HistoryHeader({
   onBack?: () => void;
   fallbackHref?: Href;
 }) {
+  const { t } = useAppTranslation();
   const router = useSafeRouter();
   const guardPress = usePressGuard();
   const { width, fontScale } = useWindowDimensions();
@@ -54,7 +56,7 @@ export function HistoryHeader({
         {back && (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Go back"
+            accessibilityLabel={t('common.goBack')}
             onPress={handleBack}
             className="min-h-12 min-w-12 items-start justify-center"
           >

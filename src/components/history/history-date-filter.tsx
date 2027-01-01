@@ -1,3 +1,4 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useRef } from "react";
 import { Pressable } from "react-native";
 import { Text } from "@/components/ui/text";
@@ -24,6 +25,7 @@ export function HistoryDateFilter({
   maxDate,
   onApply,
 }: Props) {
+  const { t, label } = useAppTranslation();
   const filters = useRef<BottomSheetModal>(null);
   const dates = useRef<BottomSheetModal>(null);
   const showDatesAfterDismiss = useRef(false);
@@ -31,18 +33,19 @@ export function HistoryDateFilter({
     <>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Filter dates: ${selected}`}
+        accessibilityLabel={t('history.filterDates', { dates: label(selected) })}
         onPress={() => filters.current?.present()}
         className="min-h-12 max-w-full flex-row items-center gap-1"
       >
         <Text className="shrink text-base font-bold text-foreground">
-          {selected}
+          {label(selected)}
         </Text>
         <ChevronDown size={20} color={colors.semantic.foreground} />
       </Pressable>
       <FilterBottomSheet
         ref={filters}
         selectedFilter={selected}
+        renderLabel={label}
         options={options}
         onApply={(filter) =>
           onApply(filter, filter === "Custom range" ? range : undefined)

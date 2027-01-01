@@ -1,3 +1,4 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import { View, Pressable } from "react-native";
 import { Text } from "@/components/ui/text";
 import { ChevronLeft, ChevronRight } from "lucide-react-native";
@@ -21,6 +22,7 @@ export function DateFilterToggle({
   prominent = false,
   onPressLabel,
 }: DateFilterToggleProps) {
+  const { t } = useAppTranslation();
   const color = prominent
     ? colors.semantic.primaryForeground
     : colors.semantic.foreground;
@@ -34,7 +36,7 @@ export function DateFilterToggle({
     >
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Previous period"
+        accessibilityLabel={t('common.previousPeriod')}
         accessibilityState={{ disabled: previousDisabled }}
         disabled={previousDisabled}
         onPress={onPrev}
@@ -48,7 +50,7 @@ export function DateFilterToggle({
       </Pressable>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Selected date: ${label}`}
+        accessibilityLabel={t('common.selectedDate', { date: label })}
         disabled={!onPressLabel}
         onPress={onPressLabel}
         className="shrink flex-1 items-center justify-center py-2"
@@ -62,7 +64,7 @@ export function DateFilterToggle({
       </Pressable>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Next period"
+        accessibilityLabel={t('common.nextPeriod')}
         accessibilityState={{ disabled: nextDisabled }}
         disabled={nextDisabled}
         onPress={onNext}

@@ -1,3 +1,4 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import { forwardRef, useCallback, useEffect, useRef, useState } from "react";
 import {
   BackHandler,
@@ -21,6 +22,7 @@ interface FilterBottomSheetProps {
   selectedFilter: string;
   onSelectFilter: (filter: string) => void;
   options?: string[];
+  renderLabel?: (value: string) => string;
   onApply?: (filter: string) => void;
   onDismiss?: () => void;
 }
@@ -31,6 +33,7 @@ export const FilterBottomSheet = forwardRef<
   (
     {
       selectedFilter,
+      renderLabel = (value) => value,
       onSelectFilter,
       options = ["Per day", "Per week", "Per month"],
       onApply,
@@ -38,6 +41,7 @@ export const FilterBottomSheet = forwardRef<
     },
     ref,
   ) => {
+    const { t } = useAppTranslation();
     const modal = useRef<BottomSheetModal>(null);
     const { stackScrollPadding, headerPaddingTop } = useDynamicLayout();
     const { height } = useWindowDimensions();
@@ -103,7 +107,7 @@ export const FilterBottomSheet = forwardRef<
         >
           {options.map((option) => (
             <Pressable
-              key={option}
+              key={renderLabel(option)}
               accessibilityRole="radio"
               accessibilityState={{ selected: selection === option }}
               onPress={() =>
@@ -122,7 +126,7 @@ export const FilterBottomSheet = forwardRef<
                     : "text-sm font-sans text-foreground"
                 }
               >
-                {option}
+                {renderLabel(option)}
               </Text>
             </Pressable>
           ))}
@@ -131,8 +135,8 @@ export const FilterBottomSheet = forwardRef<
             onPress={() => onSelectFilter("Custom range")}
             className="min-h-12 flex-row items-center justify-between px-8 py-3"
           >
-            <Text className="text-sm font-sans text-foreground">
-              Filter by date range
+            <Text className="shrink text-sm font-sans text-foreground">
+              {t('common.filterByDateRange')}
             </Text>
             <ChevronRight size={20} color={colors.semantic.foreground} />
           </Pressable>
@@ -145,7 +149,7 @@ export const FilterBottomSheet = forwardRef<
               size="lg"
             >
               <Text className="text-sm font-bold text-primary-foreground">
-                Apply filter
+                {t('common.applyFilter')}
               </Text>
             </Button>
           </View>

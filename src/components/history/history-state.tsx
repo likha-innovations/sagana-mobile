@@ -1,3 +1,4 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import { View, Pressable } from "react-native";
 import { Text } from "@/components/ui/text";
 import { CircleAlert } from "lucide-react-native";
@@ -12,6 +13,7 @@ export function HistoryState({
   onRetry?: () => void;
   retrying?: boolean;
 }) {
+  const { t } = useAppTranslation();
   return (
     <View
       className={
@@ -31,7 +33,7 @@ export function HistoryState({
           </Text>
           {onRetry && (
             <Text className="text-sm font-sans text-foreground">
-              Check your connection and try again.
+              {t('history.checkYourConnectionAndTryAgain')}
             </Text>
           )}
         </View>
@@ -45,7 +47,7 @@ export function HistoryState({
           className="min-h-12 self-start justify-center rounded-lg bg-brand-700 px-5"
         >
           <Text className="text-sm font-bold text-primary-foreground">
-            {retrying ? "Retrying…" : "Retry"}
+            {retrying ? t('history.retrying') : t('common.retry')}
           </Text>
         </Pressable>
       )}

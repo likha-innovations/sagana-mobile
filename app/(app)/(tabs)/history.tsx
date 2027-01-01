@@ -1,3 +1,4 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import { createLogger } from "@/lib/logger";
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -28,6 +29,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 const logger = createLogger("HistoryScreen");
 
 export default function HistoryScreen() {
+  const { t } = useAppTranslation();
   useFocusEffect(
     useCallback(() => {
       logger.screen("History");
@@ -60,7 +62,7 @@ export default function HistoryScreen() {
       className="flex-1 bg-background"
     >
       <HistoryHeader
-        title="History"
+        title={t('common.history')}
         back={false}
         action={
           <HistoryDateFilter
@@ -84,7 +86,7 @@ export default function HistoryScreen() {
           className="flex-1 items-center justify-center px-4"
           style={{ paddingBottom: scrollPaddingBottom }}
         >
-          <EmptyState message="You have no finished batches yet." />
+          <EmptyState message={t('history.youHaveNoFinishedBatchesYet')} />
         </View>
       ) : (
         <FlatList
@@ -104,8 +106,8 @@ export default function HistoryScreen() {
               <Input
                 value={search}
                 onChangeText={setSearch}
-                accessibilityLabel="Search Batch ID"
-                placeholder="Search Batch ID.."
+                accessibilityLabel={t('history.searchBatchId')}
+                placeholder={t('history.searchBatchId2')}
                 autoCapitalize="none"
                 autoCorrect={false}
                 returnKeyType="search"
@@ -115,7 +117,7 @@ export default function HistoryScreen() {
                 trailingIcon={<Search size={20} color={colors.gray.textIcon} />}
               />
               <Text className="text-base font-bold text-foreground">
-                Completed Batches
+                {t('history.completedBatches')}
               </Text>
             </View>
           }
@@ -134,14 +136,14 @@ export default function HistoryScreen() {
             (isOffline || query.isError) && !query.data ? (
               <OfflineCompletedBatchCard />
             ) : query.isPending ? (
-              <HistoryState message="Loading completed batches…" />
+              <HistoryState message={t('history.loadingCompletedBatches')} />
             ) : (
               <View className="py-8">
                 <EmptyState
                   message={
                     query.data && query.data.length === 0
-                      ? "You have no finished batches yet."
-                      : "No batches match this search or date filter."
+                      ? t('history.youHaveNoFinishedBatchesYet')
+                      : t('history.noBatchesMatchThisSearchOrDateFilter')
                   }
                 />
               </View>

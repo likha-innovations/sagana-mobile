@@ -1,3 +1,4 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import { useEffect, useMemo, useState } from "react";
 import { Modal, Pressable, View, Text } from "react-native";
 import { Calendar, type DateData } from "react-native-calendars";
@@ -22,6 +23,7 @@ export function SingleDatePicker({
   minDate,
   maxDate,
 }: SingleDatePickerProps) {
+  const { t } = useAppTranslation();
   const initial = initialDate ? format(initialDate, "yyyy-MM-dd") : undefined;
   const [selected, setSelected] = useState<string | undefined>(initial);
 
@@ -73,7 +75,7 @@ export function SingleDatePicker({
           onPress={(e) => e.stopPropagation()}
         >
           <Text className="mb-3 text-lg font-bold text-foreground">
-            Select Date
+            {t('common.selectDate')}
           </Text>
           <Calendar
             key={visible ? "open" : "closed"}
@@ -103,7 +105,7 @@ export function SingleDatePicker({
           <View className="mt-4 flex-row justify-end gap-2">
             <Button variant="ghost" size="sm" onPress={onClose}>
               <Text className="text-sm font-sans text-muted-foreground">
-                Cancel
+                {t('common.cancel')}
               </Text>
             </Button>
             <Button
@@ -122,7 +124,7 @@ export function SingleDatePicker({
                     : "text-sm font-bold text-muted-foreground"
                 }
               >
-                Select
+                {t('common.select')}
               </Text>
             </Button>
           </View>

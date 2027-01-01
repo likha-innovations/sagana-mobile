@@ -1,3 +1,4 @@
+import { useAppTranslation } from '@/i18n/use-app-translation';
 import { View, useWindowDimensions } from "react-native";
 import { Text } from "@/components/ui/text";
 import { Image } from "expo-image";
@@ -11,6 +12,7 @@ export function FeedstockGrid({
 }: {
   feedstocks: BatchFeedstock[];
 }) {
+  const { label } = useAppTranslation();
   const { width, fontScale } = useWindowDimensions();
   const columns = fontScale > 1.6 ? 1 : width < 360 || fontScale > 1.2 ? 2 : 3;
   return (
@@ -37,7 +39,7 @@ export function FeedstockGrid({
             )}
             <View className="gap-1">
               <Text className="text-center text-xs font-sans text-foreground">
-                {item.name}
+                {label(item.name)}
               </Text>
               <Text className="text-center text-xs font-sans text-muted-foreground">
                 {item.weightKg} kg

@@ -20,7 +20,7 @@ const { i18n, resolveLanguage, displayValue } = load('index');
 
 function useAppTranslation(language = 'en') {
   const t = i18n.getFixedT(language);
-  return { language, t, label: value => displayValue(value, t) };
+  return { language, t, label: value => displayValue(value, t, language) };
 }
 
 module.exports = { i18n, resolveLanguage, displayValue, useAppTranslation, load };
