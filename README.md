@@ -38,6 +38,8 @@ Machine information is backed by the API. Batch creation is currently local to t
 - **Batch workflows:** Select feedstocks, enter weights, and create a local batch. Browse batch and history screens with search and date filters.
 - **Dashboard:** View machines and summary information from available data.
 
+All new and edited mobile UI text must use the English and Tagalog dictionaries. Follow [Writing localized UI](docs/guide/localization.md) before adding copy.
+
 See [feature status](docs/guide/ui-status.md) for current implementation details and limitations.
 
 ## Built with

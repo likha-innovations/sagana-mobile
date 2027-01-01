@@ -30,6 +30,7 @@ export default defineConfig({
         items: [
           { text: 'Collaborator Overview', link: '/guide/collaborator-overview' },
           { text: 'UI & Feature Status', link: '/guide/ui-status' },
+          { text: 'Writing Localized UI', link: '/guide/localization' },
           { text: 'Getting Started', link: '/guide/getting-started' },
           { text: 'Team Setup: pnpm & EAS', link: '/guide/team-setup' },
           { text: 'Architecture & Folder Structure', link: '/guide/architecture' },

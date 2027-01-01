@@ -31,6 +31,12 @@ Example request: "Use mobile-ui to implement the machine settings screen from th
   - **Spacing & Dimensions**: Use standard Tailwind spacing scale (`px / 4`, e.g., `p-4`, `gap-3`, `h-12`, `w-66`, `min-h-25`) rather than `[...px]` brackets (`min-h-[99px]`). Only 1px hairlines (`border-[1px]`) and percentages (`w-[48%]`) are exempt.
   - **Text Primitive**: Use `<Text>` from `@/components/ui/text` for shared UI primitives and dense layout components to enforce `maxFontSizeMultiplier={1.15}` and protect layouts from breaking under large accessibility scaling.
 
+## Required localization for mobile UI
+
+- Every new or changed app-owned string must use i18n. Add or update matching keys in `src/i18n/en` and `src/i18n/tl` in the same change. Include placeholders, validation, toasts, dialogs, loading states and accessibility labels and hints.
+- Render with `useAppTranslation()` and typed `t()` keys. Use complete messages and named parameters. Keep raw IDs, routes, comparisons, commands, API fields, machine names and asset lookup values unchanged.
+- Follow [Writing localized UI](docs/guide/localization.md). Verify both languages at narrow widths and run `pnpm exec jest --runInBand tests/localization.test.js` and `pnpm run typecheck`.
+
 ## Source map
 
 - `app/`: Expo Router screens/layouts. Tabs are Home, Machines, History and Account; batch, registration, profile editing and password flows also exist outside tabs.

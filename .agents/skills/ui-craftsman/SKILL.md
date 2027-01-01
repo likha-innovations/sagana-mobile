@@ -22,6 +22,10 @@ description: Build, fix, or refactor Sagana Mobile screens and shared UI using e
 - Preserve mock/live boundaries. Do not show a saved/registered/finished success state for an unimplemented operation. Keep requested mock behavior explicit and document the integration gap.
 - Introduce dependencies only when existing components/native APIs cannot satisfy the task. A UI change does not authorize backend, firmware or release work.
 
+## Localization
+
+Every new or edited app-owned label, sentence, error, placeholder and accessibility string must use matching English and Tagalog resources in `src/i18n/{en,tl}`. Use `useAppTranslation()` at render time. Keep domain values and user input intact. Follow `docs/guide/localization.md` and verify wrapping and language switching before handoff.
+
 ## Design system
 
 - Read `global.css` and relevant exports from `src/constants/colors.ts`. Reuse semantic tokens and native color constants; do not maintain another copied palette in this skill.
